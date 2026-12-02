@@ -1,48 +1,52 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b0qrqcroa57cr"]
 
-[ext_resource type="Script" path="res://scripts/game_over_ui.gd" id="1_uiscript"]
+[ext_resource type="Script" uid="uid://bi5tixyt2adg1" path="res://scripts/game_over_ui.gd" id="1_uiscript"]
+[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/victory_2_clean.png" id="2_y6ord"]
 
-[node name="GameOverUI" type="CanvasLayer"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_y6ord"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lk38d"]
+
+[node name="GameOverUI" type="CanvasLayer" unique_id=1407725632]
 layer = 100
 script = ExtResource("1_uiscript")
 
-[node name="Panel" type="ColorRect" parent="."]
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1152.0
-offset_bottom = 648.0
-color = Color(0.05, 0.05, 0.08, 0.88)
+[node name="Victory" type="Sprite2D" parent="." unique_id=1800254392]
+position = Vector2(592, 396)
+scale = Vector2(0.76627606, 0.76953125)
+texture = ExtResource("2_y6ord")
 
-[node name="TitleLabel" type="Label" parent="Panel"]
-offset_left = 276.0
-offset_top = 160.0
-offset_right = 876.0
-offset_bottom = 230.0
-theme_override_font_sizes/font_size = 48
-text = "VICTORY!"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="BtnLanjut" type="Button" parent="." unique_id=1072316109]
+anchors_preset = -1
+anchor_left = 0.34
+anchor_top = 0.8
+anchor_right = 0.66
+anchor_bottom = 0.94
+focus_neighbor_bottom = NodePath("../BtnMenuUtama")
+focus_next = NodePath("../BtnMenuUtama")
+mouse_default_cursor_shape = 2
+focus_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_y6ord")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_y6ord")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_y6ord")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_y6ord")
+flat = true
 
-[node name="SubLabel" type="Label" parent="Panel"]
-offset_left = 276.0
-offset_top = 240.0
-offset_right = 876.0
-offset_bottom = 290.0
-theme_override_font_sizes/font_size = 20
-text = "Selamat! Anda berhasil memecahkan Dungeon of Logic!"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="BtnMenuUtama" type="Button" parent="." unique_id=906649909]
+anchors_preset = -1
+anchor_left = 0.81
+anchor_top = 0.87
+anchor_right = 0.99
+anchor_bottom = 0.96
+focus_neighbor_top = NodePath("../BtnLanjut")
+focus_previous = NodePath("../BtnLanjut")
+mouse_default_cursor_shape = 2
+focus_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_lk38d")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_lk38d")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_lk38d")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_lk38d")
+flat = true
 
-[node name="RetryButton" type="Button" parent="Panel"]
-offset_left = 456.0
-offset_top = 340.0
-offset_right = 696.0
-offset_bottom = 395.0
-text = "MAIN LAGI (LEVEL 1)"
-
-[node name="QuitButton" type="Button" parent="Panel"]
-offset_left = 456.0
-offset_top = 415.0
-offset_right = 696.0
-offset_bottom = 470.0
-text = "KELUAR GAME"
+[connection signal="pressed" from="BtnLanjut" to="." method="_on_lanjut_pressed"]
+[connection signal="pressed" from="BtnMenuUtama" to="." method="_on_return_to_menu_pressed"]

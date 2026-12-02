@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://crlvd4uduxidk"
+
+[deps]
+
+files=["res://assets/pixel_art_maps_assets_pack/04_volcanic_core_lv6/asset_index.category.translation", "res://assets/pixel_art_maps_assets_pack/04_volcanic_core_lv6/asset_index.source.translation", "res://assets/pixel_art_maps_assets_pack/04_volcanic_core_lv6/asset_index.pixel.translation"]
+
+source_file="res://assets/pixel_art_maps_assets_pack/04_volcanic_core_lv6/asset_index.csv"
+dest_files=["res://assets/pixel_art_maps_assets_pack/04_volcanic_core_lv6/asset_index.category.translation", "res://assets/pixel_art_maps_assets_pack/04_volcanic_core_lv6/asset_index.source.translation", "res://assets/pixel_art_maps_assets_pack/04_volcanic_core_lv6/asset_index.pixel.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

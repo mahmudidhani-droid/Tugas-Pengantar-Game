@@ -1,0 +1,127 @@
+{
+  "map_name": "01_ancient_ruins_lv3",
+  "map_full_size": [
+    332,
+    335
+  ],
+  "sprite_sheet_grid_splits": {
+    "rows": [
+      342,
+      700
+    ],
+    "cols": [
+      332,
+      688
+    ]
+  },
+  "assets": {
+    "portal_green": {
+      "grid_pos": [
+        0,
+        0
+      ],
+      "transparent_file": "assets_transparent/portal_green.png",
+      "white_bg_file": "assets_white_bg/portal_green.png",
+      "size": [
+        304,
+        309
+      ]
+    },
+    "crystal_green_pedestal": {
+      "grid_pos": [
+        0,
+        1
+      ],
+      "transparent_file": "assets_transparent/crystal_green_pedestal.png",
+      "white_bg_file": "assets_white_bg/crystal_green_pedestal.png",
+      "size": [
+        232,
+        324
+      ]
+    },
+    "brazier_flame": {
+      "grid_pos": [
+        0,
+        2
+      ],
+      "transparent_file": "assets_transparent/brazier_flame.png",
+      "white_bg_file": "assets_white_bg/brazier_flame.png",
+      "size": [
+        165,
+        274
+      ]
+    },
+    "pillar_stone_mossy": {
+      "grid_pos": [
+        1,
+        0
+      ],
+      "transparent_file": "assets_transparent/pillar_stone_mossy.png",
+      "white_bg_file": "assets_white_bg/pillar_stone_mossy.png",
+      "size": [
+        155,
+        344
+      ]
+    },
+    "stairs_stone_mossy": {
+      "grid_pos": [
+        1,
+        1
+      ],
+      "transparent_file": "assets_transparent/stairs_stone_mossy.png",
+      "white_bg_file": "assets_white_bg/stairs_stone_mossy.png",
+      "size": [
+        334,
+        344
+      ]
+    },
+    "crate_mossy": {
+      "grid_pos": [
+        1,
+        2
+      ],
+      "transparent_file": "assets_transparent/crate_mossy.png",
+      "white_bg_file": "assets_white_bg/crate_mossy.png",
+      "size": [
+        247,
+        283
+      ]
+    },
+    "statue_pedestal_ancient": {
+      "grid_pos": [
+        2,
+        0
+      ],
+      "transparent_file": "assets_transparent/statue_pedestal_ancient.png",
+      "white_bg_file": "assets_white_bg/statue_pedestal_ancient.png",
+      "size": [
+        257,
+        268
+      ]
+    },
+    "wall_block_mossy": {
+      "grid_pos": [
+        2,
+        1
+      ],
+      "transparent_file": "assets_transparent/wall_block_mossy.png",
+      "white_bg_file": "assets_white_bg/wall_block_mossy.png",
+      "size": [
+        272,
+        272
+      ]
+    },
+    "floor_tile_mossy": {
+      "grid_pos": [
+        2,
+        2
+      ],
+      "transparent_file": "assets_transparent/floor_tile_mossy.png",
+      "white_bg_file": "assets_white_bg/floor_tile_mossy.png",
+      "size": [
+        309,
+        216
+      ]
+    }
+  }
+}

@@ -1,9 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://2pj0nit6a7u2"]
 
 [ext_resource type="Script" uid="uid://l7otstlhv0e" path="res://scripts/main_menu.gd" id="1_menu_script"]
-[ext_resource type="Texture2D" uid="uid://co8bifeh7trfy" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/13_Main_Menu_and_UI_Screens/background_menu_full.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://rcdusj1r6jhr" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/13_Main_Menu_and_UI_Screens/tampilan_awan.jpg" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://cr0ecwxebynnw" path="res://assets/shop_inventory_hero_pack/shop_logo_source.png" id="3_bqqt6"]
+[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/inventory_icon.png" id="4_inventory_icon"]
+[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/hero_icon.png" id="5_hero_icon"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_menu_button"]
+[sub_resource type="StyleBoxEmpty" id="MenuInvisibleButton"]
+
+[sub_resource type="StyleBoxEmpty" id="ShopIconHitTarget"]
 
 [node name="MainMenu" type="Control" unique_id=360888002]
 layout_mode = 3
@@ -19,6 +24,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 1.0
+offset_right = 2.0
+offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_bg")
@@ -27,37 +36,112 @@ stretch_mode = 4
 
 [node name="BtnStart" type="Button" parent="." unique_id=1110403842]
 layout_mode = 1
-anchors_preset = 0
-anchor_left = 0.312
-anchor_top = 0.54
-anchor_right = 0.708
-anchor_bottom = 0.674
-focus_neighbor_bottom = NodePath("../BtnExit")
-focus_next = NodePath("../BtnExit")
-flat = true
-focus_mode = 2
+offset_left = 191.0
+offset_top = 179.0
+offset_right = 453.0
+offset_bottom = 223.0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("StyleBoxEmpty_menu_button")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_menu_button")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_menu_button")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_menu_button")
+theme_override_styles/normal = SubResource("MenuInvisibleButton")
+theme_override_styles/pressed = SubResource("MenuInvisibleButton")
+theme_override_styles/hover = SubResource("MenuInvisibleButton")
+theme_override_styles/focus = SubResource("MenuInvisibleButton")
+flat = true
 
-[node name="BtnExit" type="Button" parent="." unique_id=2010382805]
+[node name="BtnLevel" type="Button" parent="." unique_id=2010382805]
 layout_mode = 1
-anchors_preset = 0
-anchor_left = 0.32
-anchor_top = 0.685
-anchor_right = 0.68
-anchor_bottom = 0.8
-focus_neighbor_top = NodePath("../BtnStart")
-focus_previous = NodePath("../BtnStart")
-flat = true
-focus_mode = 2
+offset_left = 199.0
+offset_top = 225.0
+offset_right = 447.0
+offset_bottom = 273.0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("StyleBoxEmpty_menu_button")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_menu_button")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_menu_button")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_menu_button")
+theme_override_styles/normal = SubResource("MenuInvisibleButton")
+theme_override_styles/pressed = SubResource("MenuInvisibleButton")
+theme_override_styles/hover = SubResource("MenuInvisibleButton")
+theme_override_styles/focus = SubResource("MenuInvisibleButton")
+flat = true
+
+[node name="BtnExit" type="Button" parent="." unique_id=219120031]
+layout_mode = 1
+offset_left = 199.0
+offset_top = 270.0
+offset_right = 447.0
+offset_bottom = 319.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("MenuInvisibleButton")
+theme_override_styles/pressed = SubResource("MenuInvisibleButton")
+theme_override_styles/hover = SubResource("MenuInvisibleButton")
+theme_override_styles/focus = SubResource("MenuInvisibleButton")
+flat = true
+
+[node name="ShopLogoSource" type="Sprite2D" parent="." unique_id=300849224]
+position = Vector2(609.25, 24.125)
+scale = Vector2(0.71710527, 0.7076272)
+texture = ExtResource("3_bqqt6")
+
+[node name="InventoryIconSource" type="Sprite2D" parent="."]
+position = Vector2(543.0, 27.0)
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("4_inventory_icon")
+
+[node name="HeroIconSource" type="Sprite2D" parent="."]
+position = Vector2(477.0, 27.0)
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("5_hero_icon")
+
+[node name="BtnShopIcon" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 0.0
+offset_right = -4.0
+offset_bottom = 56.0
+mouse_default_cursor_shape = 2
+tooltip_text = "Buka Shop"
+focus_mode = 0
+theme_override_styles/normal = SubResource("ShopIconHitTarget")
+theme_override_styles/pressed = SubResource("ShopIconHitTarget")
+theme_override_styles/hover = SubResource("ShopIconHitTarget")
+theme_override_styles/focus = SubResource("ShopIconHitTarget")
+flat = true
+
+[node name="BtnInventoryIcon" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -125.0
+offset_top = 0.0
+offset_right = -69.0
+offset_bottom = 56.0
+mouse_default_cursor_shape = 2
+tooltip_text = "Buka Inventory"
+focus_mode = 0
+theme_override_styles/normal = SubResource("ShopIconHitTarget")
+theme_override_styles/pressed = SubResource("ShopIconHitTarget")
+theme_override_styles/hover = SubResource("ShopIconHitTarget")
+theme_override_styles/focus = SubResource("ShopIconHitTarget")
+flat = true
+
+[node name="BtnHeroIcon" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -195.0
+offset_top = 0.0
+offset_right = -139.0
+offset_bottom = 56.0
+mouse_default_cursor_shape = 2
+tooltip_text = "Buka Hero"
+focus_mode = 0
+theme_override_styles/normal = SubResource("ShopIconHitTarget")
+theme_override_styles/pressed = SubResource("ShopIconHitTarget")
+theme_override_styles/hover = SubResource("ShopIconHitTarget")
+theme_override_styles/focus = SubResource("ShopIconHitTarget")
+flat = true
 
 [connection signal="pressed" from="BtnStart" to="." method="_on_btn_start_pressed"]
+[connection signal="pressed" from="BtnLevel" to="." method="_on_btn_level_pressed"]
 [connection signal="pressed" from="BtnExit" to="." method="_on_btn_exit_pressed"]
+[connection signal="pressed" from="BtnShopIcon" to="." method="_on_shop_pressed"]
+[connection signal="pressed" from="BtnInventoryIcon" to="." method="_on_inventory_pressed"]
+[connection signal="pressed" from="BtnHeroIcon" to="." method="_on_hero_pressed"]

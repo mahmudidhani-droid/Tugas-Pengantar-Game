@@ -1,15 +1,18 @@
 extends CharacterBody2D
+class_name LogicEnemy
 
 enum ShieldGate { AND, OR, XOR, NAND }
 
-@export var max_hp: int = 50
+@export var max_hp: int = 150
 @export var move_speed: float = 42.0
 @export var contact_damage: int = 15
+@export var use_logic_shield: bool = true
+@export var drop_loot_on_defeat: bool = true
 @export var shield_gate: ShieldGate = ShieldGate.XOR
 @export var switch_a: Area2D
 @export var switch_b: Area2D
 
-var current_hp: int = 50
+var current_hp: int = 150
 var shield_active: bool = true
 var is_defeated: bool = false
 var attack_cooldown: float = 0.0
@@ -56,6 +59,10 @@ func _on_switch_changed(_state: bool) -> void:
 	evaluate_shield()
 
 func evaluate_shield() -> void:
+	if not use_logic_shield:
+		shield_active = false
+		update_ui()
+		return
 	if not switch_a or not switch_b:
 		return
 		
@@ -88,7 +95,8 @@ func take_damage(amount: int) -> void:
 		return
 	
 	current_hp = max(0, current_hp - amount)
-	if current_hp <= 0:
+	var defeated_by_hit := current_hp == 0
+	if defeated_by_hit:
 		is_defeated = true
 		set_physics_process(false)
 		collision_layer = 0
@@ -97,16 +105,17 @@ func take_damage(amount: int) -> void:
 	await get_tree().create_timer(0.15).timeout
 	sprite.modulate = Color(1.0, 1.0, 1.0)
 
-	if is_defeated:
-		spawn_loot()
+	if defeated_by_hit:
+		if drop_loot_on_defeat:
+			spawn_loot()
 		queue_free()
-	else:
+	elif not is_defeated:
 		update_ui()
 
 func spawn_loot() -> void:
 	if loot_scene and get_parent():
 		var loot := loot_scene.instantiate() as Node2D
-		loot.global_position = global_position
+		loot.position = position
 		get_parent().call_deferred("add_child", loot)
 
 func update_ui() -> void:
@@ -114,5 +123,5 @@ func update_ui() -> void:
 		shield_visual.visible = shield_active
 		shield_visual.modulate = Color(0.2, 0.7, 1.0, 0.65)
 	if status_label:
-		var shield_text := "[PERISAI XOR: AKTIF]" if shield_active else "[PERISAI: HANCUR!]"
+		var shield_text := "[PERISAI %s: AKTIF]" % ShieldGate.keys()[shield_gate] if shield_active else "[PENJAGA]"
 		status_label.text = "%s\nHP: %d/%d" % [shield_text, current_hp, max_hp]

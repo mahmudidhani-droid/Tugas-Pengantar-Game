@@ -1,0 +1,827 @@
+[
+  {
+    "file": "Structures/001_asset_1173_60.png",
+    "category": "Structures",
+    "source_bbox": [
+      1173,
+      60,
+      363,
+      198
+    ],
+    "pixel_area": 52460
+  },
+  {
+    "file": "Tiles_Ground/002_asset_18_65.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      18,
+      65,
+      82,
+      87
+    ],
+    "pixel_area": 6729
+  },
+  {
+    "file": "Tiles_Ground/003_asset_111_65.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      111,
+      65,
+      80,
+      180
+    ],
+    "pixel_area": 13620
+  },
+  {
+    "file": "Tiles_Ground/004_asset_205_65.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      205,
+      65,
+      75,
+      180
+    ],
+    "pixel_area": 12356
+  },
+  {
+    "file": "Tiles_Ground/005_asset_290_65.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      290,
+      65,
+      89,
+      85
+    ],
+    "pixel_area": 7122
+  },
+  {
+    "file": "Tiles_Ground/006_asset_392_65.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      392,
+      65,
+      101,
+      84
+    ],
+    "pixel_area": 8138
+  },
+  {
+    "file": "Tiles_Ground/007_asset_512_65.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      512,
+      65,
+      48,
+      78
+    ],
+    "pixel_area": 3691
+  },
+  {
+    "file": "Walls_Borders/008_asset_581_65.png",
+    "category": "Walls_Borders",
+    "source_bbox": [
+      581,
+      65,
+      171,
+      352
+    ],
+    "pixel_area": 56076
+  },
+  {
+    "file": "Walls_Borders/009_asset_768_65.png",
+    "category": "Walls_Borders",
+    "source_bbox": [
+      768,
+      65,
+      232,
+      360
+    ],
+    "pixel_area": 63114
+  },
+  {
+    "file": "Structures/010_asset_1003_82.png",
+    "category": "Structures",
+    "source_bbox": [
+      1003,
+      82,
+      148,
+      176
+    ],
+    "pixel_area": 18206
+  },
+  {
+    "file": "Tiles_Ground/011_asset_21_160.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      21,
+      160,
+      78,
+      85
+    ],
+    "pixel_area": 6323
+  },
+  {
+    "file": "Tiles_Ground/012_asset_511_161.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      511,
+      161,
+      49,
+      81
+    ],
+    "pixel_area": 3846
+  },
+  {
+    "file": "Tiles_Ground/013_asset_295_163.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      295,
+      163,
+      80,
+      82
+    ],
+    "pixel_area": 6095
+  },
+  {
+    "file": "Tiles_Ground/014_asset_393_164.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      393,
+      164,
+      96,
+      80
+    ],
+    "pixel_area": 7283
+  },
+  {
+    "file": "Tiles_Ground/015_asset_511_257.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      511,
+      257,
+      49,
+      77
+    ],
+    "pixel_area": 3634
+  },
+  {
+    "file": "Tiles_Ground/016_asset_19_259.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      19,
+      259,
+      78,
+      71
+    ],
+    "pixel_area": 5267
+  },
+  {
+    "file": "Tiles_Ground/017_asset_206_259.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      206,
+      259,
+      72,
+      71
+    ],
+    "pixel_area": 4847
+  },
+  {
+    "file": "Tiles_Ground/018_asset_295_258.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      295,
+      258,
+      74,
+      77
+    ],
+    "pixel_area": 5214
+  },
+  {
+    "file": "Tiles_Ground/019_asset_393_258.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      393,
+      258,
+      99,
+      74
+    ],
+    "pixel_area": 6921
+  },
+  {
+    "file": "Tiles_Ground/020_asset_112_260.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      112,
+      260,
+      77,
+      69
+    ],
+    "pixel_area": 5020
+  },
+  {
+    "file": "Structures/021_asset_1264_272.png",
+    "category": "Structures",
+    "source_bbox": [
+      1264,
+      272,
+      65,
+      141
+    ],
+    "pixel_area": 8634
+  },
+  {
+    "file": "Structures/022_asset_1343_273.png",
+    "category": "Structures",
+    "source_bbox": [
+      1343,
+      273,
+      175,
+      142
+    ],
+    "pixel_area": 22940
+  },
+  {
+    "file": "Structures/023_asset_971_277.png",
+    "category": "Structures",
+    "source_bbox": [
+      971,
+      277,
+      276,
+      141
+    ],
+    "pixel_area": 31064
+  },
+  {
+    "file": "Tiles_Ground/024_asset_112_341.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      112,
+      341,
+      72,
+      70
+    ],
+    "pixel_area": 4764
+  },
+  {
+    "file": "Tiles_Ground/025_asset_205_340.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      205,
+      340,
+      69,
+      71
+    ],
+    "pixel_area": 4541
+  },
+  {
+    "file": "Tiles_Ground/026_asset_18_342.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      18,
+      342,
+      76,
+      68
+    ],
+    "pixel_area": 4928
+  },
+  {
+    "file": "Tiles_Ground/027_asset_298_344.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      298,
+      344,
+      70,
+      67
+    ],
+    "pixel_area": 3426
+  },
+  {
+    "file": "Tiles_Ground/028_asset_394_345.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      394,
+      345,
+      69,
+      67
+    ],
+    "pixel_area": 3333
+  },
+  {
+    "file": "Tiles_Ground/029_asset_484_344.png",
+    "category": "Tiles_Ground",
+    "source_bbox": [
+      484,
+      344,
+      76,
+      69
+    ],
+    "pixel_area": 4981
+  },
+  {
+    "file": "Decorations/030_asset_660_469.png",
+    "category": "Decorations",
+    "source_bbox": [
+      660,
+      469,
+      59,
+      93
+    ],
+    "pixel_area": 3896
+  },
+  {
+    "file": "Decorations/031_asset_579_470.png",
+    "category": "Decorations",
+    "source_bbox": [
+      579,
+      470,
+      62,
+      107
+    ],
+    "pixel_area": 4927
+  },
+  {
+    "file": "Interactive_Gameplay/032_asset_737_477.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      737,
+      477,
+      111,
+      100
+    ],
+    "pixel_area": 10889
+  },
+  {
+    "file": "Decorations/033_asset_219_481.png",
+    "category": "Decorations",
+    "source_bbox": [
+      219,
+      481,
+      58,
+      110
+    ],
+    "pixel_area": 4535
+  },
+  {
+    "file": "Interactive_Gameplay/034_asset_877_480.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      877,
+      480,
+      42,
+      112
+    ],
+    "pixel_area": 3410
+  },
+  {
+    "file": "Interactive_Gameplay/035_asset_946_480.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      946,
+      480,
+      45,
+      111
+    ],
+    "pixel_area": 3515
+  },
+  {
+    "file": "Interactive_Gameplay/036_asset_1440_481.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      1440,
+      481,
+      73,
+      95
+    ],
+    "pixel_area": 6614
+  },
+  {
+    "file": "Interactive_Gameplay/037_asset_1247_489.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      1247,
+      489,
+      69,
+      103
+    ],
+    "pixel_area": 5304
+  },
+  {
+    "file": "Decorations/038_asset_25_493.png",
+    "category": "Decorations",
+    "source_bbox": [
+      25,
+      493,
+      42,
+      98
+    ],
+    "pixel_area": 3271
+  },
+  {
+    "file": "Decorations/039_asset_160_494.png",
+    "category": "Decorations",
+    "source_bbox": [
+      160,
+      494,
+      38,
+      97
+    ],
+    "pixel_area": 2852
+  },
+  {
+    "file": "Decorations/040_asset_305_494.png",
+    "category": "Decorations",
+    "source_bbox": [
+      305,
+      494,
+      79,
+      97
+    ],
+    "pixel_area": 5172
+  },
+  {
+    "file": "Decorations/041_asset_506_495.png",
+    "category": "Decorations",
+    "source_bbox": [
+      506,
+      495,
+      53,
+      53
+    ],
+    "pixel_area": 1746
+  },
+  {
+    "file": "Decorations/042_asset_97_497.png",
+    "category": "Decorations",
+    "source_bbox": [
+      97,
+      497,
+      38,
+      94
+    ],
+    "pixel_area": 2742
+  },
+  {
+    "file": "Decorations/043_asset_415_497.png",
+    "category": "Decorations",
+    "source_bbox": [
+      415,
+      497,
+      55,
+      95
+    ],
+    "pixel_area": 4391
+  },
+  {
+    "file": "Interactive_Gameplay/044_asset_1105_498.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      1105,
+      498,
+      125,
+      228
+    ],
+    "pixel_area": 19408
+  },
+  {
+    "file": "Interactive_Gameplay/045_asset_1025_501.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      1025,
+      501,
+      59,
+      90
+    ],
+    "pixel_area": 3903
+  },
+  {
+    "file": "Interactive_Gameplay/046_asset_1343_513.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      1343,
+      513,
+      75,
+      63
+    ],
+    "pixel_area": 4430
+  },
+  {
+    "file": "Decorations/047_asset_513_554.png",
+    "category": "Decorations",
+    "source_bbox": [
+      513,
+      554,
+      32,
+      37
+    ],
+    "pixel_area": 737
+  },
+  {
+    "file": "Interactive_Gameplay/048_asset_1392_593.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      1392,
+      593,
+      121,
+      111
+    ],
+    "pixel_area": 12479
+  },
+  {
+    "file": "Decorations/049_asset_663_603.png",
+    "category": "Decorations",
+    "source_bbox": [
+      663,
+      603,
+      102,
+      102
+    ],
+    "pixel_area": 9664
+  },
+  {
+    "file": "Interactive_Gameplay/050_asset_799_607.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      799,
+      607,
+      46,
+      96
+    ],
+    "pixel_area": 3276
+  },
+  {
+    "file": "Interactive_Gameplay/051_asset_880_608.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      880,
+      608,
+      30,
+      112
+    ],
+    "pixel_area": 1972
+  },
+  {
+    "file": "Decorations/052_asset_528_619.png",
+    "category": "Decorations",
+    "source_bbox": [
+      528,
+      619,
+      92,
+      84
+    ],
+    "pixel_area": 7269
+  },
+  {
+    "file": "Decorations/053_asset_24_624.png",
+    "category": "Decorations",
+    "source_bbox": [
+      24,
+      624,
+      149,
+      85
+    ],
+    "pixel_area": 7820
+  },
+  {
+    "file": "Decorations/054_asset_346_625.png",
+    "category": "Decorations",
+    "source_bbox": [
+      346,
+      625,
+      62,
+      77
+    ],
+    "pixel_area": 3500
+  },
+  {
+    "file": "Decorations/055_asset_432_624.png",
+    "category": "Decorations",
+    "source_bbox": [
+      432,
+      624,
+      62,
+      79
+    ],
+    "pixel_area": 4280
+  },
+  {
+    "file": "Interactive_Gameplay/056_asset_1249_625.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      1249,
+      625,
+      111,
+      96
+    ],
+    "pixel_area": 10284
+  },
+  {
+    "file": "Decorations/057_asset_215_638.png",
+    "category": "Decorations",
+    "source_bbox": [
+      215,
+      638,
+      106,
+      61
+    ],
+    "pixel_area": 4212
+  },
+  {
+    "file": "Interactive_Gameplay/058_asset_1013_655.png",
+    "category": "Interactive_Gameplay",
+    "source_bbox": [
+      1013,
+      655,
+      70,
+      76
+    ],
+    "pixel_area": 4094
+  },
+  {
+    "file": "Others/059_asset_542_773.png",
+    "category": "Others",
+    "source_bbox": [
+      542,
+      773,
+      81,
+      120
+    ],
+    "pixel_area": 6843
+  },
+  {
+    "file": "Others/060_asset_351_777.png",
+    "category": "Others",
+    "source_bbox": [
+      351,
+      777,
+      176,
+      211
+    ],
+    "pixel_area": 28099
+  },
+  {
+    "file": "Others/061_asset_18_779.png",
+    "category": "Others",
+    "source_bbox": [
+      18,
+      779,
+      324,
+      207
+    ],
+    "pixel_area": 58841
+  },
+  {
+    "file": "Others/062_asset_1431_793.png",
+    "category": "Others",
+    "source_bbox": [
+      1431,
+      793,
+      80,
+      120
+    ],
+    "pixel_area": 4008
+  },
+  {
+    "file": "Others/063_asset_1345_794.png",
+    "category": "Others",
+    "source_bbox": [
+      1345,
+      794,
+      62,
+      119
+    ],
+    "pixel_area": 2886
+  },
+  {
+    "file": "Doors_Gates/064_asset_721_797.png",
+    "category": "Doors_Gates",
+    "source_bbox": [
+      721,
+      797,
+      47,
+      59
+    ],
+    "pixel_area": 2396
+  },
+  {
+    "file": "Others/065_asset_1273_801.png",
+    "category": "Others",
+    "source_bbox": [
+      1273,
+      801,
+      54,
+      58
+    ],
+    "pixel_area": 2650
+  },
+  {
+    "file": "Doors_Gates/066_asset_796_802.png",
+    "category": "Doors_Gates",
+    "source_bbox": [
+      796,
+      802,
+      364,
+      174
+    ],
+    "pixel_area": 52149
+  },
+  {
+    "file": "Others/067_asset_1183_807.png",
+    "category": "Others",
+    "source_bbox": [
+      1183,
+      807,
+      65,
+      47
+    ],
+    "pixel_area": 2107
+  },
+  {
+    "file": "Doors_Gates/068_asset_632_876.png",
+    "category": "Doors_Gates",
+    "source_bbox": [
+      632,
+      876,
+      136,
+      113
+    ],
+    "pixel_area": 12315
+  },
+  {
+    "file": "Others/069_asset_1278_877.png",
+    "category": "Others",
+    "source_bbox": [
+      1278,
+      877,
+      36,
+      38
+    ],
+    "pixel_area": 1209
+  },
+  {
+    "file": "Others/070_asset_1184_879.png",
+    "category": "Others",
+    "source_bbox": [
+      1184,
+      879,
+      62,
+      35
+    ],
+    "pixel_area": 1664
+  },
+  {
+    "file": "Doors_Gates/071_asset_541_909.png",
+    "category": "Doors_Gates",
+    "source_bbox": [
+      541,
+      909,
+      77,
+      77
+    ],
+    "pixel_area": 4406
+  },
+  {
+    "file": "Others/072_asset_1345_929.png",
+    "category": "Others",
+    "source_bbox": [
+      1345,
+      929,
+      61,
+      59
+    ],
+    "pixel_area": 2924
+  },
+  {
+    "file": "Others/073_asset_1185_933.png",
+    "category": "Others",
+    "source_bbox": [
+      1185,
+      933,
+      59,
+      46
+    ],
+    "pixel_area": 1819
+  },
+  {
+    "file": "Others/074_asset_1265_936.png",
+    "category": "Others",
+    "source_bbox": [
+      1265,
+      936,
+      61,
+      52
+    ],
+    "pixel_area": 2358
+  },
+  {
+    "file": "Others/075_asset_1426_942.png",
+    "category": "Others",
+    "source_bbox": [
+      1426,
+      942,
+      63,
+      40
+    ],
+    "pixel_area": 1987
+  }
+]

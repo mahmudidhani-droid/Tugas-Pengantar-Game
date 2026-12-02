@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/04_Pintu_Gerbang/04_Pintu_Gerbang_sprite_002.png" id="2_door_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
-size = Vector2(36, 42)
+size = Vector2(80, 74)
 
 [node name="LogicGateDoor" type="StaticBody2D"]
 collision_layer = 1
@@ -12,7 +12,7 @@ collision_mask = 2
 script = ExtResource("1_door_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.66, 0.58)
+scale = Vector2(1.65, 1.05)
 texture = ExtResource("2_door_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

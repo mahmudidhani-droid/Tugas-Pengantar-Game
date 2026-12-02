@@ -1,0 +1,179 @@
+{
+  "total_assets": 32,
+  "categories": {
+    "01_panels_dan_banner": [
+      {
+        "file": "01_panels_dan_banner/panel_frame_empty.png",
+        "width": 260,
+        "height": 167
+      },
+      {
+        "file": "01_panels_dan_banner/panel_gameover_lava.png",
+        "width": 258,
+        "height": 118
+      },
+      {
+        "file": "01_panels_dan_banner/header_banner_empty.png",
+        "width": 230,
+        "height": 116
+      },
+      {
+        "file": "01_panels_dan_banner/bar_divider_gold.png",
+        "width": 246,
+        "height": 51
+      },
+      {
+        "file": "01_panels_dan_banner/logo_dungeon_of_logic.png",
+        "width": 244,
+        "height": 121
+      },
+      {
+        "file": "01_panels_dan_banner/header_level.png",
+        "width": 246,
+        "height": 63
+      },
+      {
+        "file": "01_panels_dan_banner/banner_gameover_full.png",
+        "width": 421,
+        "height": 150
+      }
+    ],
+    "02_buttons_kosong": [
+      {
+        "file": "02_buttons_kosong/btn_blue_normal.png",
+        "width": 258,
+        "height": 106
+      },
+      {
+        "file": "02_buttons_kosong/btn_blue_hover.png",
+        "width": 245,
+        "height": 110
+      },
+      {
+        "file": "02_buttons_kosong/btn_dark_normal.png",
+        "width": 248,
+        "height": 109
+      },
+      {
+        "file": "02_buttons_kosong/btn_icon_back.png",
+        "width": 242,
+        "height": 107
+      },
+      {
+        "file": "02_buttons_kosong/btn_icon_restart.png",
+        "width": 248,
+        "height": 102
+      },
+      {
+        "file": "02_buttons_kosong/btn_icon_home.png",
+        "width": 245,
+        "height": 102
+      },
+      {
+        "file": "02_buttons_kosong/btn_close_x.png",
+        "width": 48,
+        "height": 49
+      }
+    ],
+    "03_buttons_berlabel": [
+      {
+        "file": "03_buttons_berlabel/btn_mulai_petualangan.png",
+        "width": 236,
+        "height": 44
+      },
+      {
+        "file": "03_buttons_berlabel/btn_keluar_game.png",
+        "width": 209,
+        "height": 45
+      },
+      {
+        "file": "03_buttons_berlabel/btn_level.png",
+        "width": 235,
+        "height": 54
+      },
+      {
+        "file": "03_buttons_berlabel/btn_ulangi_level.png",
+        "width": 284,
+        "height": 49
+      },
+      {
+        "file": "03_buttons_berlabel/btn_kembali_ke_menu.png",
+        "width": 258,
+        "height": 50
+      },
+      {
+        "file": "03_buttons_berlabel/btn_kembali.png",
+        "width": 216,
+        "height": 56
+      }
+    ],
+    "04_level_slots": [
+      {
+        "file": "04_level_slots/row_level_completed.png",
+        "width": 235,
+        "height": 83
+      },
+      {
+        "file": "04_level_slots/row_level_unlocked.png",
+        "width": 235,
+        "height": 77
+      },
+      {
+        "file": "04_level_slots/row_level_locked.png",
+        "width": 237,
+        "height": 76
+      }
+    ],
+    "05_icons": [
+      {
+        "file": "05_icons/icon_crystal_blue.png",
+        "width": 107,
+        "height": 141
+      },
+      {
+        "file": "05_icons/icon_checkmark_green.png",
+        "width": 131,
+        "height": 113
+      },
+      {
+        "file": "05_icons/icon_padlock_locked.png",
+        "width": 106,
+        "height": 126
+      },
+      {
+        "file": "05_icons/icon_arrow_back.png",
+        "width": 56,
+        "height": 46
+      },
+      {
+        "file": "05_icons/icon_arrow_restart.png",
+        "width": 56,
+        "height": 46
+      },
+      {
+        "file": "05_icons/icon_home.png",
+        "width": 56,
+        "height": 46
+      }
+    ],
+    "06_karakter": [
+      {
+        "file": "06_karakter/char_hero_standing.png",
+        "width": 86,
+        "height": 107
+      },
+      {
+        "file": "06_karakter/char_hero_kneeling_crystal.png",
+        "width": 126,
+        "height": 57
+      }
+    ],
+    "07_backgrounds": [
+      {
+        "file": "07_backgrounds/background_menu_clean.png",
+        "width": 1672,
+        "height": 941
+      }
+    ]
+  }
+}

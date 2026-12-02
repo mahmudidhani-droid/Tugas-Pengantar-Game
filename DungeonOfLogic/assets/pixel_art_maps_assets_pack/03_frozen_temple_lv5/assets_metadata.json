@@ -1,0 +1,127 @@
+{
+  "map_name": "03_frozen_temple_lv5",
+  "map_full_size": [
+    336,
+    337
+  ],
+  "sprite_sheet_grid_splits": {
+    "rows": [
+      337,
+      685
+    ],
+    "cols": [
+      329,
+      688
+    ]
+  },
+  "assets": {
+    "portal_ice_snowflake": {
+      "grid_pos": [
+        0,
+        0
+      ],
+      "transparent_file": "assets_transparent/portal_ice_snowflake.png",
+      "white_bg_file": "assets_white_bg/portal_ice_snowflake.png",
+      "size": [
+        299,
+        319
+      ]
+    },
+    "crystal_ice_pedestal": {
+      "grid_pos": [
+        0,
+        1
+      ],
+      "transparent_file": "assets_transparent/crystal_ice_pedestal.png",
+      "white_bg_file": "assets_white_bg/crystal_ice_pedestal.png",
+      "size": [
+        201,
+        324
+      ]
+    },
+    "crystal_ice_cluster": {
+      "grid_pos": [
+        0,
+        2
+      ],
+      "transparent_file": "assets_transparent/crystal_ice_cluster.png",
+      "white_bg_file": "assets_white_bg/crystal_ice_cluster.png",
+      "size": [
+        242,
+        314
+      ]
+    },
+    "pine_tree_snowy": {
+      "grid_pos": [
+        1,
+        0
+      ],
+      "transparent_file": "assets_transparent/pine_tree_snowy.png",
+      "white_bg_file": "assets_white_bg/pine_tree_snowy.png",
+      "size": [
+        247,
+        339
+      ]
+    },
+    "lantern_ice_pillar": {
+      "grid_pos": [
+        1,
+        1
+      ],
+      "transparent_file": "assets_transparent/lantern_ice_pillar.png",
+      "white_bg_file": "assets_white_bg/lantern_ice_pillar.png",
+      "size": [
+        130,
+        339
+      ]
+    },
+    "bridge_icy_wood": {
+      "grid_pos": [
+        1,
+        2
+      ],
+      "transparent_file": "assets_transparent/bridge_icy_wood.png",
+      "white_bg_file": "assets_white_bg/bridge_icy_wood.png",
+      "size": [
+        324,
+        293
+      ]
+    },
+    "chest_frozen": {
+      "grid_pos": [
+        2,
+        0
+      ],
+      "transparent_file": "assets_transparent/chest_frozen.png",
+      "white_bg_file": "assets_white_bg/chest_frozen.png",
+      "size": [
+        267,
+        272
+      ]
+    },
+    "stairs_frozen": {
+      "grid_pos": [
+        2,
+        1
+      ],
+      "transparent_file": "assets_transparent/stairs_frozen.png",
+      "white_bg_file": "assets_white_bg/stairs_frozen.png",
+      "size": [
+        344,
+        334
+      ]
+    },
+    "wall_block_ice_snow": {
+      "grid_pos": [
+        2,
+        2
+      ],
+      "transparent_file": "assets_transparent/wall_block_ice_snow.png",
+      "white_bg_file": "assets_white_bg/wall_block_ice_snow.png",
+      "size": [
+        252,
+        257
+      ]
+    }
+  }
+}

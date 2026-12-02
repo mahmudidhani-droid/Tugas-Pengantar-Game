@@ -7,7 +7,7 @@ func interact() -> void:
 	if not player:
 		return
 		
-	if player.inventory.size() > 0:
-		player.notify(npc_name, "Luar biasa! Kamu berhasil memecahkan perisai XOR dan mendapatkan [%s]! Kamu siap menghadapi Ruangan Boss!" % player.inventory[0])
+	if player.has_boss_chip():
+		player.notify(npc_name, "Kamu sudah mendapatkan Chip NAND dari penjaga. Gunakan portal untuk masuk ke Ruangan Boss!")
 	else:
 		player.notify(npc_name, "Tips Logika: Gerbang AND butuh kedua saklar ON (1 & 1). Sedangkan Perisai XOR monster di atas hanya hancur jika TEPAT SATU saklar menyala (1 & 0)!")

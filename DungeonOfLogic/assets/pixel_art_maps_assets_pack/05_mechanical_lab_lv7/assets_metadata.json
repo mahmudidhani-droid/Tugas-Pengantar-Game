@@ -1,0 +1,127 @@
+{
+  "map_name": "05_mechanical_lab_lv7",
+  "map_full_size": [
+    326,
+    329
+  ],
+  "sprite_sheet_grid_splits": {
+    "rows": [
+      345,
+      682
+    ],
+    "cols": [
+      342,
+      677
+    ]
+  },
+  "assets": {
+    "portal_gear_door": {
+      "grid_pos": [
+        0,
+        0
+      ],
+      "transparent_file": "assets_transparent/portal_gear_door.png",
+      "white_bg_file": "assets_white_bg/portal_gear_door.png",
+      "size": [
+        294,
+        326
+      ]
+    },
+    "core_plasma_blue": {
+      "grid_pos": [
+        0,
+        1
+      ],
+      "transparent_file": "assets_transparent/core_plasma_blue.png",
+      "white_bg_file": "assets_white_bg/core_plasma_blue.png",
+      "size": [
+        222,
+        334
+      ]
+    },
+    "vat_energy_blue": {
+      "grid_pos": [
+        0,
+        2
+      ],
+      "transparent_file": "assets_transparent/vat_energy_blue.png",
+      "white_bg_file": "assets_white_bg/vat_energy_blue.png",
+      "size": [
+        227,
+        334
+      ]
+    },
+    "gear_bronze_large": {
+      "grid_pos": [
+        1,
+        0
+      ],
+      "transparent_file": "assets_transparent/gear_bronze_large.png",
+      "white_bg_file": "assets_white_bg/gear_bronze_large.png",
+      "size": [
+        325,
+        324
+      ]
+    },
+    "floor_switch_gear": {
+      "grid_pos": [
+        1,
+        1
+      ],
+      "transparent_file": "assets_transparent/floor_switch_gear.png",
+      "white_bg_file": "assets_white_bg/floor_switch_gear.png",
+      "size": [
+        282,
+        280
+      ]
+    },
+    "console_blue_screen": {
+      "grid_pos": [
+        1,
+        2
+      ],
+      "transparent_file": "assets_transparent/console_blue_screen.png",
+      "white_bg_file": "assets_white_bg/console_blue_screen.png",
+      "size": [
+        339,
+        262
+      ]
+    },
+    "pipe_copper_corner": {
+      "grid_pos": [
+        2,
+        0
+      ],
+      "transparent_file": "assets_transparent/pipe_copper_corner.png",
+      "white_bg_file": "assets_white_bg/pipe_copper_corner.png",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "tile_hazard_stripe": {
+      "grid_pos": [
+        2,
+        1
+      ],
+      "transparent_file": "assets_transparent/tile_hazard_stripe.png",
+      "white_bg_file": "assets_white_bg/tile_hazard_stripe.png",
+      "size": [
+        322,
+        321
+      ]
+    },
+    "wall_block_steel_riveted": {
+      "grid_pos": [
+        2,
+        2
+      ],
+      "transparent_file": "assets_transparent/wall_block_steel_riveted.png",
+      "white_bg_file": "assets_white_bg/wall_block_steel_riveted.png",
+      "size": [
+        320,
+        323
+      ]
+    }
+  }
+}

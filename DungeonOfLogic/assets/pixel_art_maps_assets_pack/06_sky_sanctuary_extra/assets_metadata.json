@@ -1,0 +1,127 @@
+{
+  "map_name": "06_sky_sanctuary_extra",
+  "map_full_size": [
+    344,
+    337
+  ],
+  "sprite_sheet_grid_splits": {
+    "rows": [
+      345,
+      679
+    ],
+    "cols": [
+      330,
+      685
+    ]
+  },
+  "assets": {
+    "portal_golden_light": {
+      "grid_pos": [
+        0,
+        0
+      ],
+      "transparent_file": "assets_transparent/portal_golden_light.png",
+      "white_bg_file": "assets_white_bg/portal_golden_light.png",
+      "size": [
+        294,
+        324
+      ]
+    },
+    "crystal_golden_pedestal": {
+      "grid_pos": [
+        0,
+        1
+      ],
+      "transparent_file": "assets_transparent/crystal_golden_pedestal.png",
+      "white_bg_file": "assets_white_bg/crystal_golden_pedestal.png",
+      "size": [
+        191,
+        278
+      ]
+    },
+    "statue_angel_winged": {
+      "grid_pos": [
+        0,
+        2
+      ],
+      "transparent_file": "assets_transparent/statue_angel_winged.png",
+      "white_bg_file": "assets_white_bg/statue_angel_winged.png",
+      "size": [
+        227,
+        314
+      ]
+    },
+    "island_floating_shrine": {
+      "grid_pos": [
+        1,
+        0
+      ],
+      "transparent_file": "assets_transparent/island_floating_shrine.png",
+      "white_bg_file": "assets_white_bg/island_floating_shrine.png",
+      "size": [
+        222,
+        288
+      ]
+    },
+    "island_floating_crystal": {
+      "grid_pos": [
+        1,
+        1
+      ],
+      "transparent_file": "assets_transparent/island_floating_crystal.png",
+      "white_bg_file": "assets_white_bg/island_floating_crystal.png",
+      "size": [
+        222,
+        279
+      ]
+    },
+    "pillar_marble_gold": {
+      "grid_pos": [
+        1,
+        2
+      ],
+      "transparent_file": "assets_transparent/pillar_marble_gold.png",
+      "white_bg_file": "assets_white_bg/pillar_marble_gold.png",
+      "size": [
+        125,
+        314
+      ]
+    },
+    "lantern_sky_crystal": {
+      "grid_pos": [
+        2,
+        0
+      ],
+      "transparent_file": "assets_transparent/lantern_sky_crystal.png",
+      "white_bg_file": "assets_white_bg/lantern_sky_crystal.png",
+      "size": [
+        124,
+        257
+      ]
+    },
+    "bridge_sky_marble": {
+      "grid_pos": [
+        2,
+        1
+      ],
+      "transparent_file": "assets_transparent/bridge_sky_marble.png",
+      "white_bg_file": "assets_white_bg/bridge_sky_marble.png",
+      "size": [
+        332,
+        241
+      ]
+    },
+    "stairs_marble_gold": {
+      "grid_pos": [
+        2,
+        2
+      ],
+      "transparent_file": "assets_transparent/stairs_marble_gold.png",
+      "white_bg_file": "assets_white_bg/stairs_marble_gold.png",
+      "size": [
+        319,
+        321
+      ]
+    }
+  }
+}

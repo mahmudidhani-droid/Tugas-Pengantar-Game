@@ -1,0 +1,127 @@
+{
+  "map_name": "02_dark_castle_lv4",
+  "map_full_size": [
+    327,
+    336
+  ],
+  "sprite_sheet_grid_splits": {
+    "rows": [
+      340,
+      690
+    ],
+    "cols": [
+      340,
+      698
+    ]
+  },
+  "assets": {
+    "portal_purple": {
+      "grid_pos": [
+        0,
+        0
+      ],
+      "transparent_file": "assets_transparent/portal_purple.png",
+      "white_bg_file": "assets_white_bg/portal_purple.png",
+      "size": [
+        288,
+        314
+      ]
+    },
+    "crystal_purple_pedestal": {
+      "grid_pos": [
+        0,
+        1
+      ],
+      "transparent_file": "assets_transparent/crystal_purple_pedestal.png",
+      "white_bg_file": "assets_white_bg/crystal_purple_pedestal.png",
+      "size": [
+        170,
+        252
+      ]
+    },
+    "knight_armor_silver": {
+      "grid_pos": [
+        0,
+        2
+      ],
+      "transparent_file": "assets_transparent/knight_armor_silver.png",
+      "white_bg_file": "assets_white_bg/knight_armor_silver.png",
+      "size": [
+        165,
+        319
+      ]
+    },
+    "knight_armor_gold": {
+      "grid_pos": [
+        1,
+        0
+      ],
+      "transparent_file": "assets_transparent/knight_armor_gold.png",
+      "white_bg_file": "assets_white_bg/knight_armor_gold.png",
+      "size": [
+        201,
+        334
+      ]
+    },
+    "bookshelf_wooden": {
+      "grid_pos": [
+        1,
+        1
+      ],
+      "transparent_file": "assets_transparent/bookshelf_wooden.png",
+      "white_bg_file": "assets_white_bg/bookshelf_wooden.png",
+      "size": [
+        294,
+        319
+      ]
+    },
+    "banner_red_star": {
+      "grid_pos": [
+        1,
+        2
+      ],
+      "transparent_file": "assets_transparent/banner_red_star.png",
+      "white_bg_file": "assets_white_bg/banner_red_star.png",
+      "size": [
+        201,
+        278
+      ]
+    },
+    "candelabra_gold": {
+      "grid_pos": [
+        2,
+        0
+      ],
+      "transparent_file": "assets_transparent/candelabra_gold.png",
+      "white_bg_file": "assets_white_bg/candelabra_gold.png",
+      "size": [
+        190,
+        253
+      ]
+    },
+    "brazier_castle": {
+      "grid_pos": [
+        2,
+        1
+      ],
+      "transparent_file": "assets_transparent/brazier_castle.png",
+      "white_bg_file": "assets_white_bg/brazier_castle.png",
+      "size": [
+        212,
+        288
+      ]
+    },
+    "floor_tile_emblem_gold": {
+      "grid_pos": [
+        2,
+        2
+      ],
+      "transparent_file": "assets_transparent/floor_tile_emblem_gold.png",
+      "white_bg_file": "assets_white_bg/floor_tile_emblem_gold.png",
+      "size": [
+        227,
+        207
+      ]
+    }
+  }
+}

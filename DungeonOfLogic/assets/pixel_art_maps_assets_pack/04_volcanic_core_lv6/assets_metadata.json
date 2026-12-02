@@ -1,0 +1,127 @@
+{
+  "map_name": "04_volcanic_core_lv6",
+  "map_full_size": [
+    334,
+    328
+  ],
+  "sprite_sheet_grid_splits": {
+    "rows": [
+      345,
+      681
+    ],
+    "cols": [
+      342,
+      680
+    ]
+  },
+  "assets": {
+    "portal_fire_magma": {
+      "grid_pos": [
+        0,
+        0
+      ],
+      "transparent_file": "assets_transparent/portal_fire_magma.png",
+      "white_bg_file": "assets_white_bg/portal_fire_magma.png",
+      "size": [
+        339,
+        329
+      ]
+    },
+    "crystal_ruby_pedestal": {
+      "grid_pos": [
+        0,
+        1
+      ],
+      "transparent_file": "assets_transparent/crystal_ruby_pedestal.png",
+      "white_bg_file": "assets_white_bg/crystal_ruby_pedestal.png",
+      "size": [
+        160,
+        293
+      ]
+    },
+    "brazier_volcanic": {
+      "grid_pos": [
+        0,
+        2
+      ],
+      "transparent_file": "assets_transparent/brazier_volcanic.png",
+      "white_bg_file": "assets_white_bg/brazier_volcanic.png",
+      "size": [
+        185,
+        314
+      ]
+    },
+    "bridge_iron_grate": {
+      "grid_pos": [
+        1,
+        0
+      ],
+      "transparent_file": "assets_transparent/bridge_iron_grate.png",
+      "white_bg_file": "assets_white_bg/bridge_iron_grate.png",
+      "size": [
+        328,
+        252
+      ]
+    },
+    "crate_charred": {
+      "grid_pos": [
+        1,
+        1
+      ],
+      "transparent_file": "assets_transparent/crate_charred.png",
+      "white_bg_file": "assets_white_bg/crate_charred.png",
+      "size": [
+        190,
+        242
+      ]
+    },
+    "carpet_crimson_gold": {
+      "grid_pos": [
+        1,
+        2
+      ],
+      "transparent_file": "assets_transparent/carpet_crimson_gold.png",
+      "white_bg_file": "assets_white_bg/carpet_crimson_gold.png",
+      "size": [
+        252,
+        329
+      ]
+    },
+    "stairs_volcanic_lava": {
+      "grid_pos": [
+        2,
+        0
+      ],
+      "transparent_file": "assets_transparent/stairs_volcanic_lava.png",
+      "white_bg_file": "assets_white_bg/stairs_volcanic_lava.png",
+      "size": [
+        277,
+        324
+      ]
+    },
+    "tile_lava_magma": {
+      "grid_pos": [
+        2,
+        1
+      ],
+      "transparent_file": "assets_transparent/tile_lava_magma.png",
+      "white_bg_file": "assets_white_bg/tile_lava_magma.png",
+      "size": [
+        334,
+        339
+      ]
+    },
+    "wall_block_obsidian": {
+      "grid_pos": [
+        2,
+        2
+      ],
+      "transparent_file": "assets_transparent/wall_block_obsidian.png",
+      "white_bg_file": "assets_white_bg/wall_block_obsidian.png",
+      "size": [
+        340,
+        344
+      ]
+    }
+  }
+}

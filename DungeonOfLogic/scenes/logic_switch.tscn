@@ -3,7 +3,23 @@
 [ext_resource type="Script" uid="uid://dubpwr35rvisg" path="res://scripts/logic_switch.gd" id="1_switch_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_switch"]
-size = Vector2(28, 28)
+size = Vector2(45, 44)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.04, 0.07, 0.13, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.78, 0.39, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 3
 
 [node name="LogicSwitch" type="Area2D" unique_id=555374767]
 collision_layer = 4
@@ -15,6 +31,7 @@ scale = Vector2(0.6, 0.6)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1055626828]
 shape = SubResource("RectangleShape2D_switch")
+debug_color = Color(0.027829297, 0.5881825, 0.76130617, 0.41960785)
 
 [node name="StateLabel" type="Label" parent="." unique_id=1608500411]
 offset_left = -45.0
@@ -24,3 +41,20 @@ offset_bottom = -2.0
 theme_override_font_sizes/font_size = 8
 text = "Input: 0 (OFF)"
 horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="InteractionHint" type="PanelContainer" parent="."]
+visible = false
+z_index = 10
+custom_minimum_size = Vector2(23, 17)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint")
+
+[node name="Key" type="Label" parent="InteractionHint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.66, 1)
+theme_override_font_sizes/font_size = 12
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1

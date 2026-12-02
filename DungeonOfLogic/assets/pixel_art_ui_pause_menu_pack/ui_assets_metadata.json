@@ -1,0 +1,214 @@
+{
+  "pack_name": "pixel_art_ui_pause_menu_pack",
+  "categories": {
+    "01_panels": {
+      "panel_pause_full": {
+        "file": "01_panels/panel_pause_full.png",
+        "size": [
+          523,
+          599
+        ]
+      },
+      "panel_settings_full": {
+        "file": "01_panels/panel_settings_full.png",
+        "size": [
+          522,
+          600
+        ]
+      },
+      "panel_confirm_exit_full": {
+        "file": "01_panels/panel_confirm_exit_full.png",
+        "size": [
+          620,
+          606
+        ]
+      },
+      "panel_frame_empty_vertical": {
+        "file": "01_panels/panel_frame_empty_vertical.png",
+        "size": [
+          523,
+          599
+        ]
+      },
+      "panel_frame_empty_popup": {
+        "file": "01_panels/panel_frame_empty_popup.png",
+        "size": [
+          620,
+          606
+        ]
+      },
+      "header_paused": {
+        "file": "01_panels/header_paused.png",
+        "size": [
+          354,
+          112
+        ]
+      },
+      "header_settings": {
+        "file": "01_panels/header_settings.png",
+        "size": [
+          354,
+          112
+        ]
+      },
+      "header_confirm_exit": {
+        "file": "01_panels/header_confirm_exit.png",
+        "size": [
+          424,
+          122
+        ]
+      }
+    },
+    "02_buttons": {
+      "btn_resume": {
+        "file": "02_buttons/btn_resume.png",
+        "size": [
+          438,
+          105
+        ]
+      },
+      "btn_restart_level": {
+        "file": "02_buttons/btn_restart_level.png",
+        "size": [
+          438,
+          102
+        ]
+      },
+      "btn_settings": {
+        "file": "02_buttons/btn_settings.png",
+        "size": [
+          438,
+          102
+        ]
+      },
+      "btn_exit_main_menu": {
+        "file": "02_buttons/btn_exit_main_menu.png",
+        "size": [
+          438,
+          101
+        ]
+      },
+      "btn_back": {
+        "file": "02_buttons/btn_back.png",
+        "size": [
+          438,
+          102
+        ]
+      },
+      "btn_yes": {
+        "file": "02_buttons/btn_yes.png",
+        "size": [
+          253,
+          116
+        ]
+      },
+      "btn_no": {
+        "file": "02_buttons/btn_no.png",
+        "size": [
+          253,
+          116
+        ]
+      },
+      "btn_blank_green": {
+        "file": "02_buttons/btn_blank_green.png",
+        "size": [
+          438,
+          105
+        ]
+      },
+      "btn_blank_blue": {
+        "file": "02_buttons/btn_blank_blue.png",
+        "size": [
+          438,
+          102
+        ]
+      },
+      "btn_blank_red": {
+        "file": "02_buttons/btn_blank_red.png",
+        "size": [
+          438,
+          101
+        ]
+      }
+    },
+    "03_icons_and_controls": {
+      "icon_play": {
+        "file": "03_icons_and_controls/icon_play.png",
+        "size": [
+          39,
+          55
+        ]
+      },
+      "icon_restart": {
+        "file": "03_icons_and_controls/icon_restart.png",
+        "size": [
+          51,
+          52
+        ]
+      },
+      "icon_settings_gear": {
+        "file": "03_icons_and_controls/icon_settings_gear.png",
+        "size": [
+          55,
+          56
+        ]
+      },
+      "icon_exit_door": {
+        "file": "03_icons_and_controls/icon_exit_door.png",
+        "size": [
+          50,
+          61
+        ]
+      },
+      "icon_back_door": {
+        "file": "03_icons_and_controls/icon_back_door.png",
+        "size": [
+          56,
+          54
+        ]
+      },
+      "icon_bgm_note_box": {
+        "file": "03_icons_and_controls/icon_bgm_note_box.png",
+        "size": [
+          98,
+          105
+        ]
+      },
+      "icon_sfx_speaker_box": {
+        "file": "03_icons_and_controls/icon_sfx_speaker_box.png",
+        "size": [
+          98,
+          102
+        ]
+      },
+      "icon_warning_triangle": {
+        "file": "03_icons_and_controls/icon_warning_triangle.png",
+        "size": [
+          114,
+          104
+        ]
+      },
+      "slider_bgm_bar": {
+        "file": "03_icons_and_controls/slider_bgm_bar.png",
+        "size": [
+          219,
+          60
+        ]
+      },
+      "slider_sfx_bar": {
+        "file": "03_icons_and_controls/slider_sfx_bar.png",
+        "size": [
+          219,
+          60
+        ]
+      },
+      "controls_keys_wasd_esc": {
+        "file": "03_icons_and_controls/controls_keys_wasd_esc.png",
+        "size": [
+          181,
+          85
+        ]
+      }
+    }
+  }
+}

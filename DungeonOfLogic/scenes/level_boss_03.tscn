@@ -1,0 +1,134 @@
+[gd_scene format=3 uid="uid://mksxpr2wk1mi"]
+
+[ext_resource type="Texture2D" uid="uid://dfq4dtrwp1nkh" path="res://assets/maps/ruangan boss.jpg" id="1_nsfoq"]
+[ext_resource type="Texture2D" uid="uid://dujjp4p2dt3gk" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/12_Logic_Puzzle_UI/12_Logic_Puzzle_UI_sprite_007.png" id="2_vdxfq"]
+[ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="3_63ivf"]
+[ext_resource type="PackedScene" path="res://scenes/logic_boss.tscn" id="4_21jtl"]
+[ext_resource type="Texture2D" uid="uid://dpsc6td3qop6q" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/09_Monster/09_Monster_sprite_003.png" id="5_ppwbm"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="6_w6hsk"]
+[ext_resource type="Script" uid="uid://buturguluth1e" path="res://scripts/hud.gd" id="7_t3dyu"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_376kj"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(640, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(24, 360)
+
+[node name="LevelBoss" type="Node2D" unique_id=1939024086]
+
+[node name="FloorBackground" type="ColorRect" parent="." unique_id=340393305]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.18, 0.1, 0.16, 1)
+mouse_filter = 2
+
+[node name="BossRoomBG" type="TextureRect" parent="." unique_id=613936193]
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.45)
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 616.0
+offset_bottom = 336.0
+texture = ExtResource("1_nsfoq")
+expand_mode = 1
+
+[node name="DungeonWalls" type="StaticBody2D" parent="." unique_id=1948198481]
+collision_mask = 2
+
+[node name="TopWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=1472282724]
+position = Vector2(320, 12)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="BottomWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=185187159]
+position = Vector2(320, 348)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="LeftWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=237567308]
+position = Vector2(12, 180)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="RightWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=575018274]
+position = Vector2(628, 180)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="PuzzleCircuitBanner" type="Sprite2D" parent="." unique_id=594377155]
+position = Vector2(418, 159.68059)
+scale = Vector2(0.19902575, -0.0022680059)
+texture = ExtResource("2_vdxfq")
+
+[node name="SwitchA" parent="." unique_id=1360333701 instance=ExtResource("3_63ivf")]
+position = Vector2(162, 179)
+switch_name = "Input A"
+use_quiz_mode = true
+
+[node name="SwitchB" parent="." unique_id=605604554 instance=ExtResource("3_63ivf")]
+position = Vector2(149, 270)
+switch_name = "Input B"
+use_quiz_mode = true
+
+[node name="SwitchC" parent="." unique_id=1650304808 instance=ExtResource("3_63ivf")]
+position = Vector2(478, 177)
+switch_name = "Input C"
+use_quiz_mode = true
+
+[node name="LogicBoss" parent="." unique_id=1219752683 node_paths=PackedStringArray("switch_a", "switch_b", "switch_c") instance=ExtResource("4_21jtl")]
+position = Vector2(320, 168)
+shield_gate = 5
+switch_a = NodePath("../SwitchA")
+switch_b = NodePath("../SwitchB")
+switch_c = NodePath("../SwitchC")
+
+[node name="Sprite2D" parent="LogicBoss" index="0"]
+texture = ExtResource("5_ppwbm")
+
+[node name="Player" parent="." unique_id=190290857 instance=ExtResource("6_w6hsk")]
+position = Vector2(318, 275)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=237545387]
+script = ExtResource("7_t3dyu")
+
+[node name="TopPanel" type="Control" parent="HUD" unique_id=1696386740]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 630.0
+offset_bottom = 36.0
+
+[node name="HPBar" type="ProgressBar" parent="HUD/TopPanel" unique_id=1752084910]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 22.0
+offset_right = 139.0
+offset_bottom = 34.0
+value = 100.0
+show_percentage = false
+
+[node name="StatsLabel" type="Label" parent="HUD/TopPanel" unique_id=1671322859]
+layout_mode = 0
+offset_left = 147.0
+offset_top = 19.0
+offset_right = 625.0
+offset_bottom = 38.0
+theme_override_font_sizes/font_size = 9
+text = "HP: 100/100  |  ATK: 50  |  Ruangan Boss"
+
+[node name="DialogPanel" type="Panel" parent="HUD" unique_id=1637839631]
+offset_left = 20.0
+offset_top = 305.0
+offset_right = 620.0
+offset_bottom = 352.0
+
+[node name="DialogLabel" type="Label" parent="HUD/DialogPanel" unique_id=363670197]
+layout_mode = 0
+offset_left = 9.0
+offset_top = -1.0
+offset_right = 585.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "[BOSS BATTLE]: Pecahkan Perisai Rangkaian (Input A AND Input B) XOR Input C = 1 untuk menyerang Core Guardian!"
+autowrap_mode = 2
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_376kj")]
