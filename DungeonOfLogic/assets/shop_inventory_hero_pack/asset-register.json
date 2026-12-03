@@ -1,0 +1,72 @@
+[
+  {
+    "asset_id": "hero-helmet-badge",
+    "file_path": "assets/shop_inventory_hero_pack/Pixel Knight Helmet Badge.png",
+    "source_type": "user-supplied",
+    "source": "Image attachment 1",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Godot atlas crop in scenes/main_menu.tscn",
+    "verified": true
+  },
+  {
+    "asset_id": "inventory-backpack",
+    "file_path": "assets/shop_inventory_hero_pack/Blue pixel backpack sprite.png",
+    "source_type": "user-supplied",
+    "source": "Image attachment 2",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Godot atlas crop in inventory_badge.tres",
+    "verified": true
+  },
+  {
+    "asset_id": "hero-menu-artwork",
+    "file_path": "assets/shop_inventory_hero_pack/Hero.png",
+    "source_type": "user-supplied",
+    "source": "Hero image attachment and matching project file",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Shader-cleared example values with live Hero controls in scenes/hero_menu.tscn",
+    "verified": true
+  },
+  {
+    "asset_id": "inventory-menu-artwork",
+    "file_path": "assets/shop_inventory_hero_pack/Inventory.png",
+    "source_type": "user-supplied",
+    "source": "Inventory image attachment and matching project file",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Shader-cleared example values with live Inventory controls in scenes/inventory_menu.tscn",
+    "verified": true
+  },
+  {
+    "asset_id": "in-game-inventory-artwork",
+    "file_path": "assets/shop_inventory_hero_pack/inventory_modal.png",
+    "source_type": "user-supplied",
+    "source": "In-game Inventory image attachment",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Original frame with live player stats and item controls in scenes/inventory_ui.tscn",
+    "verified": true
+  },
+  {
+    "asset_id": "player-status-hud-artwork",
+    "file_path": "assets/shop_inventory_hero_pack/Pixel-art fantasy RPG status HUD.png",
+    "source_type": "user-supplied",
+    "source": "Player status HUD image attachment and matching project file",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Original frame with the live health bar and player stats in scenes/player_status_hud.tscn",
+    "verified": true
+  },
+  {
+    "asset_id": "coin-hud-artwork",
+    "file_path": "assets/shop_inventory_hero_pack/koin hud.png",
+    "source_type": "user-supplied",
+    "source": "Coin HUD project artwork matching the filename in the request",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Original frame and coin icon with a live balance in scenes/coin_hud.tscn",
+    "verified": true
+  }
+]

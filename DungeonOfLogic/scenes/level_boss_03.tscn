@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://mksxpr2wk1mi"]
 
+[ext_resource type="PackedScene" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
 [ext_resource type="Texture2D" uid="uid://dfq4dtrwp1nkh" path="res://assets/maps/ruangan boss.jpg" id="1_nsfoq"]
 [ext_resource type="Texture2D" uid="uid://dujjp4p2dt3gk" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/12_Logic_Puzzle_UI/12_Logic_Puzzle_UI_sprite_007.png" id="2_vdxfq"]
 [ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="3_63ivf"]
@@ -88,31 +89,7 @@ position = Vector2(318, 275)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=237545387]
 script = ExtResource("7_t3dyu")
 
-[node name="TopPanel" type="Control" parent="HUD" unique_id=1696386740]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = 630.0
-offset_bottom = 36.0
-
-[node name="HPBar" type="ProgressBar" parent="HUD/TopPanel" unique_id=1752084910]
-layout_mode = 0
-offset_left = 25.0
-offset_top = 22.0
-offset_right = 139.0
-offset_bottom = 34.0
-value = 100.0
-show_percentage = false
-
-[node name="StatsLabel" type="Label" parent="HUD/TopPanel" unique_id=1671322859]
-layout_mode = 0
-offset_left = 147.0
-offset_top = 19.0
-offset_right = 625.0
-offset_bottom = 38.0
-theme_override_font_sizes/font_size = 9
-text = "HP: 100/100  |  ATK: 50  |  Ruangan Boss"
+[node name="TopPanel" parent="HUD" unique_id=1696386740 instance=ExtResource("player_status_hud")]
 
 [node name="DialogPanel" type="Panel" parent="HUD" unique_id=1637839631]
 offset_left = 20.0

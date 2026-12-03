@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bei3hhr52f7kd"]
 
+[ext_resource type="PackedScene" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="2_switch"]
 [ext_resource type="PackedScene" path="res://scenes/logic_gate_door.tscn" id="3_door"]
@@ -313,31 +314,7 @@ position = Vector2(320, 290)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=27471093]
 script = ExtResource("6_hud_script")
 
-[node name="TopPanel" type="Control" parent="HUD" unique_id=945554323]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = 630.0
-offset_bottom = 36.0
-
-[node name="HPBar" type="ProgressBar" parent="HUD/TopPanel" unique_id=739658382]
-layout_mode = 0
-offset_left = -4.0
-offset_top = -8.0
-offset_right = 110.0
-offset_bottom = 4.0
-value = 100.0
-show_percentage = false
-
-[node name="StatsLabel" type="Label" parent="HUD/TopPanel" unique_id=1905150386]
-layout_mode = 0
-offset_left = -1.0
-offset_top = 5.0
-offset_right = 477.0
-offset_bottom = 24.0
-theme_override_font_sizes/font_size = 9
-text = "HP: 100/100  |  ATK: 25  |  Equipment: Belum ada"
+[node name="TopPanel" parent="HUD" unique_id=945554323 instance=ExtResource("player_status_hud")]
 
 [node name="DialogPanel" type="Panel" parent="HUD" unique_id=804250745]
 visible = false

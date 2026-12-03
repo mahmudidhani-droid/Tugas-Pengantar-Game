@@ -13,19 +13,21 @@ var retry_btn: Button
 var menu_btn: Button
 
 static func trigger_victory(tree: SceneTree, from_scene_path: String = "") -> void:
-	is_victory = true
-	if from_scene_path != "":
-		current_level_path = from_scene_path
+	if from_scene_path.is_empty() and tree.current_scene:
+		from_scene_path = tree.current_scene.scene_file_path
+	if from_scene_path.is_empty():
+		return
 	var game_timer := tree.root.get_node("GameTimer")
 	game_timer.finish_run()
+	if not game_timer.claim_completion_reward():
+		return
+
+	is_victory = true
+	current_level_path = from_scene_path
 	completed_time_seconds = game_timer.get_elapsed_seconds()
-	reward_coins = game_timer.get_completion_reward_coins()
 	var save_manager := tree.root.get_node("SaveManager")
-	if game_timer.claim_completion_reward():
-		save_manager.claim_level_reward(game_timer.get_active_run_id(), reward_coins)
+	reward_coins = save_manager.complete_level_for_scene(current_level_path, game_timer.get_completion_reward_coins())
 	crystal_reward_coins = save_manager.get_crystal_reward_this_run()
-	if from_scene_path != "":
-		save_manager.complete_level_for_scene(current_level_path)
 	next_level_path = save_manager.get_next_scene_after_completion(current_level_path)
 	tree.paused = false
 	tree.call_deferred("change_scene_to_file", "res://scenes/game_over_ui.tscn")
@@ -88,7 +90,7 @@ func _build_game_over_screen() -> void:
 	retry_btn.grab_focus()
 
 func _build_victory_summary() -> void:
-	var base_reward := GameTimer.MIN_COMPLETION_REWARD_COINS
+	var base_reward := mini(reward_coins, GameTimer.MIN_COMPLETION_REWARD_COINS)
 	var speed_bonus := maxi(0, reward_coins - base_reward)
 	var coin_text := "+%d" % base_reward
 	var potion_text := "+0"

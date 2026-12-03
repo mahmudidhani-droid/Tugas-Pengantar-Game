@@ -3,10 +3,15 @@
 [ext_resource type="Script" uid="uid://l7otstlhv0e" path="res://scripts/main_menu.gd" id="1_menu_script"]
 [ext_resource type="Texture2D" uid="uid://rcdusj1r6jhr" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/13_Main_Menu_and_UI_Screens/tampilan_awan.jpg" id="2_bg"]
 [ext_resource type="Texture2D" uid="uid://cr0ecwxebynnw" path="res://assets/shop_inventory_hero_pack/shop_logo_source.png" id="3_bqqt6"]
-[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/inventory_icon.png" id="4_inventory_icon"]
-[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/hero_icon.png" id="5_hero_icon"]
+[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/inventory_badge.tres" id="4_inventory_icon"]
+[ext_resource type="Texture2D" uid="uid://b3kxysy6dbcsk" path="res://assets/shop_inventory_hero_pack/Pixel Knight Helmet Badge.png" id="5_hero_icon"]
 
 [sub_resource type="StyleBoxEmpty" id="MenuInvisibleButton"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hero"]
+atlas = ExtResource("5_hero_icon")
+region = Rect2(82, 18, 1090, 1167)
+filter_clip = true
 
 [sub_resource type="StyleBoxEmpty" id="ShopIconHitTarget"]
 
@@ -78,61 +83,62 @@ position = Vector2(609.25, 24.125)
 scale = Vector2(0.71710527, 0.7076272)
 texture = ExtResource("3_bqqt6")
 
-[node name="InventoryIconSource" type="Sprite2D" parent="."]
-position = Vector2(543.0, 27.0)
-scale = Vector2(0.78, 0.78)
+[node name="InventoryIconSource" type="Sprite2D" parent="." unique_id=408010427]
+position = Vector2(543, 27)
+scale = Vector2(0.062, 0.062)
 texture = ExtResource("4_inventory_icon")
 
-[node name="HeroIconSource" type="Sprite2D" parent="."]
-position = Vector2(477.0, 27.0)
-scale = Vector2(0.78, 0.78)
-texture = ExtResource("5_hero_icon")
+[node name="HeroIconSource" type="Sprite2D" parent="." unique_id=89456872]
+position = Vector2(477, 27)
+scale = Vector2(0.04, 0.04)
+texture = SubResource("AtlasTexture_hero")
 
-[node name="BtnShopIcon" type="Button" parent="."]
+[node name="BtnShopIcon" type="Button" parent="." unique_id=670041707]
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -68.0
-offset_top = 0.0
 offset_right = -4.0
 offset_bottom = 56.0
-mouse_default_cursor_shape = 2
 tooltip_text = "Buka Shop"
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("ShopIconHitTarget")
 theme_override_styles/pressed = SubResource("ShopIconHitTarget")
 theme_override_styles/hover = SubResource("ShopIconHitTarget")
 theme_override_styles/focus = SubResource("ShopIconHitTarget")
 flat = true
 
-[node name="BtnInventoryIcon" type="Button" parent="."]
+[node name="BtnInventoryIcon" type="Button" parent="." unique_id=541731092]
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -125.0
-offset_top = 0.0
 offset_right = -69.0
 offset_bottom = 56.0
-mouse_default_cursor_shape = 2
 tooltip_text = "Buka Inventory"
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("ShopIconHitTarget")
 theme_override_styles/pressed = SubResource("ShopIconHitTarget")
 theme_override_styles/hover = SubResource("ShopIconHitTarget")
 theme_override_styles/focus = SubResource("ShopIconHitTarget")
 flat = true
 
-[node name="BtnHeroIcon" type="Button" parent="."]
+[node name="BtnHeroIcon" type="Button" parent="." unique_id=1717847408]
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -195.0
-offset_top = 0.0
+offset_left = -188.0
 offset_right = -139.0
 offset_bottom = 56.0
-mouse_default_cursor_shape = 2
+grow_horizontal = 0
 tooltip_text = "Buka Hero"
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("ShopIconHitTarget")
 theme_override_styles/pressed = SubResource("ShopIconHitTarget")
 theme_override_styles/hover = SubResource("ShopIconHitTarget")

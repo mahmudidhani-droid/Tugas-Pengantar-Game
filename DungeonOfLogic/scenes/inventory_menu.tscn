@@ -1,31 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://scripts/inventory_menu.gd" id="1_inventory"]
-[ext_resource type="Texture2D" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/13_Main_Menu_and_UI_Screens/tampilan_awan.jpg" id="2_background"]
+[ext_resource type="Script" path="res://scripts/inventory_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/Inventory.png" id="2_artwork"]
+[ext_resource type="Shader" path="res://scenes/equipment_menu_artwork.gdshader" id="3_artwork"]
+[ext_resource type="Theme" path="res://scenes/equipment_menu_theme.tres" id="4_theme"]
 
-[sub_resource type="StyleBoxFlat" id="InventoryPanel"]
-bg_color = Color(0.018, 0.035, 0.075, 0.91)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.27, 0.67, 0.88, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+[sub_resource type="StyleBoxEmpty" id="HitTarget"]
 
-[sub_resource type="StyleBoxFlat" id="InventoryCard"]
-bg_color = Color(0.045, 0.085, 0.15, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.45, 0.64, 0.78, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+[sub_resource type="ShaderMaterial" id="Artwork"]
+resource_local_to_scene = true
+shader = ExtResource("3_artwork")
+shader_parameter/clear_regions = PackedVector4Array(1427, 86, 1537, 138, 479, 454, 979, 511, 1133, 427, 1553, 517, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/tab_regions = PackedVector4Array(88, 224, 348, 328, 87, 366, 347, 464, 87, 501, 347, 599)
 
 [node name="InventoryMenu" type="Control"]
 layout_mode = 3
@@ -34,10 +20,22 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_inventory")
-item_card_style = SubResource("InventoryCard")
+texture_filter = 1
+theme = ExtResource("4_theme")
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.009, 0.017, 0.04, 1)
 
 [node name="Background" type="TextureRect" parent="."]
+material = SubResource("Artwork")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,19 +43,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_background")
+texture = ExtResource("2_artwork")
 expand_mode = 1
-stretch_mode = 6
-
-[node name="DimOverlay" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.008, 0.019, 0.045, 0.74)
+stretch_mode = 0
 
 [node name="Header" type="Control" parent="."]
 layout_mode = 1
@@ -68,28 +56,14 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="Header"]
-offset_left = 205.0
-offset_top = 8.0
-offset_right = 435.0
-offset_bottom = 39.0
-theme_override_colors/font_color = Color(0.95, 0.9, 0.68, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.025, 0.05, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 24
-text = "INVENTORY"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="CoinBalance" type="Label" parent="Header"]
-offset_left = 490.0
-offset_top = 12.0
-offset_right = 625.0
-offset_bottom = 35.0
-theme_override_colors/font_color = Color(1, 0.86, 0.48, 1)
-theme_override_font_sizes/font_size = 12
-text = "Koin: 0"
-horizontal_alignment = 2
+offset_left = 545.0
+offset_top = 31.0
+offset_right = 589.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 17
+text = "0"
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Content" type="Control" parent="."]
@@ -99,79 +73,70 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="Categories" type="Control" parent="Content"]
-offset_left = 8.0
-offset_top = 52.0
-offset_right = 116.0
-offset_bottom = 310.0
+offset_left = 30.0
+offset_top = 81.0
+offset_right = 136.0
+offset_bottom = 235.0
+mouse_filter = 2
 
 [node name="Potion" type="Button" parent="Content/Categories"]
-offset_top = 4.0
-offset_right = 104.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 106.0
 offset_bottom = 50.0
 focus_neighbor_bottom = NodePath("../Weapon")
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("InventoryPanel")
-theme_override_styles/hover = SubResource("InventoryCard")
-theme_override_styles/pressed = SubResource("InventoryCard")
-text = "Potion"
+theme_override_styles/normal = SubResource("HitTarget")
+theme_override_styles/hover = SubResource("HitTarget")
+theme_override_styles/pressed = SubResource("HitTarget")
+theme_override_styles/disabled = SubResource("HitTarget")
+tooltip_text = "Potion"
 
 [node name="Weapon" type="Button" parent="Content/Categories"]
-offset_top = 63.0
-offset_right = 104.0
-offset_bottom = 109.0
+offset_left = 0.0
+offset_top = 55.0
+offset_right = 106.0
+offset_bottom = 101.0
 focus_neighbor_top = NodePath("../Potion")
-focus_neighbor_bottom = NodePath("../Armor")
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("InventoryPanel")
-theme_override_styles/hover = SubResource("InventoryCard")
-theme_override_styles/pressed = SubResource("InventoryCard")
-text = "Senjata"
-
-[node name="Armor" type="Button" parent="Content/Categories"]
-offset_top = 122.0
-offset_right = 104.0
-offset_bottom = 168.0
-focus_neighbor_top = NodePath("../Weapon")
 focus_neighbor_bottom = NodePath("../Skin")
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("InventoryPanel")
-theme_override_styles/hover = SubResource("InventoryCard")
-theme_override_styles/pressed = SubResource("InventoryCard")
-text = "Armor"
+theme_override_styles/normal = SubResource("HitTarget")
+theme_override_styles/hover = SubResource("HitTarget")
+theme_override_styles/pressed = SubResource("HitTarget")
+theme_override_styles/disabled = SubResource("HitTarget")
+tooltip_text = "Senjata"
 
 [node name="Skin" type="Button" parent="Content/Categories"]
-offset_top = 181.0
-offset_right = 104.0
-offset_bottom = 227.0
-focus_neighbor_top = NodePath("../Armor")
+offset_left = 0.0
+offset_top = 107.0
+offset_right = 106.0
+offset_bottom = 154.0
+focus_neighbor_top = NodePath("../Weapon")
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("InventoryPanel")
-theme_override_styles/hover = SubResource("InventoryCard")
-theme_override_styles/pressed = SubResource("InventoryCard")
-text = "Skin"
+theme_override_styles/normal = SubResource("HitTarget")
+theme_override_styles/hover = SubResource("HitTarget")
+theme_override_styles/pressed = SubResource("HitTarget")
+theme_override_styles/disabled = SubResource("HitTarget")
+tooltip_text = "Skin"
 
-[node name="ItemPanel" type="Panel" parent="Content"]
-offset_left = 123.0
-offset_top = 52.0
-offset_right = 421.0
-offset_bottom = 317.0
-theme_override_styles/panel = SubResource("InventoryPanel")
+[node name="ItemPanel" type="Control" parent="Content"]
+offset_left = 140.0
+offset_top = 75.0
+offset_right = 413.0
+offset_bottom = 300.0
+mouse_filter = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Content/ItemPanel"]
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 290.0
-offset_bottom = 257.0
+offset_left = 13.0
+offset_top = 12.0
+offset_right = 260.0
+offset_bottom = 211.0
 horizontal_scroll_mode = 0
 
 [node name="ItemList" type="GridContainer" parent="Content/ItemPanel/Scroll"]
@@ -182,83 +147,80 @@ theme_override_constants/h_separation = 5
 theme_override_constants/v_separation = 5
 
 [node name="EmptyLabel" type="Label" parent="Content/ItemPanel"]
-offset_left = 12.0
-offset_top = 79.0
-offset_right = 286.0
-offset_bottom = 167.0
-theme_override_colors/font_color = Color(0.8, 0.86, 0.94, 1)
-theme_override_font_sizes/font_size = 13
+offset_left = 13.0
+offset_top = 78.0
+offset_right = 259.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 14
 text = "Kategori ini masih kosong."
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
-[node name="Details" type="Panel" parent="Content"]
-offset_left = 431.0
-offset_top = 52.0
-offset_right = 632.0
-offset_bottom = 317.0
-theme_override_styles/panel = SubResource("InventoryPanel")
+[node name="Details" type="Control" parent="Content"]
+offset_left = 414.0
+offset_top = 75.0
+offset_right = 611.0
+offset_bottom = 300.0
+mouse_filter = 2
 
 [node name="ItemIcon" type="TextureRect" parent="Content/Details"]
-offset_left = 68.0
-offset_top = 13.0
+offset_left = 64.0
+offset_top = 14.0
 offset_right = 133.0
-offset_bottom = 78.0
+offset_bottom = 75.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
 [node name="ItemName" type="Label" parent="Content/Details"]
-offset_left = 8.0
-offset_top = 82.0
-offset_right = 193.0
-offset_bottom = 108.0
-theme_override_colors/font_color = Color(0.98, 0.9, 0.7, 1)
-theme_override_font_sizes/font_size = 13
+offset_left = 11.0
+offset_top = 80.0
+offset_right = 186.0
+offset_bottom = 103.0
+theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="ItemDescription" type="Label" parent="Content/Details"]
-offset_left = 11.0
-offset_top = 112.0
-offset_right = 190.0
-offset_bottom = 166.0
-theme_override_colors/font_color = Color(0.84, 0.89, 0.97, 1)
-theme_override_font_sizes/font_size = 9
+offset_left = 14.0
+offset_top = 106.0
+offset_right = 183.0
+offset_bottom = 150.0
+theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="ItemStats" type="Label" parent="Content/Details"]
-offset_left = 8.0
-offset_top = 171.0
-offset_right = 193.0
-offset_bottom = 199.0
-theme_override_colors/font_color = Color(0.52, 0.91, 1, 1)
-theme_override_font_sizes/font_size = 10
+offset_left = 11.0
+offset_top = 152.0
+offset_right = 186.0
+offset_bottom = 175.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.58, 0.90, 0.98, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="ItemStatus" type="Label" parent="Content/Details"]
-offset_left = 8.0
-offset_top = 207.0
-offset_right = 193.0
-offset_bottom = 238.0
+offset_left = 11.0
+offset_top = 181.0
+offset_right = 186.0
+offset_bottom = 207.0
+theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(1, 0.84, 0.4, 1)
-theme_override_font_sizes/font_size = 10
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="EmptyDetail" type="Label" parent="Content/Details"]
-offset_left = 12.0
-offset_top = 95.0
-offset_right = 189.0
-offset_bottom = 166.0
-theme_override_colors/font_color = Color(0.75, 0.82, 0.92, 1)
-theme_override_font_sizes/font_size = 11
+offset_left = 20.0
+offset_top = 70.0
+offset_right = 177.0
+offset_bottom = 142.0
+theme_override_font_sizes/font_size = 14
 text = "Pilih item untuk melihat detail."
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -271,21 +233,18 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="BackButton" type="Button" parent="Footer"]
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -103.0
-offset_top = -31.0
-offset_right = -8.0
-offset_bottom = -3.0
+offset_left = 485.0
+offset_top = 302.0
+offset_right = 596.0
+offset_bottom = 331.0
 focus_neighbor_top = NodePath("../../Content/Categories/Skin")
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("InventoryPanel")
-theme_override_styles/hover = SubResource("InventoryCard")
-theme_override_styles/pressed = SubResource("InventoryCard")
-text = "Kembali"
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("HitTarget")
+theme_override_styles/hover = SubResource("HitTarget")
+theme_override_styles/pressed = SubResource("HitTarget")
+theme_override_styles/disabled = SubResource("HitTarget")
+tooltip_text = "Kembali"

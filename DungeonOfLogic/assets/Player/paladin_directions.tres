@@ -1,0 +1,42 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/Player/Paladin.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://assets/Player/paladin_front.tres" id="2_front"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_right"]
+atlas = ExtResource("1_sheet")
+region = Rect2(628, 112, 390, 458)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_left"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1147, 112, 380, 458)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_back"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1663, 112, 408, 458)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2_front")}],
+"loop": false,
+"name": &"down",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_left")}],
+"loop": false,
+"name": &"left",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_right")}],
+"loop": false,
+"name": &"right",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_back")}],
+"loop": false,
+"name": &"up",
+"speed": 1.0
+}]

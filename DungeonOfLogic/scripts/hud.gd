@@ -2,14 +2,16 @@ extends CanvasLayer
 class_name GameHUD
 
 const INVENTORY_SCENE := preload("res://scenes/inventory_ui.tscn")
+const COIN_HUD_SCENE := preload("res://scenes/coin_hud.tscn")
 
-@onready var hp_bar: ProgressBar = $TopPanel/HPBar
-@onready var stats_label: Label = $TopPanel/StatsLabel
+@onready var health_material: ShaderMaterial = $TopPanel/Artwork.material as ShaderMaterial
+@onready var health_label: Label = $TopPanel/Artwork/Health
+@onready var attack_label: Label = $TopPanel/Artwork/Attack
+@onready var defense_label: Label = $TopPanel/Artwork/Defense
 @onready var dialog_panel: Panel = $DialogPanel
 @onready var dialog_text: Label = $DialogPanel/DialogLabel
 
 var message_sequence: int = 0
-var hp_fill_style: StyleBoxFlat
 var quiz_canvas: CanvasLayer
 var quiz_overlay: Control
 var quiz_title: Label
@@ -28,18 +30,6 @@ var coin_label: Label
 const ANSWER_LETTERS: Array[String] = ["A", "B", "C", "D"]
 
 func _ready() -> void:
-	var hp_background := StyleBoxFlat.new()
-	hp_background.bg_color = Color(0.035, 0.055, 0.09, 0.95)
-	hp_background.set_corner_radius_all(3)
-	hp_background.set_border_width_all(1)
-	hp_background.border_color = Color(0.25, 0.48, 0.68, 1)
-	hp_bar.add_theme_stylebox_override("background", hp_background)
-
-	hp_fill_style = StyleBoxFlat.new()
-	hp_fill_style.bg_color = Color(0.2, 0.82, 0.38, 1)
-	hp_fill_style.set_corner_radius_all(3)
-	hp_bar.add_theme_stylebox_override("fill", hp_fill_style)
-	stats_label.offset_right = minf(stats_label.offset_right, 430.0)
 	_build_timer_hud()
 	_build_coin_hud()
 	_build_quiz_ui()
@@ -98,36 +88,9 @@ func _build_timer_hud() -> void:
 	timer_hud.add_child(timer_label)
 
 func _build_coin_hud() -> void:
-	var coin_hud := PanelContainer.new()
-	coin_hud.name = "CoinHUD"
-	coin_hud.anchor_left = 1.0
-	coin_hud.anchor_top = 0.0
-	coin_hud.anchor_right = 1.0
-	coin_hud.anchor_bottom = 0.0
-	coin_hud.offset_left = -200.0
-	coin_hud.offset_right = -164.0
-	coin_hud.offset_top = 5.0
-	coin_hud.offset_bottom = 31.0
-	coin_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var coin_style := StyleBoxFlat.new()
-	coin_style.bg_color = Color(0.025, 0.035, 0.07, 0.88)
-	coin_style.border_color = Color(0.82, 0.63, 0.28, 0.95)
-	coin_style.set_border_width_all(1)
-	coin_style.set_corner_radius_all(4)
-	coin_hud.add_theme_stylebox_override("panel", coin_style)
+	var coin_hud := COIN_HUD_SCENE.instantiate()
 	add_child(coin_hud)
-
-	coin_label = Label.new()
-	coin_label.name = "CoinBalance"
-	coin_label.text = "0"
-	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	coin_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	coin_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	coin_label.add_theme_font_size_override("font_size", 9)
-	coin_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35, 1.0))
-	coin_label.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.01, 1.0))
-	coin_label.add_theme_constant_override("outline_size", 1)
-	coin_hud.add_child(coin_label)
+	coin_label = coin_hud.get_node("CoinBalance") as Label
 	_update_coin_hud()
 
 func _on_game_time_updated(elapsed_seconds: int) -> void:
@@ -141,11 +104,14 @@ func _process(_delta: float) -> void:
 	_update_coin_hud()
 
 func _update_coin_hud() -> void:
-	if not coin_label:
+	if not coin_label or not is_inside_tree():
 		return
 	var save_manager := get_node_or_null("/root/SaveManager")
 	if save_manager:
-		coin_label.text = "◆ %d" % int(save_manager.total_coins)
+		var balance := str(save_manager.total_coins)
+		if balance != coin_label.text:
+			coin_label.text = balance
+			coin_label.add_theme_font_size_override("font_size", clampi(floori(53.0 / balance.length()), 6, 14))
 
 func _input(event: InputEvent) -> void:
 	if not quiz_overlay or not quiz_overlay.visible:
@@ -341,19 +307,11 @@ func _update_quiz_timer_display() -> void:
 	quiz_time_bar.value = time_left
 
 func _on_player_stats_changed(hp: int, max_hp: int, atk: int, defense: int) -> void:
-	if hp_bar:
-		hp_bar.max_value = max_hp
-		hp_bar.value = hp
-		var hp_ratio: float = float(hp) / max_hp if max_hp > 0 else 0.0
-		if hp_ratio <= 0.25:
-			hp_fill_style.bg_color = Color(0.9, 0.16, 0.16, 1)
-		elif hp_ratio <= 0.5:
-			hp_fill_style.bg_color = Color(1.0, 0.58, 0.12, 1)
-		else:
-			hp_fill_style.bg_color = Color(0.2, 0.82, 0.38, 1)
-		hp_bar.queue_redraw()
-	if stats_label:
-		stats_label.text = "HP: %d/%d  |  ATK: %d  |  DEF: %d" % [hp, max_hp, atk, defense]
+	var hp_ratio := clampf(float(hp) / max_hp, 0.0, 1.0) if max_hp > 0 else 0.0
+	health_material.set_shader_parameter("hp_ratio", hp_ratio)
+	health_label.text = "HP: %d/%d" % [hp, max_hp]
+	attack_label.text = "ATK: %d" % atk
+	defense_label.text = "DEF: %d" % defense
 	if hp <= 0 and quiz_overlay.visible:
 		_cancel_quiz()
 

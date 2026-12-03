@@ -1,9 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/shop_ui.gd" id="1_shop"]
 [ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/shop_display_item/shop_display_potion.png" id="2_potion"]
 [ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/shop_display_item/shop_display_weapon.png" id="3_weapon"]
 [ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/shop_display_item/ahop_display_character.png" id="4_character"]
+[ext_resource type="Shader" path="res://scenes/shop_purchase_color.gdshader" id="5_purchase_color"]
 
 [sub_resource type="StyleBoxEmpty" id="HitTargetStyle"]
 
@@ -33,6 +34,10 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="ShaderMaterial" id="PurchaseColorMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("5_purchase_color")
+
 [node name="ShopUI" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -43,6 +48,19 @@ grow_vertical = 2
 script = ExtResource("1_shop")
 
 [node name="ShopArtwork" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_potion")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="ActionArtwork" type="TextureRect" parent="ShopArtwork"]
+material = SubResource("PurchaseColorMaterial")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -582,6 +600,20 @@ theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
+
+[node name="ActionCaption" type="Label" parent="ItemDetails/DetailAction"]
+visible = false
+offset_left = 2.0
+offset_top = -1.0
+offset_right = 110.0
+offset_bottom = 25.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.68, 1)
+theme_override_colors/font_outline_color = Color(0.018, 0.028, 0.055, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="NoticePanel" type="Panel" parent="."]
 visible = false

@@ -1,11 +1,17 @@
 extends SceneTree
 
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
+const SHOP_UI := preload("res://scripts/shop_ui.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var save_manager := root.get_node("SaveManager")
+	save_manager.total_coins = 149
+	save_manager.owned_shop_weapon_ids.clear()
+	save_manager.owned_shop_skin_ids.assign(["skin_knight"])
+	save_manager.equipped_shop_skin_id = ""
 	var shop: Control = load("res://scenes/shop_ui.tscn").instantiate()
 	root.add_child(shop)
 	await process_frame
@@ -78,12 +84,34 @@ func _run() -> void:
 		push_error("Detail hit target should not obscure the artwork button")
 		quit(1)
 		return
+	var action_artwork := shop_artwork.get_node("ActionArtwork") as TextureRect
+	var action_colors := action_artwork.material as ShaderMaterial
+	var action_caption := detail_action.get_node("ActionCaption") as Label
+	var item_details := shop.get_node("ItemDetails") as Control
+	if detail_action.tooltip_text != "Beli" or action_caption.visible or action_artwork.z_index <= item_details.z_index or action_colors.get_shader_parameter("action_mode") != SHOP_UI.ActionArt.DIMMED:
+		push_error("Beli should be dimmed when the price is higher than the balance")
+		quit(1)
+		return
+	save_manager.total_coins = 150
+	await process_frame
+	await process_frame
+	if action_colors.get_shader_parameter("action_mode") != SHOP_UI.ActionArt.BRIGHT:
+		push_error("Beli should light up at the exact price without selecting the card again")
+		quit(1)
+		return
 	detail_action.pressed.disconnect(Callable(shop, "_perform_selected_item_action"))
 	var detail_clicked := [false]
 	detail_action.pressed.connect(func(): detail_clicked[0] = true)
 	await _click(Vector2(550.0, 281.0))
 	if not detail_clicked[0]:
 		push_error("Detail action button did not receive click")
+		quit(1)
+		return
+	save_manager.owned_shop_weapon_ids.append("weapon_iron")
+	save_manager.equipped_shop_weapon_id = "weapon_iron"
+	await _click(Vector2(179.0, 130.0))
+	if action_caption.text != "Dipakai" or not action_caption.visible or action_artwork.z_index != item_details.z_index or action_colors.get_shader_parameter("action_mode") != SHOP_UI.ActionArt.CAPTION:
+		push_error("An equipped weapon should show its caption over the original button face")
 		quit(1)
 		return
 	await _click(Vector2(50.0, 215.0))
@@ -98,6 +126,19 @@ func _run() -> void:
 		return
 	if shop.get("background").texture.resource_path != "res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/shop_display_item/ahop_display_character.png":
 		push_error("New character artwork did not load when selecting its category")
+		quit(1)
+		return
+	if action_caption.text != "Gunakan" or not action_caption.visible or action_caption.has_theme_stylebox_override("normal"):
+		push_error("An owned skin should display Gunakan without a separate background")
+		quit(1)
+		return
+	await _click(Vector2(179.0, 240.0))
+	if shop.get("selected_item_id") != "skin_angel_knight" or shop.get_node("ItemDetails/DetailEffect").text != "DEF +25":
+		push_error("Shop did not show the selected skin's defense")
+		quit(1)
+		return
+	if detail_action.tooltip_text != "Beli" or action_caption.visible or action_artwork.texture != shop_artwork.texture or action_colors.get_shader_parameter("action_mode") != SHOP_UI.ActionArt.DIMMED:
+		push_error("Selecting a more expensive skin should dim the purchase art")
 		quit(1)
 		return
 	await _click(Vector2(50.0, 145.0))
@@ -123,6 +164,10 @@ func _run() -> void:
 	await _click(Vector2(190.0, 130.0))
 	if shop.get("selected_item_id") != "small":
 		push_error("The first potion card did not receive the click")
+		quit(1)
+		return
+	if action_colors.get_shader_parameter("action_mode") != SHOP_UI.ActionArt.BRIGHT:
+		push_error("Selecting an affordable potion should light up Beli")
 		quit(1)
 		return
 

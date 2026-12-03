@@ -1,0 +1,54 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://defb16d0mefif"]
+
+[ext_resource type="Texture2D" uid="uid://cr6oxq3r143hh" path="res://assets/Player/Four blue-haired chibi knight sprites.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://assets/Player/knight_front.tres" id="2_front"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_left"]
+atlas = ExtResource("1_sheet")
+region = Rect2(687, 144, 294, 426)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_right"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1277, 144, 294, 426)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_back"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1849, 144, 294, 426)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_front")
+}],
+"loop": 0,
+"name": &"down",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_left")
+}],
+"loop": 0,
+"name": &"left",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_right")
+}],
+"loop": 0,
+"name": &"right",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_back")
+}],
+"loop": 0,
+"name": &"up",
+"speed": 1.0
+}]

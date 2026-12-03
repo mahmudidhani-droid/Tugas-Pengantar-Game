@@ -24,7 +24,7 @@ func _process(_delta: float) -> void:
 	if not _running:
 		return
 	_advance_clock()
-	var elapsed_seconds := int(_elapsed_msec / 1000)
+	var elapsed_seconds := get_elapsed_seconds()
 	if elapsed_seconds != _last_emitted_second:
 		_last_emitted_second = elapsed_seconds
 		time_updated.emit(elapsed_seconds)
@@ -88,8 +88,7 @@ func finish_run() -> void:
 	_running = false
 	_completion_ready = true
 	_completion_time_msec = _elapsed_msec
-	var completion_seconds := int(_completion_time_msec / 1000)
-	_completion_reward_coins = calculate_completion_reward(completion_seconds)
+	_completion_reward_coins = calculate_completion_reward(get_elapsed_seconds())
 
 func calculate_completion_reward(completion_seconds: int) -> int:
 	if completion_seconds <= FAST_COMPLETION_SECONDS:
@@ -99,9 +98,6 @@ func calculate_completion_reward(completion_seconds: int) -> int:
 	var progress := float(completion_seconds - FAST_COMPLETION_SECONDS) / float(SLOW_COMPLETION_SECONDS - FAST_COMPLETION_SECONDS)
 	return int(roundi(float(MAX_COMPLETION_REWARD_COINS) - progress * float(MAX_COMPLETION_REWARD_COINS - MIN_COMPLETION_REWARD_COINS)))
 
-func get_active_run_id() -> String:
-	return _active_run_id
-
 func stop_run() -> void:
 	if _running:
 		_advance_clock()
@@ -109,7 +105,7 @@ func stop_run() -> void:
 
 func get_elapsed_seconds() -> int:
 	var elapsed := _completion_time_msec if _completion_ready else _elapsed_msec
-	return int(elapsed / 1000)
+	return floori(elapsed / 1000.0)
 
 func get_completion_reward_coins() -> int:
 	return _completion_reward_coins if _completion_ready else 0
@@ -122,6 +118,6 @@ func claim_completion_reward() -> bool:
 
 func format_time(total_seconds: int) -> String:
 	var safe_seconds := maxi(0, total_seconds)
-	var minutes := int(safe_seconds / 60)
+	var minutes := floori(safe_seconds / 60.0)
 	var seconds := safe_seconds % 60
 	return "%02d:%02d" % [minutes, seconds]

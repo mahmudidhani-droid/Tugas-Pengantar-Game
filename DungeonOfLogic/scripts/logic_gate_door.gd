@@ -8,6 +8,7 @@ enum GateType { AND, OR, XOR, NAND }
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var door_label: Label = get_node_or_null("DoorLabel")
 
 func _ready() -> void:
 	if switch_a:
@@ -39,3 +40,5 @@ func evaluate_logic() -> void:
 			
 	collision_shape.set_deferred("disabled", is_open)
 	sprite.visible = not is_open
+	if door_label:
+		door_label.visible = sprite.visible

@@ -1,0 +1,7 @@
+asset_id,file_path,source_type,source_url_or_prompt,license,attribution,derivatives,verified
+blue-haired-knight,assets/Player/Four blue-haired chibi knight sprites.png,user-supplied,Image attachment and matching project file,Unspecified,User-supplied,Godot atlas regions in knight_front.tres and knight_directions.tres,true
+shop-angel-knight,assets/Player/Angel_Knight.png,user-supplied,Image attachment and matching project file,Unspecified,User-supplied,Godot atlas regions in angel_knight_front.tres and angel_knight_directions.tres,true
+shop-dark-knight,assets/Player/Dark_Knight.png,user-supplied,Image attachment and matching project file,Unspecified,User-supplied,Godot atlas regions in dark_knight_front.tres and dark_knight_directions.tres,true
+shop-knight-shop,assets/Player/Knight.png,user-supplied,Image attachment and matching project file,Unspecified,User-supplied,Godot atlas regions in knight_shop_front.tres and knight_shop_directions.tres,true
+shop-mage-knight,assets/Player/Mage_Knight.png,user-supplied,Image attachment and matching project file,Unspecified,User-supplied,Godot atlas regions in mage_knight_front.tres and mage_knight_directions.tres,true
+shop-paladin,assets/Player/Paladin.png,user-supplied,Image attachment and matching project file,Unspecified,User-supplied,Godot atlas regions in paladin_front.tres and paladin_directions.tres,true

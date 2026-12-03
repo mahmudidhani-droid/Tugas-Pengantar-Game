@@ -1,8 +1,11 @@
 extends Control
 
+enum ActionArt { DIMMED = 1, BRIGHT = 2, CAPTION = 3 }
+
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
 const ASSET_ROOT := "res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/"
 const CATEGORIES := SHOP_ITEM_DATABASE.CATEGORIES
+const BUY_ACTION := "Beli"
 const CATEGORY_ARTWORK := {
 	"Potion": ASSET_ROOT + "shop_display_item/shop_display_potion.png",
 	"Weapon": ASSET_ROOT + "shop_display_item/shop_display_weapon.png",
@@ -13,9 +16,13 @@ var items_by_category: Dictionary = {}
 var selected_category: String = "Potion"
 var selected_item_id: String = ""
 @onready var background: TextureRect = $ShopArtwork
+@onready var action_artwork: TextureRect = $ShopArtwork/ActionArtwork
+@onready var purchase_color_material: ShaderMaterial = action_artwork.material as ShaderMaterial
 @onready var coin_label: Label = $CoinValueMask/CoinBalance
 @onready var item_grid: Control = $ItemGrid
 @onready var detail_panel: Panel = $ItemDetails
+@onready var action_button: Button = $ItemDetails/DetailAction
+@onready var action_caption: Label = $ItemDetails/DetailAction/ActionCaption
 @onready var message_label: Label = $NoticePanel/MessageLabel
 @onready var message_background: Panel = $NoticePanel
 var category_buttons: Dictionary = {}
@@ -90,7 +97,7 @@ func _connect_interface() -> void:
 
 	($BtnClose as Button).pressed.connect(_return_to_menu)
 	($BtnBack as Button).pressed.connect(_return_to_menu)
-	($ItemDetails/DetailAction as Button).pressed.connect(_perform_selected_item_action)
+	action_button.pressed.connect(_perform_selected_item_action)
 
 func _select_category(category: String) -> void:
 	selected_category = category
@@ -99,6 +106,7 @@ func _select_category(category: String) -> void:
 
 func _refresh_items() -> void:
 	background.texture = load(String(CATEGORY_ARTWORK[selected_category]))
+	action_artwork.texture = background.texture
 
 	var items: Array = items_by_category[selected_category]
 	if selected_item_id.is_empty() or _find_item(selected_item_id).is_empty():
@@ -136,8 +144,21 @@ func _refresh_detail() -> void:
 	detail_panel.get_node("DetailDescription").text = String(item["description"])
 	detail_panel.get_node("DetailEffect").text = String(item["effect"])
 	detail_panel.get_node("DetailStatus").text = _get_detail_state(item)
-	var action_button := detail_panel.get_node("DetailAction") as Button
-	action_button.tooltip_text = _get_action_text(item)
+	var save_manager := get_node("/root/SaveManager")
+	_refresh_detail_action(item, int(save_manager.total_coins))
+
+func _refresh_detail_action(item: Dictionary, coins: int) -> void:
+	var action_text := _get_action_text(item)
+	var is_purchase := action_text == BUY_ACTION
+	action_button.tooltip_text = action_text
+	action_caption.visible = not is_purchase
+	action_caption.text = action_text
+	var art_mode := ActionArt.CAPTION
+	if is_purchase:
+		art_mode = ActionArt.BRIGHT if coins >= int(item["price"]) else ActionArt.DIMMED
+	# Purchase glyphs sit above the detail panel's tint. The clean fill stays below it.
+	action_artwork.z_index = 1 if is_purchase else 0
+	purchase_color_material.set_shader_parameter("action_mode", art_mode)
 
 func _perform_selected_item_action() -> void:
 	_perform_item_action(selected_item_id)
@@ -190,16 +211,16 @@ func _get_action_text(item: Dictionary) -> String:
 	var save_manager := get_node("/root/SaveManager")
 	match String(item["kind"]):
 		"potion":
-			return "Beli"
+			return BUY_ACTION
 		"weapon":
 			if not _is_owned(item):
-				return "Beli"
+				return BUY_ACTION
 			return "Dipakai" if save_manager.equipped_shop_weapon_id == item["id"] else "Pakai"
 		"skin":
 			if not _is_owned(item):
-				return "Beli"
+				return BUY_ACTION
 			return "Digunakan" if save_manager.equipped_shop_skin_id == item["id"] else "Gunakan"
-	return "Beli"
+	return BUY_ACTION
 
 func _perform_item_action(item_id: String) -> void:
 	var item := _find_item(item_id)
@@ -221,21 +242,26 @@ func _perform_item_action(item_id: String) -> void:
 		"skin":
 			if _is_owned(item):
 				success = save_manager.equip_shop_skin(item_id)
-				message_label.text = "Skin %s digunakan." % item["name"] if success else "Skin belum dimiliki."
+				message_label.text = "%s digunakan." % item["name"] if success else "Skin belum dimiliki."
 			else:
-				success = save_manager.buy_shop_skin(item_id, int(item["price"]))
-				message_label.text = "Skin berhasil dibeli. Tekan Gunakan untuk memilih." if success else "Koin tidak mencukupi!"
+				success = save_manager.buy_shop_skin(item_id, int(item["price"]), true)
+				message_label.text = "Skin dibeli dan langsung dipakai." if success else "Koin tidak mencukupi!"
 	if success:
 		_refresh_items()
 	_refresh_coin_balance()
 	message_background.visible = true
 
 func _refresh_coin_balance() -> void:
-	if coin_label:
-		coin_label.text = str(int(get_node("/root/SaveManager").total_coins))
-		var font_size := clampi(14 - coin_label.text.length(), 7, 11)
-		if coin_label.get_theme_font_size("font_size") != font_size:
-			coin_label.add_theme_font_size_override("font_size", font_size)
+	var save_manager := get_node("/root/SaveManager")
+	var coins: int = save_manager.total_coins
+	var balance_text := str(coins)
+	if coin_label.text == balance_text:
+		return
+	coin_label.text = balance_text
+	coin_label.add_theme_font_size_override("font_size", clampi(14 - balance_text.length(), 7, 11))
+	var item := _find_item(selected_item_id)
+	if not item.is_empty():
+		_refresh_detail_action(item, coins)
 
 func _return_to_menu() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

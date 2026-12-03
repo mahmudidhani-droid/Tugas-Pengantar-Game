@@ -1,34 +1,28 @@
-[gd_scene format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/inventory_ui.gd" id="1_inventory"]
+[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/inventory_badge.tres" id="2_inventory_badge"]
+[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/inventory_modal.png" id="3_artwork"]
+[ext_resource type="Shader" path="res://scenes/equipment_menu_artwork.gdshader" id="4_artwork_shader"]
+[ext_resource type="Theme" path="res://scenes/equipment_menu_theme.tres" id="5_equipment_theme"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-bg_color = Color(0.043, 0.059, 0.098, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.82, 0.61, 0.29, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
-corner_radius_bottom_right = 6
+[sub_resource type="ShaderMaterial" id="InventoryArtwork"]
+shader = ExtResource("4_artwork_shader")
+shader_parameter/clear_regions = PackedVector4Array(315, 263, 997, 316, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="StyleBoxEmpty" id="CloseHitTarget"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_item"]
 content_margin_left = 8.0
-content_margin_top = 7.0
+content_margin_top = 6.0
 content_margin_right = 8.0
-content_margin_bottom = 7.0
-bg_color = Color(0.079, 0.11, 0.169, 1)
+content_margin_bottom = 6.0
+bg_color = Color(0.033, 0.061, 0.13, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.28, 0.36, 0.48, 1)
+border_color = Color(0.42, 0.32, 0.19, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_left = 4
@@ -75,11 +69,14 @@ grow_horizontal = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.99, 0.86, 0.64, 1)
+theme_override_constants/icon_max_width = 18
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_button_active")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_button_active")
 text = "Inventory"
+icon = ExtResource("2_inventory_badge")
+expand_icon = true
 
 [node name="Modal" type="CanvasLayer" parent="."]
 layer = 30
@@ -93,46 +90,76 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.012, 0.02, 0.039, 0.82)
 
-[node name="Panel" type="PanelContainer" parent="Modal/Overlay"]
+[node name="Panel" type="AspectRatioContainer" parent="Modal/Overlay"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -184.0
-offset_top = -146.0
-offset_right = 184.0
-offset_bottom = 146.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+mouse_filter = 2
+ratio = 1.0942452
+stretch_mode = 2
 
-[node name="Content" type="VBoxContainer" parent="Modal/Overlay/Panel"]
+[node name="Content" type="Control" parent="Modal/Overlay/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 9
+mouse_filter = 2
+theme = ExtResource("5_equipment_theme")
 
-[node name="Title" type="Label" parent="Modal/Overlay/Panel/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.99, 0.82, 0.51, 1)
-theme_override_font_sizes/font_size = 22
-text = "Inventory"
-horizontal_alignment = 1
+[node name="Artwork" type="TextureRect" parent="Modal/Overlay/Panel/Content"]
+texture_filter = 1
+material = SubResource("InventoryArtwork")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_artwork")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="StatsLabel" type="Label" parent="Modal/Overlay/Panel/Content"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.88, 0.66, 1)
+layout_mode = 1
+anchor_left = 0.12
+anchor_top = 0.22
+anchor_right = 0.88
+anchor_bottom = 0.264
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.58, 0.93, 0.72, 1)
 theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
-autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="FeedbackLabel" type="Label" parent="Modal/Overlay/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.11
+anchor_top = 0.269
+anchor_right = 0.89
+anchor_bottom = 0.317
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.5, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="EmptyLabel" type="Label" parent="Modal/Overlay/Panel/Content"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.76, 0.82, 0.92, 1)
-theme_override_font_sizes/font_size = 13
+layout_mode = 1
+anchor_left = 0.11
+anchor_top = 0.321
+anchor_right = 0.89
+anchor_bottom = 0.754
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
 text = "Inventory masih kosong.
 Kalahkan penjaga dan dekati loot yang dijatuhkan."
 horizontal_alignment = 1
@@ -142,8 +169,11 @@ autowrap_mode = 3
 [node name="Scroll" type="ScrollContainer" parent="Modal/Overlay/Panel/Content"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-size_flags_vertical = 3
+layout_mode = 1
+anchor_left = 0.098
+anchor_top = 0.321
+anchor_right = 0.902
+anchor_bottom = 0.754
 follow_focus = true
 horizontal_scroll_mode = 0
 
@@ -155,13 +185,13 @@ theme_override_constants/separation = 6
 
 [node name="CloseButton" type="Button" parent="Modal/Overlay/Panel/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 26)
-layout_mode = 2
-size_flags_horizontal = 4
+layout_mode = 1
+anchor_left = 0.333
+anchor_top = 0.775
+anchor_right = 0.667
+anchor_bottom = 0.863
+tooltip_text = "Tutup (Esc)"
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.99, 0.86, 0.64, 1)
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_button")
-theme_override_styles/hover = SubResource("StyleBoxFlat_button_active")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_button_active")
-text = "Tutup (Esc)"
+theme_override_styles/normal = SubResource("CloseHitTarget")
+theme_override_styles/hover = SubResource("CloseHitTarget")
+theme_override_styles/pressed = SubResource("CloseHitTarget")

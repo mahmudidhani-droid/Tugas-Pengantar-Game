@@ -3,6 +3,7 @@ extends Node
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
 const LOOT_TABLE := preload("res://scripts/loot_table.gd")
 const INVENTORY_MENU_SCENE: PackedScene = preload("res://scenes/inventory_menu.tscn")
+const INVENTORY_UI_SCENE: PackedScene = preload("res://scenes/inventory_ui.tscn")
 const HERO_MENU_SCENE: PackedScene = preload("res://scenes/hero_menu.tscn")
 const MAIN_MENU_SCENE: PackedScene = preload("res://scenes/main_menu.tscn")
 const TEST_SAVE_PATH := "user://inventory_hero_menu_smoke_save.json"
@@ -23,29 +24,34 @@ func _run() -> void:
 		"total_coins": 120,
 		"shop_potion_counts": {},
 		"owned_shop_weapon_ids": [],
-		"owned_shop_equipment_ids": [],
-		"owned_shop_skin_ids": ["skin_knight"],
+		"owned_shop_equipment_ids": ["iron_armor", "shield", "golden_armor"],
+		"owned_shop_skin_ids": ["knight", "skin_dark_knight"],
 		"equipped_shop_weapon_id": "",
-		"equipped_shop_equipment_id": "",
-		"equipped_shop_skin_id": ""
+		"equipped_shop_equipment_id": "iron_armor",
+		"equipped_shop_skin_id": "knight"
 	}))
 	legacy_file.close()
 	save_manager.load_progress()
 	if not save_manager.loot_item_counts.is_empty() or save_manager.total_coins != 120:
 		_fail("Legacy save without loot_item_counts did not load compatibly")
 		return
+	if save_manager.owned_shop_skin_ids != ["skin_knight", "skin_dark_knight", "skin_paladin", "skin_angel_knight"] or save_manager.equipped_shop_skin_id != "skin_paladin":
+		_fail("Legacy armor ownership and selection did not migrate to skins")
+		return
 
 	if not save_manager.buy_shop_potion("small", 30) or not save_manager.buy_shop_weapon("weapon_iron", 30):
 		_fail("Could not buy test Shop items")
 		return
-	if not save_manager.buy_shop_skin("skin_paladin", 50):
+	if not save_manager.buy_shop_skin("skin_mage_knight", 50):
 		_fail("Could not buy test Skin")
 		return
 
 	var player: Player = load("res://scenes/player.tscn").instantiate()
 	get_tree().root.add_child(player)
 	await get_tree().process_frame
-	player._apply_saved_shop_items(save_manager)
+	if player.defense_bonus != 10 or player.inventory.has("Iron Armor"):
+		_fail("Player did not receive the migrated skin's defense")
+		return
 	var loot_weapon: Dictionary = SHOP_ITEM_DATABASE.LOOT_ITEMS["loot_algorithm_sword"].duplicate(true)
 	loot_weapon["kind"] = LOOT_TABLE.ItemKind.EQUIPMENT
 	loot_weapon["loot_id"] = "loot_algorithm_sword"
@@ -92,8 +98,24 @@ func _run() -> void:
 	if inventory_menu.has_node("Content/Details/UseButton"):
 		_fail("Main-menu Inventory must not expose an in-level potion-use action")
 		return
-	if not inventory_menu.has_node("Content/Categories/Armor") or not inventory_menu.has_node("Footer/BackButton"):
-		_fail("Inventory screen is missing an editable category or return button")
+	if inventory_menu.get_node("Content/Categories").get_child_count() != 3 or inventory_menu.has_node("Content/Categories/Armor"):
+		_fail("Inventory should only contain Potion, Weapon and Skin categories")
+		return
+	var weapon_tab := inventory_menu.get_node("Content/Categories/Weapon") as Button
+	if weapon_tab.focus_neighbor_bottom != NodePath("../Skin"):
+		_fail("Inventory focus did not move directly from Weapon to Skin")
+		return
+	inventory_menu.get_node("Content/Categories/Skin").pressed.emit()
+	await get_tree().process_frame
+	if inventory_items.get_child_count() != 5:
+		_fail("Inventory did not show the owned skins")
+		return
+	for card in inventory_items.get_children():
+		if card.tooltip_text.begins_with("Paladin Skin"):
+			card.pressed.emit()
+			break
+	if inventory_menu.get_node("Content/Details/ItemStats").text != "DEF +10" or inventory_menu.get_node("Content/Details/ItemStatus").text != "Terpasang":
+		_fail("Inventory did not show the equipped skin's defense and status")
 		return
 	if not _is_connected_to(inventory_menu.get_node("Footer/BackButton") as Button, "_return_to_menu"):
 		_fail("Inventory return button is not connected")
@@ -106,29 +128,15 @@ func _run() -> void:
 	if not _is_connected_to(hero_menu.get_node("Footer/BackButton") as Button, "_return_to_menu"):
 		_fail("Hero return button is not connected")
 		return
-	if not String(hero_menu.get_node("Slots/CurrentArmor").text).begins_with("Kosong"):
-		_fail("Hero screen should show a clean empty state when no armor is owned")
+	if hero_menu.has_node("Slots/ArmorSlot") or hero_menu.has_node("Slots/CurrentArmor"):
+		_fail("Hero screen still shows an armor slot")
 		return
-	save_manager.owned_shop_equipment_ids.append("iron_armor")
-	hero_menu.get_node("Slots/ArmorSlot").pressed.emit()
-	await get_tree().process_frame
-	var candidate_list: VBoxContainer = hero_menu.get_node("Choices/Scroll/CandidateList")
-	if candidate_list.get_child_count() != 1:
-		_fail("Hero screen did not show owned armor")
-		return
-	var armor_candidate: Dictionary = SHOP_ITEM_DATABASE.EQUIPMENT_ITEMS["iron_armor"].duplicate(true)
-	armor_candidate["id"] = "iron_armor"
-	hero_menu._select_candidate(armor_candidate)
-	hero_menu.get_node("ChoiceDetails/ApplyButton").pressed.emit()
-	await get_tree().process_frame
-	if save_manager.equipped_shop_equipment_id != "iron_armor":
-		_fail("Hero screen could not equip owned armor")
-		return
-	player._apply_saved_shop_items(save_manager)
-	if player.equipped_armor != "Iron Armor" or player.defense_bonus != 10:
-		_fail("Player did not read the armor selected in Hero")
+	var hero_stats := hero_menu.get_node("Stats/TotalStats") as Label
+	if not hero_stats.text.ends_with("DEF 10"):
+		_fail("Hero stats did not show the equipped skin's defense")
 		return
 
+	var candidate_list: VBoxContainer = hero_menu.get_node("Choices/Scroll/CandidateList")
 	hero_menu.get_node("Slots/WeaponSlot").pressed.emit()
 	await get_tree().process_frame
 	if candidate_list.get_child_count() != 2:
@@ -149,17 +157,42 @@ func _run() -> void:
 
 	hero_menu.get_node("Slots/SkinSlot").pressed.emit()
 	await get_tree().process_frame
-	var paladin_candidate: Dictionary = {}
-	for item_id in save_manager.owned_shop_skin_ids:
-		if String(item_id) == "skin_paladin":
-			paladin_candidate = SHOP_ITEM_DATABASE.CHARACTER_ITEMS[String(item_id)].duplicate(true)
-			paladin_candidate["id"] = String(item_id)
-	hero_menu._select_candidate(paladin_candidate)
-	hero_menu.get_node("ChoiceDetails/ApplyButton").pressed.emit()
+	for candidate in candidate_list.get_children():
+		if candidate.text == "Mage Knight Skin":
+			candidate.pressed.emit()
+			break
+	if hero_menu.get_node("ChoiceDetails/ItemStats").text != "DEF +20":
+		_fail("Hero did not show the selected skin's defense")
+		return
+	var apply_button := hero_menu.get_node("ChoiceDetails/ApplyButton") as Button
+	apply_button.pressed.emit()
 	await get_tree().process_frame
+	save_manager.load_progress()
 	player._apply_saved_shop_items(save_manager)
-	if save_manager.equipped_shop_skin_id != "skin_paladin" or player.active_skin_texture.resource_path != String(SHOP_ITEM_DATABASE.CHARACTER_ITEMS["skin_paladin"]["icon"]):
-		_fail("Hero skin selection was not saved or read by Player")
+	var mage_skin_icon := String(SHOP_ITEM_DATABASE.CHARACTER_ITEMS["skin_mage_knight"]["icon"])
+	if save_manager.equipped_shop_skin_id != "skin_mage_knight" or player.sprite.texture.resource_path != mage_skin_icon:
+		_fail("Hero skin selection was not saved or applied by Player")
+		return
+	if not hero_stats.text.ends_with("DEF 20") or player.defense_bonus != 20:
+		_fail("Equipping a new skin did not update Hero and Player defense")
+		return
+	player.take_damage(25)
+	if player.current_hp != 80:
+		_fail("Skin defense did not reduce incoming damage")
+		return
+	var inventory_ui := INVENTORY_UI_SCENE.instantiate()
+	inventory_ui.player = player
+	get_tree().root.add_child(inventory_ui)
+	inventory_ui.get_node("OpenButton").pressed.emit()
+	if not String(inventory_ui.stats_label.text).ends_with("DEF 20"):
+		_fail("In-level Inventory did not show the active skin's defense")
+		return
+	inventory_ui.close_button.pressed.emit()
+	inventory_ui.queue_free()
+	apply_button.pressed.emit()
+	player._apply_saved_shop_items(save_manager)
+	if save_manager.equipped_shop_skin_id != "" or player.sprite.texture.resource_path != SHOP_ITEM_DATABASE.DEFAULT_SKIN_ICON or player.defense_bonus != 0 or not hero_stats.text.ends_with("DEF 0"):
+		_fail("Removing the skin did not restore the default defense")
 		return
 
 	hero_menu.queue_free()

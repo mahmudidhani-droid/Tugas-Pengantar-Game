@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/Blue pixel backpack sprite.png" id="1_backpack"]
+
+[resource]
+atlas = ExtResource("1_backpack")
+region = Rect2(300, 309, 654, 674)
+filter_clip = true

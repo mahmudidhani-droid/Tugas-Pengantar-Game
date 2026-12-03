@@ -10,6 +10,7 @@ var player: Player
 @onready var open_button: Button = $OpenButton
 @onready var overlay: ColorRect = $Modal/Overlay
 @onready var stats_label: Label = %StatsLabel
+@onready var feedback_label: Label = %FeedbackLabel
 @onready var empty_label: Label = %EmptyLabel
 @onready var scroll: ScrollContainer = %Scroll
 @onready var item_list: VBoxContainer = %ItemList
@@ -81,7 +82,7 @@ func _add_item_row(item_name: String, item: Dictionary) -> Button:
 
 	var icon := TextureRect.new()
 	icon.texture = item["icon"]
-	icon.custom_minimum_size = Vector2(36, 36)
+	icon.custom_minimum_size = Vector2(31, 31)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -96,24 +97,18 @@ func _add_item_row(item_name: String, item: Dictionary) -> Button:
 	var title := Label.new()
 	title.text = item_name
 	title.add_theme_color_override("font_color", Color(0.98, 0.87, 0.66))
-	title.add_theme_font_size_override("font_size", 14)
+	title.add_theme_font_size_override("font_size", 13)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(title)
 
 	var effects := Label.new()
 	effects.add_theme_color_override("font_color", Color(0.76, 0.82, 0.92))
-	effects.add_theme_font_size_override("font_size", 11)
+	effects.add_theme_font_size_override("font_size", 10)
 	effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(effects)
 
 	match item["kind"]:
 		LOOT_TABLE.ItemKind.EQUIPMENT:
-			if item.has("defense"):
-				var armor_equipped := player.equipped_armor == item_name
-				effects.text = "DEF +%d" % int(item["defense"])
-				if armor_equipped:
-					effects.text += "  ·  Terpasang"
-				return _add_action_button(row, "Lepas" if armor_equipped else "Pasang", _toggle_armor.bind(item_name))
 			var weapon_equipped := player.equipped_weapon == item_name
 			effects.text = "ATK %+d" % item["attack"]
 			if weapon_equipped:
@@ -125,7 +120,7 @@ func _add_item_row(item_name: String, item: Dictionary) -> Button:
 			effects.text = "Pakai di dekat portal boss"
 			return _add_action_button(row, "Pakai", _use_boss_chip)
 		LOOT_TABLE.ItemKind.CONSUMABLE:
-			effects.text = "%d tersisa  ·  Pulihkan hingga %d HP" % [item["quantity"], item["heal"]]
+			effects.text = "x%d  ·  Pulihkan hingga %d HP" % [item["quantity"], item["heal"]]
 			var use_button := _add_action_button(row, "Pakai", _use_consumable.bind(item_name))
 			use_button.disabled = player.current_hp >= player.max_hp
 			if use_button.disabled:
@@ -140,19 +135,12 @@ func _add_action_button(row: HBoxContainer, action_text: String, action: Callabl
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_font_size_override("font_size", 12)
-	for style in ["normal", "hover", "pressed"]:
-		button.add_theme_stylebox_override(style, close_button.get_theme_stylebox(style))
 	button.pressed.connect(action)
 	row.add_child(button)
 	return button
 
 func _toggle_weapon(item_name: String) -> void:
 	if player.toggle_weapon(item_name):
-		_update_stats_label()
-		_refresh_items(item_name)
-
-func _toggle_armor(item_name: String) -> void:
-	if player.toggle_armor(item_name):
 		_update_stats_label()
 		_refresh_items(item_name)
 
@@ -172,5 +160,4 @@ func _use_consumable(item_name: String) -> void:
 
 func _update_stats_label(feedback: String = "") -> void:
 	stats_label.text = "HP %d/%d  ·  ATK %d  ·  DEF %d" % [player.current_hp, player.max_hp, player.attack_damage, player.defense_bonus]
-	if not feedback.is_empty():
-		stats_label.text += "\n" + feedback
+	feedback_label.text = feedback

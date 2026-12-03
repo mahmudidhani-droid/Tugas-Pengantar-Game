@@ -16,6 +16,11 @@ const SHOP_SKIN_ID_MIGRATIONS := {
 	"mage_knight": "skin_mage_knight",
 	"angel_knight": "skin_angel_knight"
 }
+const LEGACY_ARMOR_SKINS := {
+	"iron_armor": "skin_paladin",
+	"shield": "skin_dark_knight",
+	"golden_armor": "skin_angel_knight"
+}
 const LEVELS: Array[Dictionary] = [
 	{
 		"id": "level_1",
@@ -52,16 +57,13 @@ const LEVELS: Array[Dictionary] = [
 var highest_unlocked_index: int = 0
 var completed_level_ids: Array[String] = []
 var total_coins: int = 0
-var claimed_level_reward_ids: Array[String] = []
 var claimed_crystal_reward_ids: Array[String] = []
 var crystal_reward_this_run: int = 0
 var shop_potion_counts: Dictionary = {}
 var loot_item_counts: Dictionary = {}
 var owned_shop_weapon_ids: Array[String] = []
-var owned_shop_equipment_ids: Array[String] = []
 var owned_shop_skin_ids: Array[String] = []
 var equipped_shop_weapon_id: String = ""
-var equipped_shop_equipment_id: String = ""
 var equipped_shop_skin_id: String = ""
 var save_path_override: String = ""
 
@@ -72,16 +74,13 @@ func load_progress() -> void:
 	highest_unlocked_index = 0
 	completed_level_ids.clear()
 	total_coins = 0
-	claimed_level_reward_ids.clear()
 	claimed_crystal_reward_ids.clear()
 	crystal_reward_this_run = 0
 	shop_potion_counts.clear()
 	loot_item_counts.clear()
 	owned_shop_weapon_ids.clear()
-	owned_shop_equipment_ids.clear()
 	owned_shop_skin_ids.clear()
 	equipped_shop_weapon_id = ""
-	equipped_shop_equipment_id = ""
 	equipped_shop_skin_id = ""
 	for skin_id in SHOP_ITEM_DATABASE.CHARACTER_ITEMS:
 		var definition: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS[skin_id]
@@ -104,11 +103,6 @@ func load_progress() -> void:
 	var data: Dictionary = parsed
 	highest_unlocked_index = clampi(int(data.get("highest_unlocked_index", 0)), 0, LEVELS.size() - 1)
 	total_coins = maxi(0, int(data.get("total_coins", 0)))
-	var claimed_levels: Variant = data.get("claimed_level_reward_ids", [])
-	if claimed_levels is Array:
-		for reward_id in claimed_levels:
-			if reward_id is String and not claimed_level_reward_ids.has(reward_id):
-				claimed_level_reward_ids.append(reward_id)
 	var claimed_crystals: Variant = data.get("claimed_crystal_reward_ids", [])
 	if claimed_crystals is Array:
 		for reward_id in claimed_crystals:
@@ -136,11 +130,6 @@ func load_progress() -> void:
 			if quantity <= 0:
 				continue
 			loot_item_counts[item_id] = 1 if String(definition["type"]) == "weapon" else quantity
-	var saved_equipment: Variant = data.get("owned_shop_equipment_ids", [])
-	if saved_equipment is Array:
-		for item_id in saved_equipment:
-			if item_id is String and not owned_shop_equipment_ids.has(item_id):
-				owned_shop_equipment_ids.append(item_id)
 	var saved_skins: Variant = data.get("owned_shop_skin_ids", [])
 	if saved_skins is Array:
 		for item_id in saved_skins:
@@ -151,12 +140,10 @@ func load_progress() -> void:
 	equipped_shop_weapon_id = _migrate_shop_id(String(data.get("equipped_shop_weapon_id", "")), SHOP_WEAPON_ID_MIGRATIONS)
 	if not _is_owned_weapon_id(equipped_shop_weapon_id):
 		equipped_shop_weapon_id = ""
-	equipped_shop_equipment_id = String(data.get("equipped_shop_equipment_id", ""))
-	if not owned_shop_equipment_ids.has(equipped_shop_equipment_id):
-		equipped_shop_equipment_id = ""
 	equipped_shop_skin_id = _migrate_shop_id(String(data.get("equipped_shop_skin_id", "")), SHOP_SKIN_ID_MIGRATIONS)
 	if not owned_shop_skin_ids.has(equipped_shop_skin_id):
 		equipped_shop_skin_id = ""
+	_migrate_legacy_armor(data)
 	var completed: Variant = data.get("completed_level_ids", [])
 	if completed is Array:
 		for level_id in completed:
@@ -193,6 +180,22 @@ func get_completed_count() -> int:
 func _migrate_shop_id(item_id: String, migrations: Dictionary) -> String:
 	return String(migrations.get(item_id, item_id))
 
+func _migrate_legacy_armor(data: Dictionary) -> void:
+	var saved_equipment: Variant = data.get("owned_shop_equipment_ids", [])
+	if not saved_equipment is Array:
+		return
+	var equipped_armor_id := String(data.get("equipped_shop_equipment_id", ""))
+	var equipped_skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(equipped_shop_skin_id, {})
+	for armor_id in saved_equipment:
+		var skin_id := String(LEGACY_ARMOR_SKINS.get(armor_id, ""))
+		if skin_id.is_empty():
+			continue
+		if not owned_shop_skin_ids.has(skin_id):
+			owned_shop_skin_ids.append(skin_id)
+		var skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS[skin_id]
+		if armor_id == equipped_armor_id and int(skin["defense"]) > int(equipped_skin.get("defense", 0)):
+			equipped_shop_skin_id = skin_id
+
 func _is_owned_weapon_id(weapon_id: String) -> bool:
 	if weapon_id.is_empty():
 		return true
@@ -222,19 +225,13 @@ func buy_shop_weapon(weapon_id: String, price: int) -> bool:
 	_save_progress()
 	return true
 
-func buy_shop_skin(skin_id: String, price: int) -> bool:
-	if skin_id.is_empty() or price < 0 or owned_shop_skin_ids.has(skin_id) or total_coins < price:
+func buy_shop_skin(skin_id: String, price: int, equip_after_purchase: bool = false) -> bool:
+	if not SHOP_ITEM_DATABASE.CHARACTER_ITEMS.has(skin_id) or price < 0 or owned_shop_skin_ids.has(skin_id) or total_coins < price:
 		return false
 	total_coins -= price
 	owned_shop_skin_ids.append(skin_id)
-	_save_progress()
-	return true
-
-func buy_shop_equipment(equipment_id: String, price: int) -> bool:
-	if equipment_id.is_empty() or price < 0 or owned_shop_equipment_ids.has(equipment_id) or total_coins < price:
-		return false
-	total_coins -= price
-	owned_shop_equipment_ids.append(equipment_id)
+	if equip_after_purchase:
+		equipped_shop_skin_id = skin_id
 	_save_progress()
 	return true
 
@@ -259,13 +256,6 @@ func equip_shop_weapon(weapon_id: String) -> bool:
 	if not _is_owned_weapon_id(weapon_id):
 		return false
 	equipped_shop_weapon_id = weapon_id
-	_save_progress()
-	return true
-
-func equip_shop_equipment(equipment_id: String) -> bool:
-	if not equipment_id.is_empty() and not owned_shop_equipment_ids.has(equipment_id):
-		return false
-	equipped_shop_equipment_id = equipment_id
 	_save_progress()
 	return true
 
@@ -304,13 +294,6 @@ func consume_loot_item(item_id: String) -> bool:
 	_save_progress()
 	return true
 
-func claim_level_reward(run_id: String, reward: int) -> bool:
-	if run_id.is_empty() or claimed_level_reward_ids.has(run_id):
-		return false
-	claimed_level_reward_ids.append(run_id)
-	award_coins(reward)
-	return true
-
 func reset_run_crystal_rewards() -> void:
 	crystal_reward_this_run = 0
 
@@ -329,7 +312,7 @@ func claim_crystal_reward(crystal_id: String, wrong_answers: int) -> int:
 func is_crystal_reward_claimed(crystal_id: String) -> bool:
 	return claimed_crystal_reward_ids.has(crystal_id)
 
-func complete_level_for_scene(scene_path: String) -> void:
+func complete_level_for_scene(scene_path: String, reward: int = 0) -> int:
 	for index in range(LEVELS.size()):
 		if LEVELS[index]["completion_scene"] != scene_path:
 			continue
@@ -337,8 +320,11 @@ func complete_level_for_scene(scene_path: String) -> void:
 		if not completed_level_ids.has(level_id):
 			completed_level_ids.append(level_id)
 		highest_unlocked_index = maxi(highest_unlocked_index, mini(index + 1, LEVELS.size() - 1))
+		var earned_coins := maxi(0, reward)
+		total_coins += earned_coins
 		_save_progress()
-		return
+		return earned_coins
+	return 0
 
 func _find_level_index(level_id: String) -> int:
 	for index in range(LEVELS.size()):
@@ -353,19 +339,16 @@ func _save_progress() -> void:
 		push_error("Tidak dapat menyimpan progres Dungeon of Logic: %s" % error_string(FileAccess.get_open_error()))
 		return
 	var data := {
-		"version": 1,
+		"version": 2,
 		"highest_unlocked_index": highest_unlocked_index,
 		"completed_level_ids": completed_level_ids,
 		"total_coins": total_coins,
-		"claimed_level_reward_ids": claimed_level_reward_ids,
 		"claimed_crystal_reward_ids": claimed_crystal_reward_ids,
 		"shop_potion_counts": shop_potion_counts,
 		"loot_item_counts": loot_item_counts,
 		"owned_shop_weapon_ids": owned_shop_weapon_ids,
-		"owned_shop_equipment_ids": owned_shop_equipment_ids,
 		"owned_shop_skin_ids": owned_shop_skin_ids,
 		"equipped_shop_weapon_id": equipped_shop_weapon_id,
-		"equipped_shop_equipment_id": equipped_shop_equipment_id,
 		"equipped_shop_skin_id": equipped_shop_skin_id
 	}
 	file.store_string(JSON.stringify(data, "\t"))

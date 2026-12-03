@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://vqt570lxleum"]
+
+[ext_resource type="Texture2D" uid="uid://c1at7y6c3l3cu" path="res://assets/shop_inventory_hero_pack/Pixel-art fantasy RPG status HUD.png" id="1_status_art"]
+[ext_resource type="Shader" uid="uid://nfevmerq1rmp" path="res://scenes/player_status_artwork.gdshader" id="2_status_shader"]
+[ext_resource type="Theme" path="res://scenes/equipment_menu_theme.tres" id="3_equipment_theme"]
+
+[sub_resource type="ShaderMaterial" id="StatusMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("2_status_shader")
+shader_parameter/hp_ratio = 1.0
+
+[sub_resource type="AtlasTexture" id="StatusFrame"]
+atlas = ExtResource("1_status_art")
+region = Rect2(54, 162, 2066, 386)
+filter_clip = true
+
+[node name="TopPanel" type="Control" unique_id=1313566298]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 8.0
+offset_top = 5.0
+offset_right = 268.0
+offset_bottom = 53.6
+mouse_filter = 2
+theme = ExtResource("3_equipment_theme")
+
+[node name="Artwork" type="TextureRect" parent="." unique_id=377492605]
+texture_filter = 1
+material = SubResource("StatusMaterial")
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.577
+anchor_bottom = 0.74100006
+offset_right = 35.979996
+offset_bottom = -2.0126
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("StatusFrame")
+expand_mode = 1
+
+[node name="Health" type="Label" parent="Artwork" unique_id=1832180232]
+layout_mode = 1
+anchor_left = 0.052
+anchor_top = 0.598
+anchor_right = 0.418
+anchor_bottom = 0.834
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+text = "HP: 100/100"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Attack" type="Label" parent="Artwork" unique_id=2109004833]
+layout_mode = 1
+anchor_left = 0.434
+anchor_top = 0.598
+anchor_right = 0.69
+anchor_bottom = 0.834
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+text = "ATK: 25"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Defense" type="Label" parent="Artwork" unique_id=61512720]
+layout_mode = 1
+anchor_left = 0.707
+anchor_top = 0.598
+anchor_right = 0.948
+anchor_bottom = 0.834
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+text = "DEF: 0"
+horizontal_alignment = 1
+vertical_alignment = 1

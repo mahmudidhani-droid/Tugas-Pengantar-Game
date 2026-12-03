@@ -7,6 +7,14 @@ signal show_message(title: String, text: String)
 const LOOT_TABLE := preload("res://scripts/loot_table.gd")
 const ATTACK_VISUAL := preload("res://scripts/player_attack_visual.gd")
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
+const DEFAULT_SKIN_VIEWS := preload("res://assets/Player/knight_directions.tres")
+const SKIN_DIRECTIONS := {
+	Vector2.DOWN: &"down",
+	Vector2.LEFT: &"left",
+	Vector2.RIGHT: &"right",
+	Vector2.UP: &"up"
+}
+const WALK_STEP_DURATION := 0.28
 const ATTACK_DURATION := 0.2
 const DEFAULT_MAX_HP := 100
 const BASE_ATTACK_DAMAGE := 25
@@ -14,7 +22,6 @@ const MAX_DEFENSE_BONUS := 75
 
 static var saved_hp: int = 100
 static var saved_equipped_weapon: String = ""
-static var saved_equipped_armor: String = ""
 static var saved_inventory: Dictionary[String, Dictionary] = {}
 static var level_start_progress: Dictionary = {}
 
@@ -29,46 +36,38 @@ var is_knocked_out: bool = false
 var controls_enabled: bool = true
 var inventory: Dictionary[String, Dictionary] = {}
 var equipped_weapon: String = ""
-var equipped_armor: String = ""
+var active_skin_id: String = ""
 var attack_damage: int:
 	get:
 		var weapon: Dictionary = inventory.get(equipped_weapon, {})
 		return calculate_attack_damage(base_attack_damage, int(weapon.get("attack", 0)))
 var defense_bonus: int:
 	get:
-		var armor: Dictionary = inventory.get(equipped_armor, {})
-		return calculate_defense_bonus(int(armor.get("defense", 0)))
-var facing_direction: Vector2 = Vector2.RIGHT
-
-var walk_frames: Array[Texture2D] = [
-	preload("res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/01_Player_Character_Animations/01_Player_Character_Animations_sprite_001.png"),
-	preload("res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/01_Player_Character_Animations/01_Player_Character_Animations_sprite_002.png"),
-	preload("res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/01_Player_Character_Animations/01_Player_Character_Animations_sprite_003.png"),
-	preload("res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/01_Player_Character_Animations/01_Player_Character_Animations_sprite_004.png")
-]
-var anim_timer: float = 0.0
-var anim_index: int = 0
+		var skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(active_skin_id, {})
+		return calculate_defense_bonus(int(skin.get("defense", 0)))
+var facing_direction: Vector2 = Vector2.DOWN
+var walk_time: float = 0.0
 var hinted_switch: LogicSwitch
 var attack_animation: Tween
-var active_skin_texture: Texture2D
-var default_sprite_scale: Vector2
+var active_skin_views: SpriteFrames = DEFAULT_SKIN_VIEWS
 
 @onready var interaction_zone: Area2D = $InteractionZone
 @onready var attack_zone: Area2D = $AttackZone
 @onready var attack_visual: ATTACK_VISUAL = $AttackVisual
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var default_sprite_scale: Vector2 = sprite.scale
+@onready var default_sprite_height: float = sprite.texture.get_height()
 @onready var attack_sfx: AudioStreamPlayer = $AttackSFX
 
 static func calculate_attack_damage(base_damage: int, weapon_attack: int) -> int:
 	return base_damage + weapon_attack
 
-static func calculate_defense_bonus(armor_defense: int) -> int:
-	return clampi(armor_defense, 0, MAX_DEFENSE_BONUS)
+static func calculate_defense_bonus(skin_defense: int) -> int:
+	return clampi(skin_defense, 0, MAX_DEFENSE_BONUS)
 
 static func reset_progress() -> void:
 	saved_hp = 100
 	saved_equipped_weapon = ""
-	saved_equipped_armor = ""
 	saved_inventory.clear()
 	level_start_progress.clear()
 
@@ -78,7 +77,6 @@ static func restore_level_start_progress(scene_path: String) -> void:
 	var snapshot: Dictionary = level_start_progress[scene_path]
 	saved_hp = int(snapshot["hp"])
 	saved_equipped_weapon = snapshot["equipped_weapon"]
-	saved_equipped_armor = String(snapshot.get("equipped_armor", ""))
 	saved_inventory = snapshot["inventory"].duplicate(true)
 
 func _ready() -> void:
@@ -86,15 +84,12 @@ func _ready() -> void:
 	current_hp = saved_hp
 	inventory = saved_inventory.duplicate(true)
 	equipped_weapon = saved_equipped_weapon
-	equipped_armor = saved_equipped_armor
-	default_sprite_scale = sprite.scale
 	_apply_saved_shop_items()
 	var current_scene := get_tree().current_scene
 	if current_scene and not level_start_progress.has(current_scene.scene_file_path):
 		level_start_progress[current_scene.scene_file_path] = {
 			"hp": saved_hp,
 			"equipped_weapon": saved_equipped_weapon,
-			"equipped_armor": saved_equipped_armor,
 			"inventory": saved_inventory.duplicate(true)
 		}
 	emit_stats()
@@ -103,8 +98,8 @@ func _physics_process(delta: float) -> void:
 	if not controls_enabled or is_knocked_out:
 		velocity = Vector2.ZERO
 		move_and_slide()
-		anim_index = 0
-		_set_sprite_frame(0)
+		walk_time = 0.0
+		_update_sprite()
 		return
 
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -112,24 +107,17 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	global_position = global_position.clamp(room_bounds.position, room_bounds.end)
 	_set_interaction_hint(_get_nearest_interactable() as LogicSwitch)
-	
+
 	if direction.length() > 0.1:
 		if absf(direction.x) > absf(direction.y):
 			facing_direction = Vector2.RIGHT if direction.x > 0.0 else Vector2.LEFT
 		else:
 			facing_direction = Vector2.DOWN if direction.y > 0.0 else Vector2.UP
-		sprite.flip_h = facing_direction.x < 0.0
 		attack_zone.position = facing_direction * 24.0
-		
-	if direction.length() > 0.1:
-		anim_timer += delta
-		if anim_timer >= 0.14:
-			anim_timer = 0.0
-			anim_index = (anim_index + 1) % walk_frames.size()
-			_set_sprite_frame(anim_index)
+		walk_time = fmod(walk_time + delta, WALK_STEP_DURATION)
 	else:
-		anim_index = 0
-		_set_sprite_frame(0)
+		walk_time = 0.0
+	_update_sprite()
 
 func _apply_saved_shop_items(save_manager_override: Node = null) -> void:
 	var save_manager := save_manager_override if save_manager_override else get_node_or_null("/root/SaveManager")
@@ -140,7 +128,6 @@ func _apply_saved_shop_items(save_manager_override: Node = null) -> void:
 		if inventory[item_name].has("shop_id") or inventory[item_name].has("loot_id"):
 			inventory.erase(item_name)
 	equipped_weapon = ""
-	equipped_armor = ""
 
 	for weapon_id in save_manager.owned_shop_weapon_ids:
 		var definition: Dictionary = SHOP_ITEM_DATABASE.WEAPON_ITEMS.get(weapon_id, {})
@@ -160,25 +147,6 @@ func _apply_saved_shop_items(save_manager_override: Node = null) -> void:
 		inventory[item_name] = shop_weapon
 		if save_manager.equipped_shop_weapon_id == weapon_id:
 			equipped_weapon = item_name
-
-	for equipment_id in save_manager.owned_shop_equipment_ids:
-		var definition: Dictionary = SHOP_ITEM_DATABASE.EQUIPMENT_ITEMS.get(equipment_id, {})
-		if definition.is_empty():
-			continue
-		var item_name: String = definition["name"]
-		inventory[item_name] = {
-			"name": item_name,
-			"kind": LOOT_TABLE.ItemKind.EQUIPMENT,
-			"attack": 0,
-			"defense": int(definition["defense"]),
-			"heal": 0,
-			"attack_motion": LOOT_TABLE.AttackMotion.UNARMED,
-			"sprite_angle": 0.0,
-			"icon": load(String(definition["icon"])),
-			"shop_id": equipment_id
-		}
-		if save_manager.equipped_shop_equipment_id == equipment_id:
-			equipped_armor = item_name
 
 	for loot_id in SHOP_ITEM_DATABASE.LOOT_ITEMS:
 		var quantity: int = save_manager.get_loot_item_count(String(loot_id))
@@ -226,23 +194,22 @@ func _apply_saved_shop_items(save_manager_override: Node = null) -> void:
 		}
 	saved_inventory = inventory.duplicate(true)
 	saved_equipped_weapon = equipped_weapon
-	saved_equipped_armor = equipped_armor
 
-	var skin_definition: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(save_manager.equipped_shop_skin_id, {})
-	active_skin_texture = load(String(skin_definition["icon"])) as Texture2D if not skin_definition.is_empty() else null
-	_set_sprite_frame(anim_index)
+	active_skin_id = save_manager.equipped_shop_skin_id
+	var skin_definition: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(active_skin_id, {})
+	active_skin_views = DEFAULT_SKIN_VIEWS
+	if skin_definition.has("views"):
+		var skin_views := load(String(skin_definition["views"])) as SpriteFrames
+		if skin_views:
+			active_skin_views = skin_views
+	var front := active_skin_views.get_frame_texture(&"down", 0)
+	sprite.scale = default_sprite_scale * (default_sprite_height / maxf(1.0, front.get_height()))
+	_update_sprite()
 
-func _set_sprite_frame(frame_index: int) -> void:
-	if not is_inside_tree() or sprite == null:
-		return
-	if active_skin_texture:
-		sprite.texture = active_skin_texture
-		var source_height := maxf(1.0, walk_frames[0].get_size().y)
-		var skin_height := maxf(1.0, active_skin_texture.get_size().y)
-		sprite.scale = default_sprite_scale * (source_height / skin_height)
-	else:
-		sprite.texture = walk_frames[frame_index % walk_frames.size()]
-		sprite.scale = default_sprite_scale
+func _update_sprite() -> void:
+	var direction: StringName = SKIN_DIRECTIONS[facing_direction]
+	sprite.texture = active_skin_views.get_frame_texture(direction, 0)
+	sprite.position.y = -roundf(sin(PI * walk_time / WALK_STEP_DURATION))
 
 func _get_nearest_interactable() -> Area2D:
 	var closest_area: Area2D
@@ -377,7 +344,7 @@ func collect_loot(items: Array[Dictionary]) -> void:
 func toggle_weapon(item_name: String) -> bool:
 	if is_knocked_out or not inventory.has(item_name):
 		return false
-	if inventory[item_name]["kind"] != LOOT_TABLE.ItemKind.EQUIPMENT or inventory[item_name].has("defense"):
+	if inventory[item_name]["kind"] != LOOT_TABLE.ItemKind.EQUIPMENT:
 		return false
 
 	equipped_weapon = "" if equipped_weapon == item_name else item_name
@@ -386,21 +353,6 @@ func toggle_weapon(item_name: String) -> bool:
 	if save_manager:
 		var equipped_item: Dictionary = inventory.get(equipped_weapon, {})
 		save_manager.equip_shop_weapon(String(equipped_item.get("shop_id", equipped_item.get("loot_id", ""))))
-	emit_stats()
-	return true
-
-func toggle_armor(item_name: String) -> bool:
-	if is_knocked_out or not inventory.has(item_name):
-		return false
-	var item: Dictionary = inventory[item_name]
-	if item["kind"] != LOOT_TABLE.ItemKind.EQUIPMENT or not item.has("defense"):
-		return false
-	equipped_armor = "" if equipped_armor == item_name else item_name
-	saved_equipped_armor = equipped_armor
-	var save_manager := get_node_or_null("/root/SaveManager")
-	if save_manager:
-		var equipped_item: Dictionary = inventory.get(equipped_armor, {})
-		save_manager.equip_shop_equipment(String(equipped_item.get("shop_id", "")))
 	emit_stats()
 	return true
 

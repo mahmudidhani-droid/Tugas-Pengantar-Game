@@ -1,31 +1,18 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://scripts/hero_menu.gd" id="1_hero"]
-[ext_resource type="Texture2D" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/13_Main_Menu_and_UI_Screens/tampilan_awan.jpg" id="2_background"]
+[ext_resource type="Script" path="res://scripts/hero_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/Hero.png" id="2_artwork"]
+[ext_resource type="Shader" path="res://scenes/equipment_menu_artwork.gdshader" id="3_artwork"]
+[ext_resource type="Theme" path="res://scenes/equipment_menu_theme.tres" id="4_theme"]
 
-[sub_resource type="StyleBoxFlat" id="HeroPanel"]
-bg_color = Color(0.018, 0.035, 0.075, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.27, 0.67, 0.88, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+[sub_resource type="StyleBoxEmpty" id="HitTarget"]
 
-[sub_resource type="StyleBoxFlat" id="HeroButton"]
-bg_color = Color(0.045, 0.085, 0.15, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.45, 0.64, 0.78, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+[sub_resource type="ShaderMaterial" id="Artwork"]
+resource_local_to_scene = true
+shader = ExtResource("3_artwork")
+shader_parameter/clear_regions = PackedVector4Array(1445, 76, 1548, 133, 137, 209, 435, 688, 620, 281, 1490, 323, 490, 374, 990, 474, 1055, 384, 1555, 616, 1231, 644, 1389, 695, 598, 785, 1090, 834)
+shader_parameter/tab_regions = PackedVector4Array(521, 202, 1020, 272, 1050, 202, 1549, 272, 0, 0, 0, 0)
+shader_parameter/candidate_fill_row = 483.0
 
 [node name="HeroMenu" type="Control"]
 layout_mode = 3
@@ -34,9 +21,22 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_hero")
+texture_filter = 1
+theme = ExtResource("4_theme")
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.009, 0.017, 0.04, 1)
 
 [node name="Background" type="TextureRect" parent="."]
+material = SubResource("Artwork")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,19 +44,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_background")
+texture = ExtResource("2_artwork")
 expand_mode = 1
-stretch_mode = 6
-
-[node name="DimOverlay" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.008, 0.019, 0.045, 0.74)
+stretch_mode = 0
 
 [node name="Header" type="Control" parent="."]
 layout_mode = 1
@@ -67,252 +57,197 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="Header"]
-offset_left = 228.0
-offset_top = 8.0
-offset_right = 412.0
-offset_bottom = 39.0
-theme_override_colors/font_color = Color(0.95, 0.9, 0.68, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.025, 0.05, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 24
-text = "HERO"
+[node name="CoinBalance" type="Label" parent="Header"]
+offset_left = 551.0
+offset_top = 28.0
+offset_right = 595.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 17
+text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CoinBalance" type="Label" parent="Header"]
-offset_left = 490.0
-offset_top = 12.0
-offset_right = 625.0
-offset_bottom = 35.0
-theme_override_colors/font_color = Color(1, 0.86, 0.48, 1)
-theme_override_font_sizes/font_size = 12
-text = "Koin: 0"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="HeroPanel" type="Panel" parent="."]
-offset_left = 10.0
-offset_top = 52.0
-offset_right = 173.0
-offset_bottom = 310.0
-theme_override_styles/panel = SubResource("HeroPanel")
+[node name="HeroPanel" type="Control" parent="."]
+offset_left = 32.0
+offset_top = 63.0
+offset_right = 180.0
+offset_bottom = 292.0
+mouse_filter = 2
 
 [node name="HeroPreview" type="TextureRect" parent="HeroPanel"]
-offset_left = 9.0
-offset_top = 10.0
-offset_right = 154.0
-offset_bottom = 219.0
+offset_left = 13.0
+offset_top = 14.0
+offset_right = 139.0
+offset_bottom = 197.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PreviewCaption" type="Label" parent="HeroPanel"]
-offset_left = 8.0
-offset_top = 224.0
-offset_right = 155.0
-offset_bottom = 247.0
-theme_override_colors/font_color = Color(0.98, 0.9, 0.7, 1)
-theme_override_font_sizes/font_size = 10
-text = "Tampilan karakter"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Slots" type="Panel" parent="."]
-offset_left = 181.0
-offset_top = 52.0
-offset_right = 632.0
-offset_bottom = 116.0
-theme_override_styles/panel = SubResource("HeroPanel")
+[node name="Slots" type="Control" parent="."]
+offset_left = 182.0
+offset_top = 63.0
+offset_right = 608.0
+offset_bottom = 132.0
+mouse_filter = 2
 
 [node name="SkinSlot" type="Button" parent="Slots"]
-offset_left = 7.0
-offset_top = 6.0
-offset_right = 145.0
-offset_bottom = 34.0
+offset_left = 11.0
+offset_top = 11.0
+offset_right = 214.0
+offset_bottom = 44.0
 focus_neighbor_right = NodePath("../WeaponSlot")
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("HeroButton")
-theme_override_styles/hover = SubResource("HeroPanel")
-theme_override_styles/pressed = SubResource("HeroPanel")
-text = "Slot Skin"
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("HitTarget")
+theme_override_styles/hover = SubResource("HitTarget")
+theme_override_styles/pressed = SubResource("HitTarget")
+theme_override_styles/disabled = SubResource("HitTarget")
+tooltip_text = "Slot Skin"
 
 [node name="WeaponSlot" type="Button" parent="Slots"]
-offset_left = 154.0
-offset_top = 6.0
-offset_right = 292.0
-offset_bottom = 34.0
+offset_left = 216.0
+offset_top = 11.0
+offset_right = 415.0
+offset_bottom = 44.0
 focus_neighbor_left = NodePath("../SkinSlot")
-focus_neighbor_right = NodePath("../ArmorSlot")
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("HeroButton")
-theme_override_styles/hover = SubResource("HeroPanel")
-theme_override_styles/pressed = SubResource("HeroPanel")
-text = "Slot Senjata"
-
-[node name="ArmorSlot" type="Button" parent="Slots"]
-offset_left = 301.0
-offset_top = 6.0
-offset_right = 439.0
-offset_bottom = 34.0
-focus_neighbor_left = NodePath("../WeaponSlot")
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("HeroButton")
-theme_override_styles/hover = SubResource("HeroPanel")
-theme_override_styles/pressed = SubResource("HeroPanel")
-text = "Slot Armor"
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("HitTarget")
+theme_override_styles/hover = SubResource("HitTarget")
+theme_override_styles/pressed = SubResource("HitTarget")
+theme_override_styles/disabled = SubResource("HitTarget")
+tooltip_text = "Slot Senjata"
 
 [node name="CurrentSkin" type="Label" parent="Slots"]
-offset_left = 8.0
-offset_top = 37.0
-offset_right = 145.0
-offset_bottom = 58.0
-theme_override_colors/font_color = Color(0.53, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 9
+offset_left = 15.0
+offset_top = 44.0
+offset_right = 215.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.58, 0.90, 0.98, 1)
 text = "Default"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
 [node name="CurrentWeapon" type="Label" parent="Slots"]
-offset_left = 154.0
-offset_top = 37.0
-offset_right = 292.0
-offset_bottom = 58.0
-theme_override_colors/font_color = Color(0.53, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 9
+offset_left = 216.0
+offset_top = 44.0
+offset_right = 415.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.58, 0.90, 0.98, 1)
 text = "Kosong"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
-[node name="CurrentArmor" type="Label" parent="Slots"]
-offset_left = 301.0
-offset_top = 37.0
-offset_right = 439.0
-offset_bottom = 58.0
-theme_override_colors/font_color = Color(0.53, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 9
-text = "Kosong"
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-
-[node name="Choices" type="Panel" parent="."]
-offset_left = 181.0
-offset_top = 124.0
-offset_right = 385.0
-offset_bottom = 295.0
-theme_override_styles/panel = SubResource("HeroPanel")
+[node name="Choices" type="Control" parent="."]
+offset_left = 182.0
+offset_top = 134.0
+offset_right = 384.0
+offset_bottom = 290.0
+mouse_filter = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Choices"]
-offset_left = 7.0
-offset_top = 7.0
-offset_right = 197.0
-offset_bottom = 164.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 192.0
+offset_bottom = 145.0
 horizontal_scroll_mode = 0
 
 [node name="CandidateList" type="VBoxContainer" parent="Choices/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 4
+theme_override_constants/separation = 5
 
 [node name="EmptyChoices" type="Label" parent="Choices"]
 offset_left = 12.0
-offset_top = 59.0
-offset_right = 191.0
-offset_bottom = 105.0
-theme_override_colors/font_color = Color(0.8, 0.86, 0.94, 1)
-theme_override_font_sizes/font_size = 10
+offset_top = 46.0
+offset_right = 190.0
+offset_bottom = 103.0
+theme_override_font_sizes/font_size = 11
 text = "Belum ada perlengkapan untuk slot ini."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="ChoiceDetails" type="Panel" parent="."]
-offset_left = 393.0
-offset_top = 124.0
-offset_right = 632.0
-offset_bottom = 295.0
-theme_override_styles/panel = SubResource("HeroPanel")
+[node name="ChoiceDetails" type="Control" parent="."]
+offset_left = 386.0
+offset_top = 134.0
+offset_right = 609.0
+offset_bottom = 290.0
+mouse_filter = 2
 
 [node name="ItemName" type="Label" parent="ChoiceDetails"]
-offset_left = 8.0
-offset_top = 9.0
-offset_right = 231.0
-offset_bottom = 31.0
-theme_override_colors/font_color = Color(0.98, 0.9, 0.7, 1)
-theme_override_font_sizes/font_size = 12
+offset_left = 14.0
+offset_top = 11.0
+offset_right = 210.0
+offset_bottom = 35.0
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="ItemDescription" type="Label" parent="ChoiceDetails"]
-offset_left = 10.0
-offset_top = 35.0
-offset_right = 229.0
-offset_bottom = 87.0
-theme_override_colors/font_color = Color(0.84, 0.89, 0.97, 1)
-theme_override_font_sizes/font_size = 9
+offset_left = 15.0
+offset_top = 38.0
+offset_right = 209.0
+offset_bottom = 71.0
+theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="ItemStats" type="Label" parent="ChoiceDetails"]
-offset_left = 9.0
-offset_top = 93.0
-offset_right = 230.0
-offset_bottom = 117.0
-theme_override_colors/font_color = Color(0.52, 0.91, 1, 1)
-theme_override_font_sizes/font_size = 10
+offset_left = 12.0
+offset_top = 76.0
+offset_right = 212.0
+offset_bottom = 101.0
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.58, 0.90, 0.98, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="EmptyDetail" type="Label" parent="ChoiceDetails"]
-offset_left = 15.0
-offset_top = 54.0
-offset_right = 224.0
-offset_bottom = 94.0
-theme_override_colors/font_color = Color(0.75, 0.82, 0.92, 1)
-theme_override_font_sizes/font_size = 10
+offset_left = 16.0
+offset_top = 38.0
+offset_right = 207.0
+offset_bottom = 96.0
+theme_override_font_sizes/font_size = 11
 text = "Pilih perlengkapan untuk melihat detail."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="ApplyButton" type="Button" parent="ChoiceDetails"]
-offset_left = 55.0
-offset_top = 129.0
-offset_right = 183.0
-offset_bottom = 159.0
+offset_left = 43.0
+offset_top = 105.0
+offset_right = 184.0
+offset_bottom = 139.0
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.62, 1)
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("HeroButton")
-theme_override_styles/hover = SubResource("HeroPanel")
-theme_override_styles/pressed = SubResource("HeroPanel")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("HitTarget")
+theme_override_styles/hover = SubResource("HitTarget")
+theme_override_styles/pressed = SubResource("HitTarget")
+theme_override_styles/disabled = SubResource("HitTarget")
 text = "Pasang"
 
-[node name="Stats" type="Panel" parent="."]
-offset_left = 181.0
-offset_top = 303.0
-offset_right = 492.0
-offset_bottom = 334.0
-theme_override_styles/panel = SubResource("HeroPanel")
+[node name="Stats" type="Control" parent="."]
+offset_left = 162.0
+offset_top = 292.0
+offset_right = 475.0
+offset_bottom = 327.0
+mouse_filter = 2
 
 [node name="TotalStats" type="Label" parent="Stats"]
-offset_left = 6.0
-offset_top = 2.0
-offset_right = 304.0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 298.0
 offset_bottom = 29.0
-theme_override_colors/font_color = Color(0.62, 0.95, 0.76, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.67, 0.94, 0.76, 1)
 text = "HP 100   ·   ATK 25   ·   DEF 0"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -324,20 +259,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="BackButton" type="Button" parent="Footer"]
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -103.0
-offset_top = -31.0
-offset_right = -8.0
-offset_bottom = -3.0
+offset_left = 492.0
+offset_top = 296.0
+offset_right = 601.0
+offset_bottom = 326.0
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("HeroPanel")
-theme_override_styles/hover = SubResource("HeroButton")
-theme_override_styles/pressed = SubResource("HeroButton")
-text = "Kembali"
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("HitTarget")
+theme_override_styles/hover = SubResource("HitTarget")
+theme_override_styles/pressed = SubResource("HitTarget")
+theme_override_styles/disabled = SubResource("HitTarget")
+tooltip_text = "Kembali"

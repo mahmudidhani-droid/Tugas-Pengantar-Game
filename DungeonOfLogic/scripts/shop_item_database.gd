@@ -75,73 +75,58 @@ const WEAPON_ITEMS := {
 	}
 }
 
-const EQUIPMENT_ITEMS := {
-	"iron_armor": {
-		"name": "Iron Armor",
-		"description": "Zirah besi kokoh untuk menahan serangan.",
-		"price": 150,
-		"defense": 10,
-		"type": "equipment",
-		"icon": "res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/05_Equipment_and_Accessories/05_Equipment_and_Accessories_sprite_012.png"
-	},
-	"golden_armor": {
-		"name": "Golden Armor",
-		"description": "Zirah emas berkualitas tinggi dengan perlindungan kuat.",
-		"price": 350,
-		"defense": 25,
-		"type": "equipment",
-		"icon": "res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/05_Equipment_and_Accessories/05_Equipment_and_Accessories_sprite_015.png"
-	},
-	"shield": {
-		"name": "Shield",
-		"description": "Perisai yang mengurangi damage masuk.",
-		"price": 250,
-		"defense": 15,
-		"type": "equipment",
-		"icon": "res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/05_Equipment_and_Accessories/05_Equipment_and_Accessories_sprite_014.png"
-	}
-}
+const DEFAULT_SKIN_ICON := "res://assets/Player/knight_front.tres"
 
 const CHARACTER_ITEMS := {
 	"skin_knight": {
 		"name": "Knight Skin",
 		"description": "Ksatria muda dengan zirah biru yang tangguh.",
 		"price": 50,
+		"defense": 0,
 		"type": "skin",
 		"default_owned": true,
-		"icon": "res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/characters/01_knight.png"
+		"icon": "res://assets/Player/knight_shop_front.tres",
+		"views": "res://assets/Player/knight_shop_directions.tres"
 	},
 	"skin_paladin": {
 		"name": "Paladin Skin",
 		"description": "Ksatria suci dengan zirah putih dan emas.",
 		"price": 200,
+		"defense": 10,
 		"type": "skin",
 		"default_owned": false,
-		"icon": "res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/characters/02_paladin.png"
+		"icon": "res://assets/Player/paladin_front.tres",
+		"views": "res://assets/Player/paladin_directions.tres"
 	},
 	"skin_dark_knight": {
 		"name": "Dark Knight Skin",
 		"description": "Ksatria kegelapan dengan zirah hitam merah.",
 		"price": 300,
+		"defense": 15,
 		"type": "skin",
 		"default_owned": false,
-		"icon": "res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/characters/03_dark_knight.png"
+		"icon": "res://assets/Player/dark_knight_front.tres",
+		"views": "res://assets/Player/dark_knight_directions.tres"
 	},
 	"skin_mage_knight": {
 		"name": "Mage Knight Skin",
 		"description": "Ksatria sihir dengan energi magis ungu.",
 		"price": 400,
+		"defense": 20,
 		"type": "skin",
 		"default_owned": false,
-		"icon": "res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/characters/04_mage_knight.png"
+		"icon": "res://assets/Player/mage_knight_front.tres",
+		"views": "res://assets/Player/mage_knight_directions.tres"
 	},
 	"skin_angel_knight": {
 		"name": "Angel Knight Skin",
 		"description": "Ksatria malaikat dengan sayap dan zirah emas.",
 		"price": 500,
+		"defense": 25,
 		"type": "skin",
 		"default_owned": false,
-		"icon": "res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/characters/05_angel_knight.png"
+		"icon": "res://assets/Player/angel_knight_front.tres",
+		"views": "res://assets/Player/angel_knight_directions.tres"
 	}
 }
 
@@ -206,7 +191,7 @@ const LOOT_ITEMS := {
 		"rarity": "Loot Penjaga",
 		"type": "potion",
 		"source": "loot",
-		"icon": "res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/04_UI_Icons_and_Items/04_UI_Icons_and_Items_sprite_039.png"
+		"icon": POTION_ITEMS["small"]["icon"]
 	},
 	"loot_healing_potion": {
 		"name": "Ramuan Penyembuh",
@@ -216,7 +201,7 @@ const LOOT_ITEMS := {
 		"rarity": "Loot Penjaga",
 		"type": "potion",
 		"source": "loot",
-		"icon": "res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/04_UI_Icons_and_Items/04_UI_Icons_and_Items_sprite_024.png"
+		"icon": POTION_ITEMS["medium"]["icon"]
 	},
 	"loot_elixir": {
 		"name": "Eliksir Pemulihan",
@@ -226,7 +211,7 @@ const LOOT_ITEMS := {
 		"rarity": "Loot Penjaga",
 		"type": "potion",
 		"source": "loot",
-		"icon": "res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/04_UI_Icons_and_Items/04_UI_Icons_and_Items_sprite_007.png"
+		"icon": POTION_ITEMS["large"]["icon"]
 	}
 }
 
@@ -250,10 +235,7 @@ static func get_category_items(category: String) -> Array[Dictionary]:
 				item["effect"] = "+%d HP" % int(item["heal"])
 			"weapon":
 				item["effect"] = "+%d ATK · %s" % [int(item["attack"]), String(item["rarity"])]
-			"equipment":
-				item["effect"] = "+%d DEF" % int(item["defense"])
 			"skin":
-				var skin_type := "Default" if bool(item.get("default_owned", false)) else "Skin"
-				item["effect"] = "ATK +0 · DEF +0 · %s" % skin_type
+				item["effect"] = "DEF +%d" % int(item["defense"])
 		result.append(item)
 	return result

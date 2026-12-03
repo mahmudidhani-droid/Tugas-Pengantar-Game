@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c66f5b77hnwox"]
 
+[ext_resource type="PackedScene" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
 [ext_resource type="Texture2D" uid="uid://c7t53joh5ixym" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core_lv6/lava_2.png" id="1_gmg3w"]
 [ext_resource type="Texture2D" uid="uid://bnk8evbdkulrd" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/01_Tileset_Environment/01_Tileset_Environment_sprite_001.png" id="2_gmg3w"]
 [ext_resource type="Texture2D" uid="uid://cmx51te5snvne" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/02_Properti_Ruangan/02_Properti_Ruangan_sprite_001.png" id="3_to87m"]
@@ -321,31 +322,7 @@ position = Vector2(320, 290)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=27471093]
 script = ExtResource("16_rsdo6")
 
-[node name="TopPanel" type="Control" parent="HUD" unique_id=945554323]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = 630.0
-offset_bottom = 36.0
-
-[node name="HPBar" type="ProgressBar" parent="HUD/TopPanel" unique_id=739658382]
-layout_mode = 0
-offset_left = 16.0
-offset_top = -5.0
-offset_right = 130.0
-offset_bottom = 7.0
-value = 100.0
-show_percentage = false
-
-[node name="StatsLabel" type="Label" parent="HUD/TopPanel" unique_id=1905150386]
-layout_mode = 0
-offset_left = 15.0
-offset_top = 8.0
-offset_right = 493.0
-offset_bottom = 27.0
-theme_override_font_sizes/font_size = 9
-text = "HP: 100/100  |  ATK: 25  |  Equipment: Belum ada"
+[node name="TopPanel" parent="HUD" unique_id=945554323 instance=ExtResource("player_status_hud")]
 
 [node name="DialogPanel" type="Panel" parent="HUD" unique_id=804250745]
 visible = false
