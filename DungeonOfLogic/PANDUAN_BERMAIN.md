@@ -12,6 +12,12 @@ Jelajahi dungeon, pecahkan gerbang logika, lalu kalahkan penjaga untuk memperole
 | Berinteraksi dengan saklar, NPC, atau portal terdekat | E atau Space |
 | Menyerang | J atau klik kiri |
 | Membuka inventory | I atau klik tombol Inventory di HUD |
+| Angel of Hanhan: Divine Crescent | F |
+| Angel of Hanhan: Celestial Wings | G |
+| Angel of Hanhan: Heaven Judgment | H |
+| Berlari sebagai Angel of Hanhan | Shift sambil bergerak |
+
+Skill F, G, H, dan lari hanya aktif saat Angel of Hanhan dipilih. Skill memiliki waktu cooldown.
 
 ## Urutan permainan
 
@@ -35,7 +41,7 @@ Jelajahi dungeon, pecahkan gerbang logika, lalu kalahkan penjaga untuk memperole
 2. Kategori Shop adalah **Potion**, **Weapon**, dan **Skin / Karakter**. Pilih kartu untuk melihat deskripsi, efek, dan harga.
 3. Tekan **Beli** jika saldo koin cukup. Potion dapat dibeli berkali-kali. Senjata dan skin hanya dapat dibeli sekali. Skin yang baru dibeli langsung dipakai. Pilih **Gunakan** untuk memakai skin lain yang sudah dimiliki.
 4. Gunakan ikon **Inventory** di sebelah kiri ikon Shop pada menu utama untuk melihat Potion, Senjata, dan Skin yang dimiliki, termasuk jumlah potion dan status **Terpasang**. Gunakan inventory dalam level untuk memakai potion.
-5. Gunakan ikon **Hero** di sebelah kiri ikon Inventory untuk memilih slot **Skin** atau **Senjata**, melihat ringkasan HP/ATK/DEF, lalu tekan **Pasang** atau **Lepas**. Skin yang terpasang menentukan bonus DEF, yang mengurangi damage dari serangan.
+5. Gunakan ikon **Hero** di sebelah kiri ikon Inventory. Di slot **Skin**, pilih **Angel of Hanhan** lalu tekan **Gunakan** untuk memakainya secara gratis. Statistik dasarnya HP 300, ATK 60, dan DEF 50; hero ini bukan barang Shop dan tidak memerlukan koin. Pilih skin lain untuk kembali memakai ksatria biasa. Slot **Senjata** tetap mengatur senjata untuk hero lain.
 6. Loot senjata dan potion dari penjaga tersimpan permanen dan muncul di Inventory menu utama. Senjata loot yang sama tidak menggandakan kepemilikan, sedangkan potion loot menambah jumlah. **Chip NAND** tetap item quest untuk run saat ini.
 7. Saat berada di level, tekan **I** atau tombol Inventory pada HUD untuk membuka inventory permainan. Gunakan **Pakai** pada potion untuk memulihkan HP; pemulihan tidak akan melewati HP maksimum. Inventory dalam level juga digunakan untuk memakai Chip NAND pada portal.
 

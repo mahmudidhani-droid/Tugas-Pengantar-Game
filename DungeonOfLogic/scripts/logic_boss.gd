@@ -5,7 +5,9 @@ enum BossGate { NONE, AND, OR, XOR, NAND, AND_XOR }
 @export var max_hp: int = 150
 @export var move_speed: float = 55.0
 @export var contact_damage: int = 15
+@export_range(0.1, 10.0, 0.1) var attack_interval: float = 1.2
 @export var shield_gate: BossGate = BossGate.XOR
+@export var shield_color: Color = Color(0.35, 0.92, 1.0, 1.0)
 @export var switch_a: Node2D
 @export var switch_b: Node2D
 @export var switch_c: Node2D
@@ -99,9 +101,12 @@ func _draw() -> void:
 		var pulse_radius: float = base_radius + sin(pulse_time) * 1.5
 		
 		# Perisai energi biru proporsional tepat membungkus tubuh boss
-		draw_circle(center_pos, pulse_radius, Color(0.15, 0.75, 1.0, 0.22))
-		draw_arc(center_pos, pulse_radius, 0.0, TAU, 48, Color(0.35, 0.92, 1.0, 0.85), 2.0)
-		draw_arc(center_pos, pulse_radius - 3.0, 0.0, TAU, 48, Color(0.7, 0.98, 1.0, 0.35), 1.0)
+		var fill_color := Color(shield_color.r, shield_color.g, shield_color.b, 0.22)
+		var outline_color := Color(shield_color.r, shield_color.g, shield_color.b, 0.85)
+		var inner_color := Color(shield_color.r, shield_color.g, shield_color.b, 0.35)
+		draw_circle(center_pos, pulse_radius, fill_color)
+		draw_arc(center_pos, pulse_radius, 0.0, TAU, 48, outline_color, 2.0)
+		draw_arc(center_pos, pulse_radius - 3.0, 0.0, TAU, 48, inner_color, 1.0)
 
 func _physics_process(delta: float) -> void:
 	if is_defeated:
@@ -134,7 +139,7 @@ func _physics_process(delta: float) -> void:
 	if dist <= 50.0 and attack_cooldown <= 0.0:
 		if player.has_method("take_damage"):
 			player.take_damage(contact_damage)
-			attack_cooldown = 1.2
+			attack_cooldown = attack_interval
 
 func _on_switch_changed(_state: bool) -> void:
 	evaluate_shield()
@@ -162,7 +167,7 @@ func evaluate_shield() -> void:
 			solved = not (a and b)
 		BossGate.AND_XOR:
 			solved = (a and b) != _get_switch_state(switch_c)
-			
+
 	var new_shield_state: bool = not solved
 	if shield_active != new_shield_state:
 		shield_active = new_shield_state

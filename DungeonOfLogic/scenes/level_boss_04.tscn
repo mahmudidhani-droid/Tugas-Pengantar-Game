@@ -1,17 +1,19 @@
 [gd_scene format=3 uid="uid://dhkpa6gpv0aga"]
 
-[ext_resource type="PackedScene" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
-[ext_resource type="Texture2D" uid="uid://dfq4dtrwp1nkh" path="res://assets/maps/ruangan boss.jpg" id="1_7goub"]
+[ext_resource type="Texture2D" uid="uid://bp2021560lay1" path="res://assets/maps/level_boss_04_map.png" id="1_7goub"]
 [ext_resource type="Texture2D" uid="uid://dujjp4p2dt3gk" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/12_Logic_Puzzle_UI/12_Logic_Puzzle_UI_sprite_007.png" id="2_vyr47"]
 [ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="3_uqq8s"]
-[ext_resource type="PackedScene" path="res://scenes/logic_boss.tscn" id="4_quib8"]
-[ext_resource type="Texture2D" uid="uid://dpsc6td3qop6q" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/09_Monster/09_Monster_sprite_003.png" id="5_hqupi"]
+[ext_resource type="PackedScene" uid="uid://cjfylx6eundi1" path="res://scenes/grim_reaper_boss_04.tscn" id="4_reaper_boss"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="6_g67to"]
+[ext_resource type="PackedScene" path="res://scenes/grim_reaper_quiz.tscn" id="6_reaper"]
 [ext_resource type="Script" uid="uid://buturguluth1e" path="res://scripts/hud.gd" id="7_3okxw"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_xwvfg"]
 
+[ext_resource type="PackedScene" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
+[ext_resource type="PackedScene" path="res://scenes/hud_controls.tscn" id="hud_controls"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
-size = Vector2(640, 24)
+size = Vector2(640, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
 size = Vector2(24, 360)
@@ -21,16 +23,13 @@ size = Vector2(24, 360)
 [node name="FloorBackground" type="ColorRect" parent="." unique_id=340393305]
 offset_right = 640.0
 offset_bottom = 360.0
-color = Color(0.18, 0.1, 0.16, 1)
 mouse_filter = 2
+color = Color(0.18, 0.1, 0.16, 1)
 
 [node name="BossRoomBG" type="TextureRect" parent="." unique_id=613936193]
+offset_right = 640.0
+offset_bottom = 360.0
 mouse_filter = 2
-modulate = Color(1, 1, 1, 0.45)
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 616.0
-offset_bottom = 336.0
 texture = ExtResource("1_7goub")
 expand_mode = 1
 
@@ -42,7 +41,7 @@ position = Vector2(320, 12)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="BottomWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=185187159]
-position = Vector2(320, 348)
+position = Vector2(320, 336)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="LeftWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=237567308]
@@ -53,41 +52,89 @@ shape = SubResource("RectangleShape2D_wall_v")
 position = Vector2(628, 180)
 shape = SubResource("RectangleShape2D_wall_v")
 
+[node name="BuildingBlockers" type="StaticBody2D" parent="." unique_id=1216066607]
+collision_mask = 2
+
+[node name="WestOuterStructure" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=1912804164]
+position = Vector2(-10.7625, 3.8146973e-06)
+scale = Vector2(0.5400641, 0.9999999)
+polygon = PackedVector2Array(0, 76, 78, 76, 78, 174, 0, 174)
+
+[node name="EastOuterStructure" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=404765197]
+position = Vector2(198.80756, 3.8146973e-06)
+scale = Vector2(0.7003202, 0.9999999)
+polygon = PackedVector2Array(562, 76, 640, 76, 640, 174, 562, 174)
+
+[node name="WestUpperPillar" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=746043857]
+polygon = PackedVector2Array(113, 15, 135, 15, 135, 89, 113, 89)
+
+[node name="EastUpperPillar" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=892164992]
+polygon = PackedVector2Array(506, 17, 528, 17, 528, 91, 506, 91)
+
+[node name="WestInnerStructure" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=1010145175]
+polygon = PackedVector2Array(195, 28, 215, 28, 215, 92, 195, 92)
+
+[node name="EastInnerStructure" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=619610518]
+polygon = PackedVector2Array(431, 25, 451, 25, 451, 89, 431, 89)
+
+[node name="WestLowerPillar" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=1122529344]
+position = Vector2(3.8146973e-06, -11.230072)
+scale = Vector2(0.9999999, 1.0756574)
+polygon = PackedVector2Array(59, 222.89166, 83, 222.89166, 83, 298.89166, 59, 298.89166)
+
+[node name="WestRubble" type="CollisionPolygon2D" parent="BuildingBlockers"]
+polygon = PackedVector2Array(33, 95, 56, 91, 72, 107, 80, 121, 63, 132, 45, 123)
+
+[node name="EastLowerPillar" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=13054279]
+polygon = PackedVector2Array(557, 232, 581, 232, 581, 308, 557, 308)
+
+[node name="WestInnerPillar" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=372457970]
+polygon = PackedVector2Array(167, 262, 187, 262, 187, 324, 167, 324)
+
+[node name="EastInnerPillar" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=492705031]
+polygon = PackedVector2Array(459, 247, 479, 247, 479, 309, 459, 309, 459, 281)
+
 [node name="PuzzleCircuitBanner" type="Sprite2D" parent="." unique_id=594377155]
 position = Vector2(418, 159.68059)
 scale = Vector2(0.19902575, -0.0022680059)
 texture = ExtResource("2_vyr47")
 
 [node name="SwitchA" parent="." unique_id=1360333701 instance=ExtResource("3_uqq8s")]
-position = Vector2(162, 179)
+position = Vector2(150, 153)
 switch_name = "Input A"
+show_switch_visual = false
 use_quiz_mode = true
+quiz_enemy_max_hp = 50
+quiz_enemy_damage_per_hit = 5
+enemy_scene = ExtResource("6_reaper")
 
 [node name="SwitchB" parent="." unique_id=605604554 instance=ExtResource("3_uqq8s")]
-position = Vector2(149, 270)
+position = Vector2(490, 153)
 switch_name = "Input B"
+show_switch_visual = false
 use_quiz_mode = true
+quiz_enemy_max_hp = 50
+quiz_enemy_damage_per_hit = 5
+enemy_scene = ExtResource("6_reaper")
 
-[node name="SwitchC" parent="." unique_id=1650304808 instance=ExtResource("3_uqq8s")]
-position = Vector2(478, 177)
-switch_name = "Input C"
-use_quiz_mode = true
-
-[node name="LogicBoss" parent="." unique_id=1219752683 node_paths=PackedStringArray("switch_a", "switch_b", "switch_c") instance=ExtResource("4_quib8")]
+[node name="LogicBoss" parent="." unique_id=1219752683 node_paths=PackedStringArray("switch_a", "switch_b") instance=ExtResource("4_reaper_boss")]
 position = Vector2(320, 168)
-shield_gate = 5
 switch_a = NodePath("../SwitchA")
 switch_b = NodePath("../SwitchB")
-switch_c = NodePath("../SwitchC")
-
-[node name="Sprite2D" parent="LogicBoss" index="0"]
-texture = ExtResource("5_hqupi")
 
 [node name="Player" parent="." unique_id=190290857 instance=ExtResource("6_g67to")]
 position = Vector2(318, 275)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=237545387]
 script = ExtResource("7_3okxw")
+
+[node name="HUDControls" parent="HUD" instance=ExtResource("hud_controls")]
+
+[editable path="HUD/HUDControls"]
+[editable path="HUD/HUDControls/CoinHUD"]
+[editable path="HUD/HUDControls/InventoryUI"]
+[editable path="HUD/TopPanel"]
+[editable path="PauseMenu"]
 
 [node name="TopPanel" parent="HUD" unique_id=1696386740 instance=ExtResource("player_status_hud")]
 
@@ -105,7 +152,7 @@ offset_right = 585.0
 offset_bottom = 35.0
 theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
 theme_override_font_sizes/font_size = 10
-text = "[BOSS BATTLE]: Pecahkan Perisai Rangkaian (Input A AND Input B) XOR Input C = 1 untuk menyerang Core Guardian!"
+text = "[BOSS BATTLE]: Nyalakan kedua kristal ungu (Input A AND Input B) untuk membuka perisai dan menyerang Grim Reaper!"
 autowrap_mode = 2
 
-[node name="PauseMenu" parent="." instance=ExtResource("8_xwvfg")]
+[node name="PauseMenu" parent="." unique_id=1096508563 instance=ExtResource("8_xwvfg")]

@@ -33,6 +33,11 @@ func _ready() -> void:
 	_ensure_audio_buses()
 	_load_settings()
 	call_deferred("_route_player_sfx")
+	pause_button = $PauseButton as TextureButton
+	pause_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	pause_button.tooltip_text = "Jeda (Esc)"
+	pause_button.focus_mode = Control.FOCUS_ALL
+	pause_button.pressed.connect(_open_pause_menu)
 	_build_ui()
 	overlay.visible = false
 
@@ -83,24 +88,6 @@ func _route_player_sfx() -> void:
 			attack_player.bus = "SFX"
 
 func _build_ui() -> void:
-	pause_button = TextureButton.new()
-	pause_button.name = "PauseButton"
-	pause_button.texture_normal = null
-	pause_button.texture_hover = null
-	pause_button.texture_pressed = null
-	pause_button.ignore_texture_size = true
-	pause_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	pause_button.anchor_left = 1.0
-	pause_button.anchor_right = 1.0
-	pause_button.offset_left = -40.0
-	pause_button.offset_right = -6.0
-	pause_button.offset_top = 3.0
-	pause_button.offset_bottom = 36.0
-	pause_button.tooltip_text = "Jeda (Esc)"
-	pause_button.focus_mode = Control.FOCUS_ALL
-	pause_button.pressed.connect(_open_pause_menu)
-	add_child(pause_button)
-
 	overlay = Control.new()
 	overlay.name = "PauseOverlay"
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

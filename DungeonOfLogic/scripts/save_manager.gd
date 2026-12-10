@@ -2,6 +2,7 @@ extends Node
 
 const SAVE_PATH := "user://dungeon_of_logic_save.json"
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
+const PLAYABLE_HERO_DATABASE := preload("res://scripts/playable_hero_database.gd")
 const SHOP_WEAPON_ID_MIGRATIONS := {
 	"iron": "weapon_iron",
 	"flame": "weapon_flame",
@@ -65,6 +66,7 @@ var owned_shop_weapon_ids: Array[String] = []
 var owned_shop_skin_ids: Array[String] = []
 var equipped_shop_weapon_id: String = ""
 var equipped_shop_skin_id: String = ""
+var selected_playable_hero_id: String = ""
 var save_path_override: String = ""
 
 func _ready() -> void:
@@ -82,6 +84,7 @@ func load_progress() -> void:
 	owned_shop_skin_ids.clear()
 	equipped_shop_weapon_id = ""
 	equipped_shop_skin_id = ""
+	selected_playable_hero_id = ""
 	for skin_id in SHOP_ITEM_DATABASE.CHARACTER_ITEMS:
 		var definition: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS[skin_id]
 		if bool(definition.get("default_owned", false)):
@@ -143,6 +146,9 @@ func load_progress() -> void:
 	equipped_shop_skin_id = _migrate_shop_id(String(data.get("equipped_shop_skin_id", "")), SHOP_SKIN_ID_MIGRATIONS)
 	if not owned_shop_skin_ids.has(equipped_shop_skin_id):
 		equipped_shop_skin_id = ""
+	selected_playable_hero_id = String(data.get("selected_playable_hero_id", ""))
+	if not PLAYABLE_HERO_DATABASE.has_hero(selected_playable_hero_id):
+		selected_playable_hero_id = ""
 	_migrate_legacy_armor(data)
 	var completed: Variant = data.get("completed_level_ids", [])
 	if completed is Array:
@@ -183,18 +189,21 @@ func _migrate_shop_id(item_id: String, migrations: Dictionary) -> String:
 func _migrate_legacy_armor(data: Dictionary) -> void:
 	var saved_equipment: Variant = data.get("owned_shop_equipment_ids", [])
 	if not saved_equipment is Array:
-		return
+		saved_equipment = []
 	var equipped_armor_id := String(data.get("equipped_shop_equipment_id", ""))
+	if not equipped_armor_id.is_empty() and not saved_equipment.has(equipped_armor_id):
+		saved_equipment.append(equipped_armor_id)
 	var equipped_skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(equipped_shop_skin_id, {})
 	for armor_id in saved_equipment:
-		var skin_id := String(LEGACY_ARMOR_SKINS.get(armor_id, ""))
+		var skin_id := String(LEGACY_ARMOR_SKINS.get(String(armor_id), ""))
 		if skin_id.is_empty():
 			continue
 		if not owned_shop_skin_ids.has(skin_id):
 			owned_shop_skin_ids.append(skin_id)
 		var skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS[skin_id]
-		if armor_id == equipped_armor_id and int(skin["defense"]) > int(equipped_skin.get("defense", 0)):
+		if String(armor_id) == equipped_armor_id and int(skin["defense"]) > int(equipped_skin.get("defense", 0)):
 			equipped_shop_skin_id = skin_id
+			equipped_skin = skin
 
 func _is_owned_weapon_id(weapon_id: String) -> bool:
 	if weapon_id.is_empty():
@@ -252,6 +261,35 @@ func add_loot_item(item_id: String) -> bool:
 func get_loot_item_count(item_id: String) -> int:
 	return int(loot_item_counts.get(item_id, 0))
 
+func get_owned_equipment(kind: String) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	match kind:
+		"weapon":
+			for item_id in owned_shop_weapon_ids:
+				if SHOP_ITEM_DATABASE.WEAPON_ITEMS.has(item_id):
+					items.append(_equipment_entry(item_id, SHOP_ITEM_DATABASE.WEAPON_ITEMS[item_id]))
+			for item_id in SHOP_ITEM_DATABASE.LOOT_ITEMS:
+				var definition: Dictionary = SHOP_ITEM_DATABASE.LOOT_ITEMS[item_id]
+				if definition["type"] == "weapon" and get_loot_item_count(item_id) > 0:
+					items.append(_equipment_entry(item_id, definition))
+		"skin":
+			for item_id in owned_shop_skin_ids:
+				if SHOP_ITEM_DATABASE.CHARACTER_ITEMS.has(item_id):
+					items.append(_equipment_entry(item_id, SHOP_ITEM_DATABASE.CHARACTER_ITEMS[item_id]))
+			for hero in PLAYABLE_HERO_DATABASE.get_playable_heroes():
+				hero["type"] = "skin"
+				hero["icon"] = hero["portrait"]
+				items.append(hero)
+	return items
+
+func _equipment_entry(item_id: String, definition: Dictionary) -> Dictionary:
+	var item := definition.duplicate()
+	item["id"] = item_id
+	return item
+
+func get_active_skin_id() -> String:
+	return selected_playable_hero_id if PLAYABLE_HERO_DATABASE.has_hero(selected_playable_hero_id) else equipped_shop_skin_id
+
 func equip_shop_weapon(weapon_id: String) -> bool:
 	if not _is_owned_weapon_id(weapon_id):
 		return false
@@ -263,6 +301,13 @@ func equip_shop_skin(skin_id: String) -> bool:
 	if not skin_id.is_empty() and not owned_shop_skin_ids.has(skin_id):
 		return false
 	equipped_shop_skin_id = skin_id
+	_save_progress()
+	return true
+
+func select_playable_hero(hero_id: String) -> bool:
+	if not hero_id.is_empty() and not PLAYABLE_HERO_DATABASE.has_hero(hero_id):
+		return false
+	selected_playable_hero_id = hero_id
 	_save_progress()
 	return true
 
@@ -349,7 +394,8 @@ func _save_progress() -> void:
 		"owned_shop_weapon_ids": owned_shop_weapon_ids,
 		"owned_shop_skin_ids": owned_shop_skin_ids,
 		"equipped_shop_weapon_id": equipped_shop_weapon_id,
-		"equipped_shop_skin_id": equipped_shop_skin_id
+		"equipped_shop_skin_id": equipped_shop_skin_id,
+		"selected_playable_hero_id": selected_playable_hero_id
 	}
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()

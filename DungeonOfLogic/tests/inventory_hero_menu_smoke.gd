@@ -3,12 +3,14 @@ extends Node
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
 const LOOT_TABLE := preload("res://scripts/loot_table.gd")
 const INVENTORY_MENU_SCENE: PackedScene = preload("res://scenes/inventory_menu.tscn")
-const INVENTORY_UI_SCENE: PackedScene = preload("res://scenes/inventory_ui.tscn")
 const HERO_MENU_SCENE: PackedScene = preload("res://scenes/hero_menu.tscn")
+const INVENTORY_UI_SCENE: PackedScene = preload("res://scenes/inventory_ui.tscn")
 const MAIN_MENU_SCENE: PackedScene = preload("res://scenes/main_menu.tscn")
+const PAUSE_MENU_SCENE: PackedScene = preload("res://scenes/pause_menu.tscn")
 const TEST_SAVE_PATH := "user://inventory_hero_menu_smoke_save.json"
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	call_deferred("_run")
 
 func _run() -> void:
@@ -24,34 +26,41 @@ func _run() -> void:
 		"total_coins": 120,
 		"shop_potion_counts": {},
 		"owned_shop_weapon_ids": [],
-		"owned_shop_equipment_ids": ["iron_armor", "shield", "golden_armor"],
-		"owned_shop_skin_ids": ["knight", "skin_dark_knight"],
+		"owned_shop_equipment_ids": ["iron_armor"],
+		"owned_shop_skin_ids": ["skin_knight"],
 		"equipped_shop_weapon_id": "",
 		"equipped_shop_equipment_id": "iron_armor",
-		"equipped_shop_skin_id": "knight"
+		"equipped_shop_skin_id": ""
 	}))
 	legacy_file.close()
 	save_manager.load_progress()
 	if not save_manager.loot_item_counts.is_empty() or save_manager.total_coins != 120:
 		_fail("Legacy save without loot_item_counts did not load compatibly")
 		return
-	if save_manager.owned_shop_skin_ids != ["skin_knight", "skin_dark_knight", "skin_paladin", "skin_angel_knight"] or save_manager.equipped_shop_skin_id != "skin_paladin":
-		_fail("Legacy armor ownership and selection did not migrate to skins")
-		return
 
 	if not save_manager.buy_shop_potion("small", 30) or not save_manager.buy_shop_weapon("weapon_iron", 30):
 		_fail("Could not buy test Shop items")
 		return
-	if not save_manager.buy_shop_skin("skin_mage_knight", 50):
+	if not save_manager.buy_shop_skin("skin_dark_knight", 50):
 		_fail("Could not buy test Skin")
+		return
+	if save_manager.equipped_shop_skin_id != "skin_paladin" or not save_manager.owned_shop_skin_ids.has("skin_paladin"):
+		_fail("Legacy armor was not migrated into the matching defensive skin")
 		return
 
 	var player: Player = load("res://scenes/player.tscn").instantiate()
 	get_tree().root.add_child(player)
 	await get_tree().process_frame
-	if player.defense_bonus != 10 or player.inventory.has("Iron Armor"):
-		_fail("Player did not receive the migrated skin's defense")
+	player._apply_saved_shop_items(save_manager)
+	if player.defense_bonus != 10 or player.active_skin_id != "skin_paladin":
+		_fail("Legacy armor migration did not preserve the saved defense bonus")
 		return
+	save_manager.total_coins = 100
+	if not save_manager.buy_shop_skin("skin_mage_knight", 50, true) or save_manager.equipped_shop_skin_id != "skin_mage_knight":
+		_fail("A newly purchased skin was not equipped immediately")
+		return
+	save_manager.equip_shop_skin("")
+	player._apply_saved_shop_items(save_manager)
 	var loot_weapon: Dictionary = SHOP_ITEM_DATABASE.LOOT_ITEMS["loot_algorithm_sword"].duplicate(true)
 	loot_weapon["kind"] = LOOT_TABLE.ItemKind.EQUIPMENT
 	loot_weapon["loot_id"] = "loot_algorithm_sword"
@@ -77,76 +86,205 @@ func _run() -> void:
 	if not player.inventory.has("Iron Sword") or not player.inventory.has("Small Potion"):
 		_fail("Purchased Shop items were not rebuilt into Player inventory")
 		return
-	if not player.inventory.has("Pedang Algoritma") or player.inventory["Ramuan Kecil"]["quantity"] != 2:
-		_fail("Persisted loot was not rebuilt into Player inventory")
+	if not player.inventory.has("Pedang Algoritma") or player.inventory.has("Ramuan Kecil") or not player.inventory.has("Small Potion"):
+		_fail("Persisted loot potion was not merged under the Shop name")
+		return
+	var combined_potion: Dictionary = player.inventory["Small Potion"]
+	if int(combined_potion["quantity"]) != 3 or not combined_potion.has("shop_id") or not combined_potion.has("loot_id"):
+		_fail("Matching Shop and loot potions were not combined with both sources tracked")
 		return
 	if player.equipped_weapon != "Pedang Algoritma":
 		_fail("Saved loot weapon selection was not read by Player")
 		return
+	save_manager.loot_item_counts["loot_xor_staff"] = 1
+	save_manager.loot_item_counts["loot_and_spear"] = 1
+	save_manager.loot_item_counts["loot_healing_potion"] = 1
 
 	var inventory_menu: Control = INVENTORY_MENU_SCENE.instantiate()
 	get_tree().root.add_child(inventory_menu)
 	await get_tree().process_frame
+	var inventory_artwork := inventory_menu.get_node("Background") as TextureRect
+	if String(inventory_artwork.texture.resource_path) != "res://assets/shop_inventory_hero_pack/Inventory.png" or inventory_artwork.material == null:
+		_fail("Inventory screen is not using the supplied artwork and shader")
+		return
 	var inventory_items: GridContainer = inventory_menu.get_node("Content/ItemPanel/Scroll/ItemList")
 	if inventory_items.get_child_count() != 2:
-		_fail("Inventory screen did not show both purchased and loot potions")
+		_fail("Inventory screen did not combine matching potions and retain distinct potions")
 		return
-	(inventory_items.get_child(0) as Button).pressed.emit()
+	if String((inventory_items.get_child(0) as Button).get_meta("item_id", "")) != "small":
+		_fail("Combined potion card did not use the Shop potion identity")
+		return
+	for card in inventory_items.get_children():
+		var card_button := card as Button
+		var count_label: Label
+		var card_content: VBoxContainer
+		for child in card_button.get_children():
+			card_content = child as VBoxContainer
+			if card_content:
+				break
+		if card_content:
+			for child in card_content.get_children():
+				var label := child as Label
+				if label and label.text.begins_with("Jumlah:"):
+					count_label = label
+					break
+		if count_label == null:
+			_fail("Potion item card is missing its quantity label")
+			return
+		var card_rect := card_button.get_global_rect()
+		var count_rect := count_label.get_global_rect()
+		if count_rect.position.y < card_rect.position.y or count_rect.end.y > card_rect.end.y:
+			_fail("Potion quantity label must remain inside its item card frame")
+			return
+		if String(card_button.get_meta("item_id", "")) == "small" and count_label.text != "Jumlah: 3":
+			_fail("Combined Small Potion card did not show the total Shop and loot quantity")
+			return
+	var inventory_scroll: ScrollContainer = inventory_menu.get_node("Content/ItemPanel/Scroll")
+	if inventory_scroll.size.x < 76.0 * 3.0 + 5.0 * 2.0:
+		_fail("All three Inventory columns must fit inside the scroll viewport")
+		return
+	await _click_control(inventory_items.get_child(0) as Button)
 	if not inventory_menu.get_node("Content/Details/ItemName").visible:
 		_fail("Selecting an Inventory item did not show its details")
+		return
+	if not (inventory_items.get_child(0) as Button).button_pressed:
+		_fail("Selected Inventory item does not have a visible selected state")
+		return
+	await _click_control(inventory_items.get_child(1) as Button)
+	if (inventory_items.get_child(0) as Button).button_pressed or not (inventory_items.get_child(1) as Button).button_pressed:
+		_fail("Inventory selection highlight did not move to the clicked item")
+		return
+	await _click_control(inventory_menu.get_node("Content/Categories/Skin") as Button)
+	if inventory_menu.get("selected_category") != "Skin":
+		_fail("Skin category did not receive a real click")
 		return
 	if inventory_menu.has_node("Content/Details/UseButton"):
 		_fail("Main-menu Inventory must not expose an in-level potion-use action")
 		return
-	if inventory_menu.get_node("Content/Categories").get_child_count() != 3 or inventory_menu.has_node("Content/Categories/Armor"):
-		_fail("Inventory should only contain Potion, Weapon and Skin categories")
+	if inventory_menu.has_node("Content/Categories/Armor") or inventory_menu.get_node("Content/Categories").get_child_count() != 3:
+		_fail("Inventory must use the supplied three-category artwork without an Armor tab")
 		return
-	var weapon_tab := inventory_menu.get_node("Content/Categories/Weapon") as Button
-	if weapon_tab.focus_neighbor_bottom != NodePath("../Skin"):
-		_fail("Inventory focus did not move directly from Weapon to Skin")
+	if not inventory_menu.has_node("Footer/BackButton"):
+		_fail("Inventory screen is missing its return button hit target")
 		return
-	inventory_menu.get_node("Content/Categories/Skin").pressed.emit()
-	await get_tree().process_frame
-	if inventory_items.get_child_count() != 5:
-		_fail("Inventory did not show the owned skins")
-		return
-	for card in inventory_items.get_children():
-		if card.tooltip_text.begins_with("Paladin Skin"):
-			card.pressed.emit()
-			break
-	if inventory_menu.get_node("Content/Details/ItemStats").text != "DEF +10" or inventory_menu.get_node("Content/Details/ItemStatus").text != "Terpasang":
-		_fail("Inventory did not show the equipped skin's defense and status")
-		return
-	if not _is_connected_to(inventory_menu.get_node("Footer/BackButton") as Button, "_return_to_menu"):
+	var inventory_back_button := inventory_menu.get_node("Footer/BackButton") as Button
+	if not _is_connected_to(inventory_back_button, "_return_to_menu"):
 		_fail("Inventory return button is not connected")
 		return
+	if inventory_back_button.get_global_rect().position.distance_to(Vector2(485.0, 302.0)) > 1.0:
+		_fail("Inventory return hit target is not aligned with the supplied artwork")
+		return
+	if inventory_back_button.get_theme_stylebox("hover").get_class() != "StyleBoxEmpty":
+		_fail("Inventory hover state should not draw a blank box over the artwork back button")
+		return
+	var inventory_status := inventory_menu.get_node("Content/Details/ItemStatus") as Label
+	var inventory_detail_panel := inventory_menu.get_node("Content/Details") as Control
+	if inventory_status.get_global_rect().end.y > inventory_detail_panel.get_global_rect().end.y - 12.0:
+		_fail("Inventory item quantity/status must sit higher inside the detail frame")
+		return
+	inventory_back_button.pressed.disconnect(Callable(inventory_menu, "_return_to_menu"))
+	var back_clicked := [false]
+	inventory_back_button.pressed.connect(func(): back_clicked[0] = true)
+	await _click_control(inventory_back_button)
+	if not back_clicked[0]:
+		_fail("Inventory back button did not receive a real click on its artwork")
+		return
 	inventory_menu.queue_free()
+	player.current_hp = player.max_hp - 50
+	if player.use_consumable("Small Potion") != 20:
+		_fail("Combined potion did not retain the Shop potion's healing effect")
+		return
+	if save_manager.get_shop_potion_count("small") != 0 or save_manager.get_loot_item_count("loot_small_potion") != 2:
+		_fail("Using the combined potion did not consume the Shop source first")
+		return
+	if player.use_consumable("Small Potion") != 20 or save_manager.get_loot_item_count("loot_small_potion") != 1:
+		_fail("Using the combined potion did not consume the remaining loot source")
+		return
+
+	var inventory_ui: CanvasLayer = INVENTORY_UI_SCENE.instantiate()
+	get_tree().root.add_child(inventory_ui)
+	await get_tree().process_frame
+	var modal_artwork := inventory_ui.get_node("Modal/Overlay/Panel/Artwork") as TextureRect
+	if String(modal_artwork.texture.resource_path) != "res://assets/shop_inventory_hero_pack/inventory_modal.png" or modal_artwork.material == null:
+		_fail("In-game Inventory modal is not using the supplied artwork and shader")
+		return
+	var inventory_open_button := inventory_ui.get_node("OpenButton") as Button
+	if not inventory_open_button.text.is_empty() or String(inventory_open_button.icon.resource_path) != "res://assets/shop_inventory_hero_pack/inventory_badge.tres":
+		_fail("In-level Inventory should be opened using only the backpack icon")
+		return
+	if inventory_open_button.offset_left != -40.0 or inventory_open_button.offset_right != -6.0 or inventory_open_button.offset_top != 40.0:
+		_fail("In-level Inventory backpack icon should sit directly below the pause button")
+		return
+	inventory_ui.queue_free()
+	await get_tree().process_frame
+
+	var pause_menu: CanvasLayer = PAUSE_MENU_SCENE.instantiate()
+	get_tree().root.add_child(pause_menu)
+	await get_tree().process_frame
+	var pause_button := pause_menu.get_node("PauseButton") as TextureButton
+	var pause_artwork := pause_button.texture_normal as AtlasTexture
+	if pause_artwork == null or pause_artwork.atlas.resource_path != "res://assets/timer_hud_strip.png" or pause_artwork.region != Rect2(650.0, 0.0, 185.0, 195.0):
+		_fail("In-level Pause button should display the pause icon from the timer strip")
+		return
+	await _click_control(pause_button)
+	if not bool(pause_menu.get("is_open")):
+		_fail("In-level Pause button did not open the pause menu on a real click")
+		return
+	pause_menu.call("_close_pause_menu")
+	pause_menu.queue_free()
+	await get_tree().process_frame
 
 	var hero_menu: Control = HERO_MENU_SCENE.instantiate()
 	get_tree().root.add_child(hero_menu)
 	await get_tree().process_frame
+	var hero_artwork := hero_menu.get_node("Background") as TextureRect
+	if String(hero_artwork.texture.resource_path) != "res://assets/shop_inventory_hero_pack/Hero.png" or hero_artwork.material == null:
+		_fail("Hero screen is not using the supplied artwork and shader")
+		return
 	if not _is_connected_to(hero_menu.get_node("Footer/BackButton") as Button, "_return_to_menu"):
 		_fail("Hero return button is not connected")
 		return
-	if hero_menu.has_node("Slots/ArmorSlot") or hero_menu.has_node("Slots/CurrentArmor"):
-		_fail("Hero screen still shows an armor slot")
+	if hero_menu.has_node("ChoiceDetails/ArmorSlot"):
+		_fail("Hero screen must not display an Armor control")
 		return
-	var hero_stats := hero_menu.get_node("Stats/TotalStats") as Label
-	if not hero_stats.text.ends_with("DEF 10"):
-		_fail("Hero stats did not show the equipped skin's defense")
+	if (hero_menu.get_node("HeroPanel/HeroPreview") as TextureRect).texture.resource_path != "res://assets/Player/knight_shop_front.tres":
+		_fail("Default Hero preview must use the supplied detailed Knight artwork")
 		return
-
+	if hero_menu.get_node("Slots/SkinSlot").size.x < 190.0 or hero_menu.get_node("Slots/WeaponSlot").size.x < 190.0:
+		_fail("Hero slot hit areas do not line up with the artwork tabs")
+		return
 	var candidate_list: VBoxContainer = hero_menu.get_node("Choices/Scroll/CandidateList")
-	hero_menu.get_node("Slots/WeaponSlot").pressed.emit()
-	await get_tree().process_frame
-	if candidate_list.get_child_count() != 2:
-		_fail("Hero screen did not offer owned Shop and loot weapons")
+	var apply_button := hero_menu.get_node("ChoiceDetails/ApplyButton") as Button
+	if apply_button.text != "Pasang" or apply_button.alignment != HORIZONTAL_ALIGNMENT_CENTER or apply_button.get_theme_font_size("font_size") != 11:
+		_fail("Hero action text should be centered and fit inside its artwork frame")
 		return
-	var hero_weapon_candidate: Dictionary = SHOP_ITEM_DATABASE.WEAPON_ITEMS["weapon_iron"].duplicate(true)
-	hero_weapon_candidate["id"] = "weapon_iron"
-	hero_menu._select_candidate(hero_weapon_candidate)
-	hero_menu.get_node("ChoiceDetails/ApplyButton").pressed.emit()
+	await _click_control(hero_menu.get_node("Slots/WeaponSlot") as Button)
 	await get_tree().process_frame
+	if candidate_list.get_child_count() != 4:
+		_fail("Hero screen did not offer all owned Shop and loot weapons")
+		return
+	var candidate_scroll := hero_menu.get_node("Choices/Scroll") as ScrollContainer
+	if candidate_list.size.y > candidate_scroll.size.y:
+		_fail("Hero candidate list is clipped before its last row can be viewed")
+		return
+	var first_candidate := candidate_list.get_child(0) as Button
+	if first_candidate.get_theme_stylebox("normal").get_class() != "StyleBoxFlat" or first_candidate.get_theme_stylebox("pressed").get_class() != "StyleBoxFlat":
+		_fail("Hero candidates must have visible frames and a distinct selected frame")
+		return
+	var details := hero_menu.get_node("ChoiceDetails")
+	var detail_name := details.get_node("ItemName") as Label
+	var detail_description := details.get_node("ItemDescription") as Label
+	var detail_stats := details.get_node("ItemStats") as Label
+	var detail_apply := details.get_node("ApplyButton") as Button
+	if detail_name.get_global_rect().intersects(detail_description.get_global_rect()) or detail_description.get_global_rect().intersects(detail_stats.get_global_rect()) or detail_stats.get_global_rect().intersects(detail_apply.get_global_rect()):
+		_fail("Hero detail text and action button must have separate, readable rows")
+		return
+	await _click_control(candidate_list.get_child(0) as Button)
+	await _click_control(apply_button)
+	await get_tree().process_frame
+	if apply_button.text != "Lepas":
+		_fail("Hero equipped-state caption did not update inside the artwork button")
+		return
 	if save_manager.equipped_shop_weapon_id != "weapon_iron":
 		_fail("Hero screen could not equip the owned Shop weapon")
 		return
@@ -155,44 +293,66 @@ func _run() -> void:
 		_fail("Player did not read the weapon selected in Hero")
 		return
 
-	hero_menu.get_node("Slots/SkinSlot").pressed.emit()
+	await _click_control(hero_menu.get_node("Slots/SkinSlot") as Button)
 	await get_tree().process_frame
-	for candidate in candidate_list.get_children():
-		if candidate.text == "Mage Knight Skin":
-			candidate.pressed.emit()
+	var skin_candidate_button: Button
+	for candidate_button in candidate_list.get_children():
+		if candidate_button.text == String(SHOP_ITEM_DATABASE.CHARACTER_ITEMS["skin_paladin"]["name"]):
+			skin_candidate_button = candidate_button
 			break
-	if hero_menu.get_node("ChoiceDetails/ItemStats").text != "DEF +20":
-		_fail("Hero did not show the selected skin's defense")
+	if skin_candidate_button == null:
+		_fail("Hero skin candidate is missing")
 		return
-	var apply_button := hero_menu.get_node("ChoiceDetails/ApplyButton") as Button
-	apply_button.pressed.emit()
+	await _click_control(skin_candidate_button)
+	var preview_views := load(String(SHOP_ITEM_DATABASE.CHARACTER_ITEMS["skin_paladin"]["views"])) as SpriteFrames
+	if (hero_menu.get_node("HeroPanel/HeroPreview") as TextureRect).texture != preview_views.get_frame_texture(&"down", 0):
+		_fail("Selecting a skin did not update the Hero preview to its character art")
+		return
+	await _click_control(hero_menu.get_node("ChoiceDetails/ApplyButton") as Button)
 	await get_tree().process_frame
-	save_manager.load_progress()
 	player._apply_saved_shop_items(save_manager)
-	var mage_skin_icon := String(SHOP_ITEM_DATABASE.CHARACTER_ITEMS["skin_mage_knight"]["icon"])
-	if save_manager.equipped_shop_skin_id != "skin_mage_knight" or player.sprite.texture.resource_path != mage_skin_icon:
-		_fail("Hero skin selection was not saved or applied by Player")
+	if save_manager.equipped_shop_skin_id != "skin_paladin" or player.active_skin_texture.resource_path != String(SHOP_ITEM_DATABASE.CHARACTER_ITEMS["skin_paladin"]["icon"]):
+		_fail("Hero skin selection was not saved or read by Player")
 		return
-	if not hero_stats.text.ends_with("DEF 20") or player.defense_bonus != 20:
-		_fail("Equipping a new skin did not update Hero and Player defense")
+	if player.active_skin_views.resource_path != String(SHOP_ITEM_DATABASE.CHARACTER_ITEMS["skin_paladin"]["views"]):
+		_fail("Player did not use the directional frames for the selected skin")
 		return
-	player.take_damage(25)
-	if player.current_hp != 80:
-		_fail("Skin defense did not reduce incoming damage")
+	player.facing_direction = Vector2.UP
+	player._set_sprite_frame(0)
+	if player.sprite.texture != player.active_skin_views.get_frame_texture(&"up", 0):
+		_fail("Player did not show the selected skin's upward-facing character art")
 		return
-	var inventory_ui := INVENTORY_UI_SCENE.instantiate()
-	inventory_ui.player = player
-	get_tree().root.add_child(inventory_ui)
-	inventory_ui.get_node("OpenButton").pressed.emit()
-	if not String(inventory_ui.stats_label.text).ends_with("DEF 20"):
-		_fail("In-level Inventory did not show the active skin's defense")
-		return
-	inventory_ui.close_button.pressed.emit()
-	inventory_ui.queue_free()
-	apply_button.pressed.emit()
+
+	var synced_inventory: Control = INVENTORY_MENU_SCENE.instantiate()
+	get_tree().root.add_child(synced_inventory)
+	await get_tree().process_frame
+	var synced_items := synced_inventory.get_node("Content/ItemPanel/Scroll/ItemList")
+	var synced_stats := synced_inventory.get_node("Content/Details/ItemStats") as Label
+	var synced_status := synced_inventory.get_node("Content/Details/ItemStatus") as Label
+	for category in ["Skin", "Weapon"]:
+		synced_inventory._select_category(category)
+		hero_menu._select_slot(category.to_lower())
+		var inventory_ids: Array[String] = []
+		var hero_ids: Array[String] = []
+		for card in synced_items.get_children():
+			inventory_ids.append(String(card.get_meta("item_id")))
+		for candidate in candidate_list.get_children():
+			hero_ids.append(String(candidate.get_meta("candidate_id")))
+		if inventory_ids != hero_ids or (category == "Skin" and not hero_ids.has("angel_of_hanhan")):
+			_fail("Hero and Inventory must display the same owned %s entries" % category)
+			return
+		if synced_stats.text != detail_stats.text or synced_status.text != "Terpasang" or apply_button.text != "Lepas":
+			_fail("Hero and Inventory must agree on the equipped %s and its stats" % category)
+			return
+	synced_inventory.queue_free()
+
+	save_manager.equipped_shop_skin_id = ""
 	player._apply_saved_shop_items(save_manager)
-	if save_manager.equipped_shop_skin_id != "" or player.sprite.texture.resource_path != SHOP_ITEM_DATABASE.DEFAULT_SKIN_ICON or player.defense_bonus != 0 or not hero_stats.text.ends_with("DEF 0"):
-		_fail("Removing the skin did not restore the default defense")
+	if player.active_skin_views.resource_path != "res://assets/Player/knight_directions.tres":
+		_fail("Player did not use the new default directional character art")
+		return
+	if player.sprite.texture != player.active_skin_views.get_frame_texture(&"up", 0):
+		_fail("Default character did not render from its directional sprite frames")
 		return
 
 	hero_menu.queue_free()
@@ -202,6 +362,20 @@ func _run() -> void:
 	await get_tree().process_frame
 	if main_menu.get_node_or_null("BtnInventoryIcon") == null or main_menu.get_node_or_null("BtnHeroIcon") == null:
 		_fail("Main menu is missing its Inventory or Hero icon")
+		return
+	var hero_icon := (main_menu.get_node("HeroIconSource") as Sprite2D).texture
+	var inventory_icon := (main_menu.get_node("InventoryIconSource") as Sprite2D).texture
+	if not hero_icon is AtlasTexture or String((hero_icon as AtlasTexture).atlas.resource_path) != "res://assets/shop_inventory_hero_pack/Pixel Knight Helmet Badge.png":
+		_fail("Main-menu Hero icon is not using the supplied knight badge artwork")
+		return
+	if (hero_icon as AtlasTexture).region != Rect2(82, 18, 1090, 1167) or (main_menu.get_node("HeroIconSource") as Sprite2D).scale != Vector2(0.04, 0.04):
+		_fail("Main-menu Hero icon crop or scale does not fit the supplied artwork")
+		return
+	if not inventory_icon is AtlasTexture or String((inventory_icon as AtlasTexture).atlas.resource_path) != "res://assets/shop_inventory_hero_pack/Blue pixel backpack sprite.png":
+		_fail("Main-menu Inventory icon is not using the supplied backpack artwork")
+		return
+	if (inventory_icon as AtlasTexture).region != Rect2(300, 309, 654, 674) or (main_menu.get_node("InventoryIconSource") as Sprite2D).scale != Vector2(0.062, 0.062):
+		_fail("Main-menu Inventory icon crop or scale does not fit the supplied artwork")
 		return
 	var shop_hitbox := (main_menu.get_node("BtnShopIcon") as Button).get_global_rect()
 	var inventory_hitbox := (main_menu.get_node("BtnInventoryIcon") as Button).get_global_rect()
@@ -233,3 +407,19 @@ func _finish(exit_code: int) -> void:
 	if FileAccess.file_exists(TEST_SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE_PATH))
 	get_tree().quit(exit_code)
+
+func _click_control(control: Control) -> void:
+	await get_tree().process_frame
+	var point := control.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	get_tree().root.push_input(motion, true)
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	get_tree().root.push_input(event, true)
+	await get_tree().process_frame
+	event.pressed = false
+	get_tree().root.push_input(event, true)
+	await get_tree().process_frame

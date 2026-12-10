@@ -1,0 +1,46 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/griffin_guardian.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/06_sky_sanctuary_extra/monster_penjaga_gerbang/grifin/grifin1.png" id="2_idle"]
+
+[sub_resource type="CircleShape2D" id="GuardianBody"]
+radius = 10.0
+
+[sub_resource type="CircleShape2D" id="NoticeArea"]
+radius = 40.0
+
+[node name="GriffinGuardian" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 3
+script = ExtResource("1_script")
+max_hp = 200
+damage_per_hit = 15
+notice_radius = 40.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+z_index = 2
+texture_filter = 1
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("2_idle")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("GuardianBody")
+
+[node name="StatusLabel" type="Label" parent="."]
+z_index = 3
+offset_left = -40.0
+offset_top = -33.0
+offset_right = 40.0
+offset_bottom = -17.0
+theme_override_font_sizes/font_size = 6
+text = "[GRIFIN]\nHP: 200/200"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DetectionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+shape = SubResource("NoticeArea")

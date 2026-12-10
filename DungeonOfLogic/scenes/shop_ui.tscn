@@ -1,34 +1,32 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://c70ulws18dy3d"]
 
-[ext_resource type="Script" path="res://scripts/shop_ui.gd" id="1_shop"]
-[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/shop_display_item/shop_display_potion.png" id="2_potion"]
-[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/shop_display_item/shop_display_weapon.png" id="3_weapon"]
-[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/shop_display_item/ahop_display_character.png" id="4_character"]
+[ext_resource type="Script" uid="uid://kfq5h33a1whv" path="res://scripts/shop_ui.gd" id="1_shop"]
+[ext_resource type="Texture2D" uid="uid://c30pvi554fdt2" path="res://assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/shop_display_item/shop_display_potion.png" id="2_potion"]
 [ext_resource type="Shader" path="res://scenes/shop_purchase_color.gdshader" id="5_purchase_color"]
 
 [sub_resource type="StyleBoxEmpty" id="HitTargetStyle"]
 
-[sub_resource type="StyleBoxEmpty" id="CoinBalanceStyle"]
-
 [sub_resource type="StyleBoxFlat" id="SelectedCardStyle"]
 bg_color = Color(0, 0, 0, 0)
-border_color = Color(0.35, 0.9, 1, 0.9)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
+border_color = Color(0.35, 0.9, 1, 0.9)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxEmpty" id="CoinBalanceStyle"]
+
 [sub_resource type="StyleBoxFlat" id="NoticePanelStyle"]
 bg_color = Color(0.006, 0.018, 0.043, 0.92)
-border_color = Color(0.2, 0.75, 0.98, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
+border_color = Color(0.2, 0.75, 0.98, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
@@ -38,7 +36,7 @@ corner_radius_bottom_left = 5
 resource_local_to_scene = true
 shader = ExtResource("5_purchase_color")
 
-[node name="ShopUI" type="Control"]
+[node name="ShopUI" type="Control" unique_id=1531055281]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -47,7 +45,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_shop")
 
-[node name="ShopArtwork" type="TextureRect" parent="."]
+[node name="ShopArtwork" type="TextureRect" parent="." unique_id=1846582149]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -57,7 +55,6 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_potion")
 expand_mode = 1
-stretch_mode = 0
 
 [node name="ActionArtwork" type="TextureRect" parent="ShopArtwork"]
 material = SubResource("PurchaseColorMaterial")
@@ -72,7 +69,7 @@ texture = ExtResource("2_potion")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="ItemGrid" type="Control" parent="."]
+[node name="ItemGrid" type="Control" parent="." unique_id=642495245]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -81,56 +78,59 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="CategoryButtons" type="Control" parent="ItemGrid"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="CategoryButtons" type="Control" parent="ItemGrid" unique_id=150696330]
 z_index = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="CategoryPotion" type="Button" parent="ItemGrid/CategoryButtons"]
+[node name="CategoryPotion" type="Button" parent="ItemGrid/CategoryButtons" unique_id=517961010]
+layout_mode = 0
 offset_left = 5.0
 offset_top = 59.0
 offset_right = 115.0
 offset_bottom = 113.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="CategoryWeapon" type="Button" parent="ItemGrid/CategoryButtons"]
+[node name="CategoryWeapon" type="Button" parent="ItemGrid/CategoryButtons" unique_id=618236672]
+layout_mode = 0
 offset_left = 5.0
 offset_top = 125.0
 offset_right = 115.0
 offset_bottom = 182.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="CategoryCharacter" type="Button" parent="ItemGrid/CategoryButtons"]
+[node name="CategoryCharacter" type="Button" parent="ItemGrid/CategoryButtons" unique_id=558957180]
+layout_mode = 0
 offset_left = 5.0
 offset_top = 191.0
 offset_right = 115.0
 offset_bottom = 242.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="ItemCards" type="Control" parent="ItemGrid"]
+[node name="ItemCards" type="Control" parent="ItemGrid" unique_id=338514246]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -139,7 +139,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="PotionCards" type="Control" parent="ItemGrid/ItemCards"]
+[node name="PotionCards" type="Control" parent="ItemGrid/ItemCards" unique_id=244724177]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -148,20 +148,22 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="PotionSmall" type="Button" parent="ItemGrid/ItemCards/PotionCards"]
+[node name="PotionSmall" type="Button" parent="ItemGrid/ItemCards/PotionCards" unique_id=1431570949]
+layout_mode = 0
 offset_left = 143.0
 offset_top = 90.0
 offset_right = 239.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/PotionCards/PotionSmall"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/PotionCards/PotionSmall" unique_id=200223906]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -169,23 +171,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="PotionMedium" type="Button" parent="ItemGrid/ItemCards/PotionCards"]
+[node name="PotionMedium" type="Button" parent="ItemGrid/ItemCards/PotionCards" unique_id=812057041]
+layout_mode = 0
 offset_left = 244.0
 offset_top = 90.0
 offset_right = 340.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/PotionCards/PotionMedium"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/PotionCards/PotionMedium" unique_id=444698168]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -193,23 +196,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="PotionLarge" type="Button" parent="ItemGrid/ItemCards/PotionCards"]
+[node name="PotionLarge" type="Button" parent="ItemGrid/ItemCards/PotionCards" unique_id=301046231]
+layout_mode = 0
 offset_left = 346.0
 offset_top = 90.0
 offset_right = 442.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/PotionCards/PotionLarge"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/PotionCards/PotionLarge" unique_id=1048700539]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -217,10 +221,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="WeaponCards" type="Control" parent="ItemGrid/ItemCards"]
+[node name="WeaponCards" type="Control" parent="ItemGrid/ItemCards" unique_id=1640355071]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -228,22 +232,23 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 
-[node name="WeaponIron" type="Button" parent="ItemGrid/ItemCards/WeaponCards"]
+[node name="WeaponIron" type="Button" parent="ItemGrid/ItemCards/WeaponCards" unique_id=879413571]
+layout_mode = 0
 offset_left = 143.0
 offset_top = 90.0
 offset_right = 215.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponIron"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponIron" unique_id=1574571201]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -251,23 +256,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="WeaponFlame" type="Button" parent="ItemGrid/ItemCards/WeaponCards"]
+[node name="WeaponFlame" type="Button" parent="ItemGrid/ItemCards/WeaponCards" unique_id=985701440]
+layout_mode = 0
 offset_left = 218.0
 offset_top = 90.0
 offset_right = 290.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponFlame"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponFlame" unique_id=79518124]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -275,23 +281,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="WeaponFrost" type="Button" parent="ItemGrid/ItemCards/WeaponCards"]
+[node name="WeaponFrost" type="Button" parent="ItemGrid/ItemCards/WeaponCards" unique_id=2023894582]
+layout_mode = 0
 offset_left = 293.0
 offset_top = 90.0
 offset_right = 365.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponFrost"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponFrost" unique_id=442372378]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -299,23 +306,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="WeaponThunder" type="Button" parent="ItemGrid/ItemCards/WeaponCards"]
+[node name="WeaponThunder" type="Button" parent="ItemGrid/ItemCards/WeaponCards" unique_id=885546095]
+layout_mode = 0
 offset_left = 368.0
 offset_top = 90.0
 offset_right = 440.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponThunder"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponThunder" unique_id=1411612731]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -323,23 +331,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="WeaponHoly" type="Button" parent="ItemGrid/ItemCards/WeaponCards"]
+[node name="WeaponHoly" type="Button" parent="ItemGrid/ItemCards/WeaponCards" unique_id=314477776]
+layout_mode = 0
 offset_left = 143.0
 offset_top = 194.0
 offset_right = 215.0
 offset_bottom = 290.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponHoly"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/WeaponCards/WeaponHoly" unique_id=341412992]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -347,10 +356,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="CharacterCards" type="Control" parent="ItemGrid/ItemCards"]
+[node name="CharacterCards" type="Control" parent="ItemGrid/ItemCards" unique_id=1004085119]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -358,22 +367,23 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 
-[node name="SkinKnight" type="Button" parent="ItemGrid/ItemCards/CharacterCards"]
+[node name="SkinKnight" type="Button" parent="ItemGrid/ItemCards/CharacterCards" unique_id=637335643]
+layout_mode = 0
 offset_left = 143.0
 offset_top = 90.0
 offset_right = 215.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinKnight"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinKnight" unique_id=1295703597]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -381,23 +391,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="SkinPaladin" type="Button" parent="ItemGrid/ItemCards/CharacterCards"]
+[node name="SkinPaladin" type="Button" parent="ItemGrid/ItemCards/CharacterCards" unique_id=297085487]
+layout_mode = 0
 offset_left = 218.0
 offset_top = 90.0
 offset_right = 290.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinPaladin"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinPaladin" unique_id=1199168398]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -405,23 +416,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="SkinDarkKnight" type="Button" parent="ItemGrid/ItemCards/CharacterCards"]
+[node name="SkinDarkKnight" type="Button" parent="ItemGrid/ItemCards/CharacterCards" unique_id=69510936]
+layout_mode = 0
 offset_left = 293.0
 offset_top = 90.0
 offset_right = 365.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinDarkKnight"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinDarkKnight" unique_id=1890156058]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -429,23 +441,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="SkinMageKnight" type="Button" parent="ItemGrid/ItemCards/CharacterCards"]
+[node name="SkinMageKnight" type="Button" parent="ItemGrid/ItemCards/CharacterCards" unique_id=1569592362]
+layout_mode = 0
 offset_left = 368.0
 offset_top = 90.0
 offset_right = 440.0
 offset_bottom = 186.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinMageKnight"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinMageKnight" unique_id=2115904]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -453,23 +466,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="SkinAngelKnight" type="Button" parent="ItemGrid/ItemCards/CharacterCards"]
+[node name="SkinAngelKnight" type="Button" parent="ItemGrid/ItemCards/CharacterCards" unique_id=107938935]
+layout_mode = 0
 offset_left = 143.0
 offset_top = 194.0
 offset_right = 215.0
 offset_bottom = 290.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinAngelKnight"]
+[node name="SelectionHighlight" type="Panel" parent="ItemGrid/ItemCards/CharacterCards/SkinAngelKnight" unique_id=1194229214]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -477,10 +491,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-visible = false
 theme_override_styles/panel = SubResource("SelectedCardStyle")
 
-[node name="CoinValueMask" type="Panel" parent="."]
+[node name="CoinValueMask" type="Panel" parent="." unique_id=1950411916]
+layout_mode = 0
 offset_left = 535.0
 offset_top = 10.0
 offset_right = 581.0
@@ -488,7 +502,7 @@ offset_bottom = 29.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("CoinBalanceStyle")
 
-[node name="CoinBalance" type="Label" parent="CoinValueMask"]
+[node name="CoinBalance" type="Label" parent="CoinValueMask" unique_id=923170071]
 layout_mode = 0
 offset_right = 46.0
 offset_bottom = 19.0
@@ -499,29 +513,31 @@ theme_override_font_sizes/font_size = 11
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
-mouse_filter = 2
 
-[node name="BtnClose" type="Button" parent="."]
+[node name="BtnClose" type="Button" parent="." unique_id=1200134954]
+layout_mode = 0
 offset_left = 607.0
 offset_top = 3.0
 offset_right = 636.0
 offset_bottom = 37.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
-[node name="ItemDetails" type="Panel" parent="."]
+[node name="ItemDetails" type="Panel" parent="." unique_id=937079905]
+layout_mode = 0
 offset_left = 488.0
 offset_top = 62.0
 offset_right = 631.0
 offset_bottom = 304.0
 mouse_filter = 1
 
-[node name="SelectedItemIcon" type="TextureRect" parent="ItemDetails"]
+[node name="SelectedItemIcon" type="TextureRect" parent="ItemDetails" unique_id=1575079100]
+layout_mode = 0
 offset_left = 34.0
 offset_top = 8.0
 offset_right = 109.0
@@ -531,7 +547,8 @@ texture = ExtResource("2_potion")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DetailName" type="Label" parent="ItemDetails"]
+[node name="DetailName" type="Label" parent="ItemDetails" unique_id=334604264]
+layout_mode = 0
 offset_left = 4.0
 offset_top = 76.0
 offset_right = 139.0
@@ -543,9 +560,9 @@ theme_override_font_sizes/font_size = 10
 text = "Small Potion"
 horizontal_alignment = 1
 vertical_alignment = 1
-mouse_filter = 2
 
-[node name="DetailDescription" type="Label" parent="ItemDetails"]
+[node name="DetailDescription" type="Label" parent="ItemDetails" unique_id=774802900]
+layout_mode = 0
 offset_left = 6.0
 offset_top = 101.0
 offset_right = 137.0
@@ -558,9 +575,9 @@ text = "Ramuan kecil untuk memulihkan HP."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
-mouse_filter = 2
 
-[node name="DetailEffect" type="Label" parent="ItemDetails"]
+[node name="DetailEffect" type="Label" parent="ItemDetails" unique_id=281477536]
+layout_mode = 0
 offset_left = 5.0
 offset_top = 139.0
 offset_right = 138.0
@@ -572,9 +589,9 @@ theme_override_font_sizes/font_size = 9
 text = "+20 HP"
 horizontal_alignment = 1
 vertical_alignment = 1
-mouse_filter = 2
 
-[node name="DetailStatus" type="Label" parent="ItemDetails"]
+[node name="DetailStatus" type="Label" parent="ItemDetails" unique_id=1784271323]
+layout_mode = 0
 offset_left = 5.0
 offset_top = 159.0
 offset_right = 138.0
@@ -586,18 +603,18 @@ theme_override_font_sizes/font_size = 8
 text = "Harga: 30 Koin  ·  Dimiliki: 0"
 horizontal_alignment = 1
 vertical_alignment = 1
-mouse_filter = 2
 
-[node name="DetailAction" type="Button" parent="ItemDetails"]
+[node name="DetailAction" type="Button" parent="ItemDetails" unique_id=1648504190]
+layout_mode = 0
 offset_left = 6.0
 offset_top = 206.0
 offset_right = 128.0
 offset_bottom = 238.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
 
@@ -615,8 +632,9 @@ theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NoticePanel" type="Panel" parent="."]
+[node name="NoticePanel" type="Panel" parent="." unique_id=454695132]
 visible = false
+layout_mode = 0
 offset_left = 480.0
 offset_top = 306.0
 offset_right = 630.0
@@ -624,7 +642,8 @@ offset_bottom = 325.0
 mouse_filter = 1
 theme_override_styles/panel = SubResource("NoticePanelStyle")
 
-[node name="MessageLabel" type="Label" parent="NoticePanel"]
+[node name="MessageLabel" type="Label" parent="NoticePanel" unique_id=791482465]
+layout_mode = 0
 offset_left = 3.0
 offset_right = 147.0
 offset_bottom = 19.0
@@ -634,17 +653,25 @@ theme_override_constants/outline_size = 1
 theme_override_font_sizes/font_size = 7
 horizontal_alignment = 1
 vertical_alignment = 1
-mouse_filter = 2
 
-[node name="BtnBack" type="Button" parent="."]
+[node name="BtnBack" type="Button" parent="." unique_id=1296288334]
+layout_mode = 0
 offset_left = 550.0
 offset_top = 331.0
 offset_right = 636.0
 offset_bottom = 358.0
-mouse_default_cursor_shape = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("HitTargetStyle")
-theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/pressed = SubResource("HitTargetStyle")
+theme_override_styles/hover = SubResource("HitTargetStyle")
 theme_override_styles/focus = SubResource("HitTargetStyle")
 flat = true
+
+[node name="ShopLogo17" type="Sprite2D" parent="." unique_id=89608024]
+position = Vector2(547.75, 620.75)
+scale = Vector2(24.970589, 12.8529415)
+
+[node name="ShopLogoSource" type="Sprite2D" parent="." unique_id=1915451482]
+position = Vector2(966.5, 395.75)
+scale = Vector2(4.986842, 5.09322)

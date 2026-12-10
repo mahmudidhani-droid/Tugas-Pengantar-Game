@@ -1,0 +1,11 @@
+.godot/
+.import/
+*.tmp
+*.bak
+*.zip
+
+# Godot exports
+*.exe
+*.pck
+*.apk
+*.aab

@@ -28,7 +28,7 @@ void fragment() {
 		}
 	}
 
-	if (active_tab != 0) {
+	if (active_tab > 0 && active_tab < 3) {
 		float blue_surface = smoothstep(0.055, 0.18, COLOR.b - COLOR.r);
 		if (inside_region(pixel, tab_regions[0])) {
 			COLOR.rgb = mix(COLOR.rgb, COLOR.rgb * vec3(0.44, 0.36, 0.51), blue_surface);

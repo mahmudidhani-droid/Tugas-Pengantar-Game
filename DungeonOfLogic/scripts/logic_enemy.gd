@@ -6,8 +6,12 @@ enum ShieldGate { AND, OR, XOR, NAND }
 @export var max_hp: int = 150
 @export var move_speed: float = 42.0
 @export var contact_damage: int = 15
+@export var display_name: String = "PENJAGA"
+@export_range(0, 150, 1) var damage_per_hit: int = 0
+@export var activation_area: Area2D
 @export var use_logic_shield: bool = true
 @export var drop_loot_on_defeat: bool = true
+@export var vanish_immediately_on_defeat: bool = false
 @export var shield_gate: ShieldGate = ShieldGate.XOR
 @export var switch_a: Area2D
 @export var switch_b: Area2D
@@ -15,6 +19,7 @@ enum ShieldGate { AND, OR, XOR, NAND }
 var current_hp: int = 150
 var shield_active: bool = true
 var is_defeated: bool = false
+var is_activated: bool = false
 var attack_cooldown: float = 0.0
 var loot_scene: PackedScene = preload("res://scenes/loot_item.tscn")
 
@@ -24,6 +29,9 @@ var loot_scene: PackedScene = preload("res://scenes/loot_item.tscn")
 
 func _ready() -> void:
 	current_hp = max_hp
+	is_activated = activation_area == null
+	if activation_area:
+		activation_area.body_entered.connect(_on_activation_area_body_entered)
 	if switch_a:
 		switch_a.state_changed.connect(_on_switch_changed)
 	if switch_b:
@@ -31,6 +39,10 @@ func _ready() -> void:
 	evaluate_shield()
 
 func _physics_process(delta: float) -> void:
+	if not is_activated:
+		velocity = Vector2.ZERO
+		return
+
 	if attack_cooldown > 0.0:
 		attack_cooldown -= delta
 		
@@ -54,6 +66,10 @@ func _physics_process(delta: float) -> void:
 		if player.has_method("take_damage"):
 			player.take_damage(contact_damage)
 			attack_cooldown = 1.2
+
+func _on_activation_area_body_entered(body: Node2D) -> void:
+	if body.is_in_group("player"):
+		is_activated = true
 
 func _on_switch_changed(_state: bool) -> void:
 	evaluate_shield()
@@ -94,13 +110,20 @@ func take_damage(amount: int) -> void:
 		update_ui()
 		return
 	
-	current_hp = max(0, current_hp - amount)
+	var dealt_damage := mini(amount, damage_per_hit) if damage_per_hit > 0 else amount
+	current_hp = max(0, current_hp - dealt_damage)
 	var defeated_by_hit := current_hp == 0
 	if defeated_by_hit:
 		is_defeated = true
 		set_physics_process(false)
 		collision_layer = 0
 		collision_mask = 0
+		if vanish_immediately_on_defeat:
+			if drop_loot_on_defeat:
+				spawn_loot()
+			hide()
+			queue_free()
+			return
 	sprite.modulate = Color(1.0, 0.3, 0.3)
 	await get_tree().create_timer(0.15).timeout
 	sprite.modulate = Color(1.0, 1.0, 1.0)
@@ -123,5 +146,5 @@ func update_ui() -> void:
 		shield_visual.visible = shield_active
 		shield_visual.modulate = Color(0.2, 0.7, 1.0, 0.65)
 	if status_label:
-		var shield_text := "[PERISAI %s: AKTIF]" % ShieldGate.keys()[shield_gate] if shield_active else "[PENJAGA]"
+		var shield_text := "[PERISAI %s: AKTIF]" % ShieldGate.keys()[shield_gate] if shield_active else "[%s]" % display_name
 		status_label.text = "%s\nHP: %d/%d" % [shield_text, current_hp, max_hp]

@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://8hvtoxx4e8iv"]
+
+[ext_resource type="Script" path="res://scripts/angel_boss_05.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/06_sky_sanctuary_extra/efek_serangan_bos_lv5/tampilan_depan.png" id="2_angel_texture"]
+[ext_resource type="Texture2D" uid="uid://b0pvpx2210g4d" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_013.png" id="3_shield_texture"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_angel"]
+radius = 34.0
+
+[node name="AngelBossLv5" type="CharacterBody2D" unique_id=265302087]
+collision_layer = 8
+collision_mask = 3
+script = ExtResource("1_script")
+max_hp = 1500
+shield_gate = 1
+shield_color = Color(1, 0.78, 0.2, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1012247809]
+position = Vector2(-3.8146973e-06, 0)
+scale = Vector2(0.228739, 0.228739)
+texture = ExtResource("2_angel_texture")
+texture_filter = 1
+
+[node name="ShieldVisual" type="Sprite2D" parent="." unique_id=209030195]
+visible = false
+modulate = Color(1, 0.78, 0.2, 0.65)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("3_shield_texture")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1602497002]
+shape = SubResource("CircleShape2D_angel")
+
+[node name="StatusLabel" type="Label" parent="." unique_id=2083775727]
+offset_left = -122.0
+offset_top = -75.0
+offset_right = 118.0
+offset_bottom = -25.0
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 10
+text = "ANGEL BOSS [PERISAI EMAS]
+HP: 150/150"
+horizontal_alignment = 1

@@ -12,6 +12,7 @@ signal quiz_requested(switch: Node, question: Dictionary)
 @export var use_quiz_mode: bool = false
 @export_range(1.0, 120.0, 1.0) var quiz_time_limit: float = 15.0
 @export_range(1, 150, 1) var quiz_enemy_max_hp: int = 150
+@export_range(0, 150, 1) var quiz_enemy_damage_per_hit: int = 0
 @export var enemy_scene: PackedScene = preload("res://scenes/logic_enemy.tscn")
 @export_dir var asset_folder: String = "res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/03_Interaktif/"
 @export var sprite_off_filename: String = "03_Interaktif_sprite_004.png"
@@ -147,6 +148,7 @@ func _spawn_guard() -> bool:
 	guard.use_logic_shield = false
 	guard.drop_loot_on_defeat = false
 	guard.max_hp = quiz_enemy_max_hp
+	guard.damage_per_hit = quiz_enemy_damage_per_hit
 	guard.switch_a = null
 	guard.switch_b = null
 	guard.tree_exited.connect(_on_guard_tree_exited.bind(guard.get_instance_id()), CONNECT_ONE_SHOT)

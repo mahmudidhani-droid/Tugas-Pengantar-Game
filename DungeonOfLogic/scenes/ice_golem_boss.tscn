@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://ctbu52sy1k6y2"]
+
+[ext_resource type="Script" uid="uid://dtfciqvitk8kv" path="res://scripts/logic_boss.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://csf2ppoe4itua" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_golem_lv3.png" id="2_golem_texture"]
+[ext_resource type="Texture2D" uid="uid://b0pvpx2210g4d" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_013.png" id="3_shield_texture"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_golem"]
+radius = 32.0
+
+[node name="IceGolemBoss" type="CharacterBody2D" unique_id=390895061]
+collision_layer = 8
+collision_mask = 3
+script = ExtResource("1_script")
+shield_gate = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=665593614]
+position = Vector2(-1, 2.9999993)
+scale = Vector2(0.14129411, 0.1512)
+texture = ExtResource("2_golem_texture")
+
+[node name="ShieldVisual" type="Sprite2D" parent="." unique_id=2044959434]
+modulate = Color(0.3, 0.8, 1, 0.48)
+scale = Vector2(0.23, 0.23)
+texture = ExtResource("3_shield_texture")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1270001207]
+position = Vector2(-1, 0)
+shape = SubResource("CircleShape2D_golem")
+
+[node name="StatusLabel" type="Label" parent="." unique_id=1289732378]
+offset_left = -90.0
+offset_top = -76.0
+offset_right = 90.0
+offset_bottom = -46.0
+theme_override_colors/font_color = Color(0.72, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "[PERISAI AND: AKTIF]
+HP: 150/150"
+horizontal_alignment = 1

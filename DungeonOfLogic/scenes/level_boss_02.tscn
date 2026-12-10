@@ -1,14 +1,16 @@
 [gd_scene format=3 uid="uid://c367kjgj74un2"]
 
-[ext_resource type="PackedScene" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
-[ext_resource type="Texture2D" uid="uid://dfq4dtrwp1nkh" path="res://assets/maps/ruangan boss.jpg" id="1_by4hp"]
+[ext_resource type="Texture2D" uid="uid://io32wqh6nm7s" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/map_bos_lv2.png" id="1_boss_map"]
 [ext_resource type="Texture2D" uid="uid://dujjp4p2dt3gk" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/12_Logic_Puzzle_UI/12_Logic_Puzzle_UI_sprite_007.png" id="2_57kn2"]
 [ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="3_ibc76"]
 [ext_resource type="PackedScene" path="res://scenes/logic_boss.tscn" id="4_w5620"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5_5ssk6"]
 [ext_resource type="Script" uid="uid://buturguluth1e" path="res://scripts/hud.gd" id="6_dh6w0"]
-[ext_resource type="Texture2D" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/09_Monster/09_Monster_sprite_003.png" id="7_boss02_monster"]
+[ext_resource type="Texture2D" uid="uid://4ngrbppsu7ku" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2.png" id="7_boss02_monster"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause_menu"]
+[ext_resource type="Shader" uid="uid://nfevmerq1rmp" path="res://scenes/player_status_artwork.gdshader" id="10_dh6w0"]
+[ext_resource type="PackedScene" path="res://scenes/hud_controls.tscn" id="hud_controls"]
+[ext_resource type="PackedScene" uid="uid://vqt570lxleum" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(640, 24)
@@ -16,22 +18,53 @@ size = Vector2(640, 24)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
 size = Vector2(24, 360)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_northwest_upper"]
+size = Vector2(258, 82)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_northeast_upper"]
+size = Vector2(188, 85)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_west_outer"]
+size = Vector2(64, 250)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_west_inner"]
+size = Vector2(52, 138)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_southwest_lower"]
+size = Vector2(244, 54)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_southwest_inner"]
+size = Vector2(139, 78)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_east_outer"]
+size = Vector2(88, 257)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_east_inner"]
+size = Vector2(152, 55)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_southeast_lower"]
+size = Vector2(249, 62)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0xkkj"]
+resource_local_to_scene = true
+shader = ExtResource("10_dh6w0")
+shader_parameter/hp_ratio = 1.0
+
 [node name="LevelBoss" type="Node2D" unique_id=1939024086]
 
 [node name="FloorBackground" type="ColorRect" parent="." unique_id=340393305]
+z_index = -3
 offset_right = 640.0
 offset_bottom = 360.0
+mouse_filter = 2
 color = Color(0.18, 0.1, 0.16, 1)
-mouse_filter = 2
 
-[node name="BossRoomBG" type="TextureRect" parent="." unique_id=613936193]
+[node name="MapBossLv2" type="TextureRect" parent="." unique_id=613936193]
+z_index = -2
+offset_right = 640.0
+offset_bottom = 360.0
 mouse_filter = 2
-modulate = Color(1, 1, 1, 0.45)
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 616.0
-offset_bottom = 336.0
-texture = ExtResource("1_by4hp")
+texture = ExtResource("1_boss_map")
 expand_mode = 1
 
 [node name="DungeonWalls" type="StaticBody2D" parent="." unique_id=1948198481]
@@ -53,35 +86,90 @@ shape = SubResource("RectangleShape2D_wall_v")
 position = Vector2(628, 180)
 shape = SubResource("RectangleShape2D_wall_v")
 
+[node name="LavaBlockers" type="StaticBody2D" parent="." unique_id=102556611]
+collision_mask = 2
+
+[node name="NorthwestUpperLava" type="CollisionShape2D" parent="LavaBlockers" unique_id=1512687877]
+position = Vector2(142, 46)
+shape = SubResource("RectangleShape2D_lava_northwest_upper")
+
+[node name="NortheastUpperLava" type="CollisionShape2D" parent="LavaBlockers" unique_id=440512095]
+position = Vector2(485, 47)
+shape = SubResource("RectangleShape2D_lava_northeast_upper")
+
+[node name="WestOuterLava" type="CollisionShape2D" parent="LavaBlockers" unique_id=1264127717]
+position = Vector2(45, 187)
+shape = SubResource("RectangleShape2D_lava_west_outer")
+
+[node name="WestInnerLava" type="CollisionShape2D" parent="LavaBlockers" unique_id=1388577415]
+position = Vector2(56, 175)
+shape = SubResource("RectangleShape2D_lava_west_inner")
+
+[node name="SouthwestLowerLava" type="CollisionShape2D" parent="LavaBlockers" unique_id=1628269025]
+position = Vector2(135, 308)
+shape = SubResource("RectangleShape2D_lava_southwest_lower")
+
+[node name="SouthwestInnerLava" type="CollisionShape2D" parent="LavaBlockers" unique_id=268728138]
+position = Vector2(93, 281)
+shape = SubResource("RectangleShape2D_lava_southwest_inner")
+
+[node name="EastOuterLava" type="CollisionShape2D" parent="LavaBlockers" unique_id=1242998413]
+position = Vector2(595, 150)
+shape = SubResource("RectangleShape2D_lava_east_outer")
+
+[node name="EastInnerLava" type="CollisionShape2D" parent="LavaBlockers" unique_id=2008163018]
+position = Vector2(516, 286)
+shape = SubResource("RectangleShape2D_lava_east_inner")
+
+[node name="SoutheastLowerLava" type="CollisionShape2D" parent="LavaBlockers" unique_id=922120877]
+position = Vector2(513, 310)
+shape = SubResource("RectangleShape2D_lava_southeast_lower")
+
 [node name="PuzzleCircuitBanner" type="Sprite2D" parent="." unique_id=594377155]
+visible = false
 position = Vector2(418, 159.68059)
 scale = Vector2(0.19902575, -0.0022680059)
 texture = ExtResource("2_57kn2")
 
 [node name="SwitchA" parent="." unique_id=1360333701 instance=ExtResource("3_ibc76")]
-position = Vector2(162, 179)
+position = Vector2(160, 165)
 switch_name = "Input A"
+show_switch_visual = false
 use_quiz_mode = true
+quiz_enemy_max_hp = 50
+quiz_enemy_damage_per_hit = 5
 
 [node name="SwitchB" parent="." unique_id=605604554 instance=ExtResource("3_ibc76")]
-position = Vector2(149, 270)
+position = Vector2(480, 165)
 switch_name = "Input B"
+show_switch_visual = false
 use_quiz_mode = true
+quiz_enemy_max_hp = 50
+quiz_enemy_damage_per_hit = 5
 
-[node name="SwitchC" parent="." unique_id=1650304808 instance=ExtResource("3_ibc76")]
-position = Vector2(478, 177)
-switch_name = "Input C"
-use_quiz_mode = true
-
-[node name="LogicBoss" parent="." unique_id=1219752683 node_paths=PackedStringArray("switch_a", "switch_b", "switch_c") instance=ExtResource("4_w5620")]
+[node name="LogicBoss" parent="." unique_id=1219752683 node_paths=PackedStringArray("switch_a", "switch_b") instance=ExtResource("4_w5620")]
 position = Vector2(320, 168)
-shield_gate = 5
+max_hp = 500
+shield_gate = 1
 switch_a = NodePath("../SwitchA")
 switch_b = NodePath("../SwitchB")
-switch_c = NodePath("../SwitchC")
 
 [node name="Sprite2D" parent="LogicBoss" index="0"]
+position = Vector2(-6.0000105, -32.999992)
+scale = Vector2(0.235, 0.22241336)
 texture = ExtResource("7_boss02_monster")
+
+[node name="ShieldVisual" parent="LogicBoss" index="1"]
+position = Vector2(-3, -26)
+
+[node name="CollisionShape2D" parent="LogicBoss" index="2"]
+position = Vector2(-3, -29)
+
+[node name="StatusLabel" parent="LogicBoss" index="3"]
+offset_left = -125.0
+offset_top = -105.0
+offset_right = 115.0
+offset_bottom = -55.0
 
 [node name="Player" parent="." unique_id=190290857 instance=ExtResource("5_5ssk6")]
 position = Vector2(318, 275)
@@ -89,7 +177,48 @@ position = Vector2(318, 275)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=237545387]
 script = ExtResource("6_dh6w0")
 
+[node name="HUDControls" parent="HUD" unique_id=1084684664 instance=ExtResource("hud_controls")]
+
+[node name="TimerHUD" parent="HUD/HUDControls" index="0"]
+layout_mode = 3
+
+[node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
+anchors_preset = -1
+
+[node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
+anchors_preset = 1
+
+[node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
+anchors_preset = -1
+
+[node name="StatsLabel" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="1"]
+anchors_preset = -1
+
+[node name="FeedbackLabel" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="2"]
+anchors_preset = -1
+
+[node name="EmptyLabel" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="3"]
+anchors_preset = -1
+
+[node name="Scroll" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="4"]
+anchors_preset = -1
+
+[node name="CloseButton" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="5"]
+anchors_preset = -1
+
 [node name="TopPanel" parent="HUD" unique_id=1696386740 instance=ExtResource("player_status_hud")]
+
+[node name="Artwork" parent="HUD/TopPanel" index="0" unique_id=377492605]
+material = SubResource("ShaderMaterial_0xkkj")
+
+[node name="Health" parent="HUD/TopPanel/Artwork" index="0" unique_id=1832180232]
+anchors_preset = -1
+
+[node name="Attack" parent="HUD/TopPanel/Artwork" index="1" unique_id=2109004833]
+anchors_preset = -1
+
+[node name="Defense" parent="HUD/TopPanel/Artwork" index="2" unique_id=61512720]
+anchors_preset = -1
 
 [node name="DialogPanel" type="Panel" parent="HUD" unique_id=1637839631]
 offset_left = 20.0
@@ -105,7 +234,16 @@ offset_right = 585.0
 offset_bottom = 35.0
 theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
 theme_override_font_sizes/font_size = 10
-text = "[BOSS BATTLE]: Pecahkan Perisai Rangkaian (Input A AND Input B) XOR Input C = 1 untuk menyerang Core Guardian!"
+text = "[BOSS BATTLE]: Aktifkan kedua kristal untuk membuka perisai Magma Titan!"
 autowrap_mode = 2
 
-[node name="PauseMenu" parent="." instance=ExtResource("8_pause_menu")]
+[node name="PauseMenu" parent="." unique_id=2037837728 instance=ExtResource("8_pause_menu")]
+
+[editable path="SwitchA"]
+[editable path="SwitchB"]
+[editable path="LogicBoss"]
+[editable path="HUD/HUDControls"]
+[editable path="HUD/HUDControls/CoinHUD"]
+[editable path="HUD/HUDControls/InventoryUI"]
+[editable path="HUD/TopPanel"]
+[editable path="PauseMenu"]

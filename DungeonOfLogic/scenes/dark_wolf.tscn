@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ice_wolf.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/serigala_drakness.png" id="2_texture"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wolf"]
+radius = 11.0
+
+[node name="DarkWolf" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_script")
+max_hp = 100
+contact_damage = 10
+patrol_min_x = 60.0
+patrol_max_x = 150.0
+wolf_texture = ExtResource("2_texture")
+display_name = "SERIGALA DARK"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.11, 0.11)
+texture = ExtResource("2_texture")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_wolf")
+
+[node name="StatusLabel" type="Label" parent="."]
+offset_left = -48.0
+offset_top = -34.0
+offset_right = 48.0
+offset_bottom = -14.0
+theme_override_font_sizes/font_size = 6
+horizontal_alignment = 1

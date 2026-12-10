@@ -1,0 +1,50 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/logic_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/gatekeeper_guardian.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/06_sky_sanctuary_extra/monster_penjaga_gerbang/monter_penjaga/tampilan_penjaga_gerbang1.png" id="3_idle"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/06_sky_sanctuary_extra/monster_penjaga_gerbang/monter_penjaga/jalan_kanan_kiri1.png" id="4_move1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/06_sky_sanctuary_extra/monster_penjaga_gerbang/monter_penjaga/jalan_kanan_kiri2.png" id="5_move2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/06_sky_sanctuary_extra/monster_penjaga_gerbang/monter_penjaga/jalan_kanan_kiri3.png" id="6_move3"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/06_sky_sanctuary_extra/monster_penjaga_gerbang/monter_penjaga/serangan_penjaga1.png" id="7_attack1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/06_sky_sanctuary_extra/monster_penjaga_gerbang/monter_penjaga/serangan_penjaga2.png" id="8_attack2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/06_sky_sanctuary_extra/monster_penjaga_gerbang/monter_penjaga/serangan_penjaga3.png" id="9_attack3"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_detection"]
+radius = 32.0
+height = 220.0
+
+[node name="GatekeeperGuardian" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+max_hp = 350
+move_speed = 42.0
+contact_damage = 25
+display_name = "PENJAGA GERBANG"
+damage_per_hit = 0
+activation_area = NodePath("DetectionArea")
+use_logic_shield = false
+drop_loot_on_defeat = true
+vanish_immediately_on_defeat = true
+idle_frame = ExtResource("3_idle")
+movement_frames = Array[Texture2D]([ExtResource("4_move1"), ExtResource("5_move2"), ExtResource("6_move3")])
+attack_frames = Array[Texture2D]([ExtResource("7_attack1"), ExtResource("8_attack2"), ExtResource("9_attack3")])
+
+[node name="Sprite2D" parent="." index="0"]
+texture = ExtResource("3_idle")
+
+[node name="StatusLabel" parent="." index="3"]
+offset_left = -75.0
+offset_top = -43.0
+offset_right = 75.0
+offset_bottom = -27.0
+theme_override_font_sizes/font_size = 6
+text = "[PENJAGA GERBANG]\nHP: 350/350"
+horizontal_alignment = 1
+
+[node name="DetectionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_detection")

@@ -75,8 +75,6 @@ const WEAPON_ITEMS := {
 	}
 }
 
-const DEFAULT_SKIN_ICON := "res://assets/Player/knight_front.tres"
-
 const CHARACTER_ITEMS := {
 	"skin_knight": {
 		"name": "Knight Skin",
@@ -129,6 +127,8 @@ const CHARACTER_ITEMS := {
 		"views": "res://assets/Player/angel_knight_directions.tres"
 	}
 }
+
+const DEFAULT_SKIN_ICON := "res://assets/Player/knight_front.tres"
 
 const LOOT_ITEMS := {
 	"loot_algorithm_sword": {
@@ -223,6 +223,15 @@ const CATEGORY_ITEMS := {
 
 const CATEGORIES := ["Potion", "Weapon", "Skin / Karakter"]
 
+static func get_potion_definition_for_heal(heal: int) -> Dictionary:
+	for potion_id in POTION_ITEMS:
+		var definition: Dictionary = POTION_ITEMS[potion_id]
+		if int(definition["heal"]) == heal:
+			var result := definition.duplicate(true)
+			result["id"] = String(potion_id)
+			return result
+	return {}
+
 static func get_category_items(category: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var items: Dictionary = CATEGORY_ITEMS.get(category, {})
@@ -239,3 +248,12 @@ static func get_category_items(category: String) -> Array[Dictionary]:
 				item["effect"] = "DEF +%d" % int(item["defense"])
 		result.append(item)
 	return result
+
+static func get_equipment_stats(item: Dictionary) -> String:
+	if item["type"] == "weapon":
+		return "ATK +%d  ·  %s" % [int(item["attack"]), String(item.get("rarity", "Senjata"))]
+	if bool(item.get("free", false)):
+		return "HP %d  ·  ATK %d  ·  DEF %d  ·  GRATIS" % [
+			int(item["max_hp"]), int(item["attack_damage"]), int(item["defense"])
+		]
+	return "DEF +%d" % int(item.get("defense", 0))

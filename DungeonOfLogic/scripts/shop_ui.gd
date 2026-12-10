@@ -156,7 +156,6 @@ func _refresh_detail_action(item: Dictionary, coins: int) -> void:
 	var art_mode := ActionArt.CAPTION
 	if is_purchase:
 		art_mode = ActionArt.BRIGHT if coins >= int(item["price"]) else ActionArt.DIMMED
-	# Purchase glyphs sit above the detail panel's tint. The clean fill stays below it.
 	action_artwork.z_index = 1 if is_purchase else 0
 	purchase_color_material.set_shader_parameter("action_mode", art_mode)
 
@@ -252,16 +251,16 @@ func _perform_item_action(item_id: String) -> void:
 	message_background.visible = true
 
 func _refresh_coin_balance() -> void:
-	var save_manager := get_node("/root/SaveManager")
-	var coins: int = save_manager.total_coins
-	var balance_text := str(coins)
-	if coin_label.text == balance_text:
-		return
-	coin_label.text = balance_text
-	coin_label.add_theme_font_size_override("font_size", clampi(14 - balance_text.length(), 7, 11))
-	var item := _find_item(selected_item_id)
-	if not item.is_empty():
-		_refresh_detail_action(item, coins)
+	if coin_label:
+		var save_manager := get_node("/root/SaveManager")
+		var coins: int = save_manager.total_coins
+		var balance_text := str(coins)
+		if coin_label.text != balance_text:
+			coin_label.text = balance_text
+			coin_label.add_theme_font_size_override("font_size", clampi(14 - balance_text.length(), 7, 11))
+		var item := _find_item(selected_item_id)
+		if not item.is_empty():
+			_refresh_detail_action(item, coins)
 
 func _return_to_menu() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

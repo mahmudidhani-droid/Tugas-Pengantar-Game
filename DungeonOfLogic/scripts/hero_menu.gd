@@ -1,6 +1,8 @@
 extends Control
 
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
+const PLAYABLE_HERO_DATABASE := preload("res://scripts/playable_hero_database.gd")
+const DEFAULT_HERO_PREVIEW: Texture2D = preload("res://assets/Player/knight_shop_front.tres")
 
 var selected_slot: String = "skin"
 var selected_candidate: Dictionary = {}
@@ -36,7 +38,7 @@ func _select_slot(slot: String) -> void:
 
 func _refresh() -> void:
 	var save_manager := get_node("/root/SaveManager")
-	coin_label.text = str(save_manager.total_coins)
+	coin_label.text = str(int(save_manager.total_coins))
 	coin_label.add_theme_font_size_override("font_size", clampi(floori(74.0 / coin_label.text.length()), 8, 17))
 	artwork_material.set_shader_parameter("active_tab", 0 if selected_slot == "skin" else 1)
 	_refresh_slots(save_manager)
@@ -44,21 +46,29 @@ func _refresh() -> void:
 	_refresh_candidates(save_manager)
 
 func _refresh_slots(save_manager: Node) -> void:
-	var skin_id := String(save_manager.equipped_shop_skin_id)
-	var skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(skin_id, {})
-	if skin_id.is_empty():
-		current_skin_label.text = "Default"
-	elif skin.is_empty():
-		current_skin_label.text = "Skin tidak dikenal"
-	else:
-		current_skin_label.text = String(skin["name"])
-	preview.texture = load(String(skin.get("icon", SHOP_ITEM_DATABASE.DEFAULT_SKIN_ICON))) as Texture2D
+	var skin_id: String = save_manager.get_active_skin_id()
+	var hero := PLAYABLE_HERO_DATABASE.get_hero(skin_id)
+	var skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(skin_id, {}) if hero.is_empty() else hero
+	current_skin_label.text = "Default" if skin_id.is_empty() else String(skin.get("name", "Skin tidak dikenal"))
+	_set_preview_for_skin(skin_id)
 
 	var weapon_id := String(save_manager.equipped_shop_weapon_id)
 	var weapon := _get_item_definition(weapon_id, "weapon")
-	current_weapon_label.text = String(weapon.get("name", "Kosong"))
+	var saved_weapon_name := String(weapon.get("name", "Kosong"))
+	current_weapon_label.text = saved_weapon_name
+	if not hero.is_empty():
+		current_weapon_label.text = "%s (Ksatria)" % saved_weapon_name if selected_slot == "weapon" else "Holy Sword"
 
 func _refresh_stats(save_manager: Node) -> void:
+	var hero_id := String(save_manager.selected_playable_hero_id)
+	if PLAYABLE_HERO_DATABASE.has_hero(hero_id):
+		var hero: Dictionary = PLAYABLE_HERO_DATABASE.get_hero(hero_id)
+		$Stats/TotalStats.text = "HP %d   ·   ATK %d   ·   DEF %d" % [
+			int(hero["max_hp"]),
+			int(hero["attack_damage"]),
+			int(hero["defense"])
+		]
+		return
 	var weapon := _get_item_definition(String(save_manager.equipped_shop_weapon_id), "weapon")
 	var skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(String(save_manager.equipped_shop_skin_id), {})
 	var attack := Player.calculate_attack_damage(Player.BASE_ATTACK_DAMAGE, int(weapon.get("attack", 0)))
@@ -77,69 +87,70 @@ func _refresh_candidates(save_manager: Node) -> void:
 		_update_choice_details(save_manager)
 		return
 
-	var active_id := _equipped_id(save_manager)
-	if selected_candidate.is_empty() or not _has_candidate(candidates, String(selected_candidate.get("id", ""))):
-		for candidate in candidates:
-			if String(candidate["id"]) == active_id:
-				selected_candidate = candidate
-				break
-		if selected_candidate.is_empty():
-			selected_candidate = candidates[0]
+	var preferred_id := String(selected_candidate.get("id", _equipped_id(save_manager)))
+	selected_candidate = candidates[0]
+	for candidate in candidates:
+		if String(candidate["id"]) == preferred_id:
+			selected_candidate = candidate
+			break
 
 	for candidate in candidates:
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(0.0, 30.0)
+		button.custom_minimum_size = Vector2(170.0, 30.0)
 		button.text = String(candidate["name"])
 		button.tooltip_text = String(candidate.get("description", ""))
 		button.focus_mode = Control.FOCUS_ALL
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.add_theme_font_size_override("font_size", 10)
+		var is_selected := String(candidate["id"]) == String(selected_candidate.get("id", ""))
+		button.add_theme_color_override("font_color", Color(0.52, 0.91, 1.0) if is_selected else Color(0.94, 0.96, 1.0))
 		button.toggle_mode = true
-		button.set_meta("item_id", String(candidate["id"]))
+		button.set_meta("candidate_id", String(candidate["id"]))
+		button.set_pressed_no_signal(String(candidate["id"]) == String(selected_candidate.get("id", "")))
 		button.pressed.connect(_select_candidate.bind(candidate.duplicate(true)))
 		candidate_list.add_child(button)
+	if selected_slot == "skin":
+		_set_preview_for_skin(String(selected_candidate["id"]))
 	_update_choice_details(save_manager)
 
 func _get_candidates(save_manager: Node) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	match selected_slot:
-		"skin":
-			for item_id in save_manager.owned_shop_skin_ids:
-				var definition: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(item_id, {})
-				if not definition.is_empty():
-					result.append(_make_candidate(String(item_id), definition))
-		"weapon":
-			for item_id in save_manager.owned_shop_weapon_ids:
-				var definition: Dictionary = SHOP_ITEM_DATABASE.WEAPON_ITEMS.get(item_id, {})
-				if not definition.is_empty():
-					result.append(_make_candidate(String(item_id), definition))
-			for item_id in SHOP_ITEM_DATABASE.LOOT_ITEMS:
-				var definition: Dictionary = SHOP_ITEM_DATABASE.LOOT_ITEMS[item_id]
-				if String(definition["type"]) == "weapon" and save_manager.get_loot_item_count(String(item_id)) > 0:
-					result.append(_make_candidate(String(item_id), definition))
-	return result
-
-func _make_candidate(item_id: String, definition: Dictionary) -> Dictionary:
-	var candidate := definition.duplicate(true)
-	candidate["id"] = item_id
-	return candidate
-
-func _has_candidate(candidates: Array[Dictionary], item_id: String) -> bool:
-	for candidate in candidates:
-		if String(candidate["id"]) == item_id:
-			return true
-	return false
+	return save_manager.get_owned_equipment(selected_slot)
 
 func _equipped_id(save_manager: Node) -> String:
 	match selected_slot:
 		"skin":
-			return String(save_manager.equipped_shop_skin_id)
+			return save_manager.get_active_skin_id()
 		"weapon":
 			return String(save_manager.equipped_shop_weapon_id)
 	return ""
 
 func _select_candidate(candidate: Dictionary) -> void:
 	selected_candidate = candidate
+	if selected_slot == "skin":
+		_set_preview_for_skin(String(candidate["id"]))
+	for child in candidate_list.get_children():
+		var button := child as Button
+		var is_selected := String(button.get_meta("candidate_id", "")) == String(candidate["id"])
+		button.set_pressed_no_signal(is_selected)
+		button.add_theme_color_override("font_color", Color(0.52, 0.91, 1.0) if is_selected else Color(0.94, 0.96, 1.0))
 	_update_choice_details(get_node("/root/SaveManager"))
+
+func _set_preview_for_skin(skin_id: String) -> void:
+	if PLAYABLE_HERO_DATABASE.has_hero(skin_id):
+		preview.texture = load(PLAYABLE_HERO_DATABASE.get_portrait_path(skin_id)) as Texture2D
+		return
+	if skin_id.is_empty():
+		preview.texture = DEFAULT_HERO_PREVIEW
+		return
+	var definition: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(skin_id, {})
+	var views := load(String(definition.get("views", ""))) as SpriteFrames
+	if views == null:
+		preview.texture = DEFAULT_HERO_PREVIEW
+		return
+	if views.has_animation(&"down") and views.get_frame_count(&"down") > 0:
+		preview.texture = views.get_frame_texture(&"down", 0)
+	else:
+		preview.texture = DEFAULT_HERO_PREVIEW
 
 func _update_choice_details(save_manager: Node) -> void:
 	var has_candidate := not selected_candidate.is_empty()
@@ -152,17 +163,15 @@ func _update_choice_details(save_manager: Node) -> void:
 		apply_button.text = "Pasang"
 		return
 	var item_id := String(selected_candidate["id"])
-	for child in candidate_list.get_children():
-		var button := child as Button
-		button.set_pressed_no_signal(button.get_meta("item_id") == item_id)
 	choice_name.text = String(selected_candidate["name"])
 	choice_description.text = String(selected_candidate.get("description", ""))
-	match selected_slot:
-		"weapon":
-			choice_stats.text = "ATK +%d  ·  %s" % [int(selected_candidate["attack"]), String(selected_candidate.get("rarity", "Senjata"))]
-		"skin":
-			choice_stats.text = "DEF +%d" % int(selected_candidate["defense"])
-	apply_button.text = "Lepas" if item_id == _equipped_id(save_manager) else "Pasang"
+	choice_stats.text = SHOP_ITEM_DATABASE.get_equipment_stats(selected_candidate)
+	if bool(selected_candidate.get("free", false)):
+		var is_active_hero := item_id == _equipped_id(save_manager)
+		apply_button.text = "Dipakai" if is_active_hero else "Gunakan"
+		apply_button.disabled = is_active_hero
+	else:
+		apply_button.text = "Lepas" if item_id == _equipped_id(save_manager) else "Pasang"
 
 func _get_item_definition(item_id: String, kind: String) -> Dictionary:
 	if item_id.is_empty():
@@ -185,7 +194,13 @@ func _apply_selected_candidate() -> void:
 	var success := false
 	match selected_slot:
 		"skin":
-			success = save_manager.equip_shop_skin("" if should_unequip else item_id)
+			if bool(selected_candidate.get("free", false)):
+				success = save_manager.select_playable_hero("" if should_unequip else item_id)
+			else:
+				if not should_unequip:
+					success = save_manager.select_playable_hero("")
+				if success or should_unequip:
+					success = save_manager.equip_shop_skin("" if should_unequip else item_id)
 		"weapon":
 			success = save_manager.equip_shop_weapon("" if should_unequip else item_id)
 	if not success:

@@ -1,7 +1,5 @@
 [gd_scene format=3 uid="uid://brhn08wfs0aqt"]
 
-[ext_resource type="PackedScene" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
-[ext_resource type="Texture2D" uid="uid://c7t53joh5ixym" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core_lv6/lava_2.png" id="1_fevqv"]
 [ext_resource type="Texture2D" uid="uid://bnk8evbdkulrd" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/01_Tileset_Environment/01_Tileset_Environment_sprite_001.png" id="2_1k21b"]
 [ext_resource type="Texture2D" uid="uid://cmx51te5snvne" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/02_Properti_Ruangan/02_Properti_Ruangan_sprite_001.png" id="3_f8yok"]
 [ext_resource type="Texture2D" uid="uid://dcoo7r0hbq1gr" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/02_Properti_Ruangan/02_Properti_Ruangan_sprite_008.png" id="4_7r6rd"]
@@ -13,10 +11,16 @@
 [ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="10_sqcfr"]
 [ext_resource type="PackedScene" path="res://scenes/logic_trap.tscn" id="11_wm1t4"]
 [ext_resource type="PackedScene" uid="uid://bi7i31ii7c660" path="res://scenes/level_portal.tscn" id="12_kcvq7"]
-[ext_resource type="PackedScene" uid="uid://bal6k74gigon6" path="res://scenes/logic_enemy.tscn" id="13_yfccw"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="14_ny6dm"]
 [ext_resource type="Script" uid="uid://buturguluth1e" path="res://scripts/hud.gd" id="15_17f7w"]
+[ext_resource type="Texture2D" uid="uid://bljxi823krsh6" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/map_clean.png" id="16_fevqv"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="16_je8nb"]
+[ext_resource type="PackedScene" path="res://scenes/ice_wolf.tscn" id="19_ice_wolf"]
+[ext_resource type="PackedScene" path="res://scenes/ice_guard.tscn" id="20_guard_scene"]
+[ext_resource type="PackedScene" path="res://scenes/ice_wolf_quiz.tscn" id="21_wolf_quiz"]
+
+[ext_resource type="PackedScene" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
+[ext_resource type="PackedScene" path="res://scenes/hud_controls.tscn" id="hud_controls"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(640, 24)
@@ -25,22 +29,25 @@ size = Vector2(640, 24)
 size = Vector2(24, 360)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_divider_right"]
-size = Vector2(278, 36)
+size = Vector2(26, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bookshelf"]
-size = Vector2(125.5, 41.5)
+size = Vector2(61.75, 51.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_barrel"]
 size = Vector2(12, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_chair"]
-size = Vector2(20, 80.625)
+size = Vector2(28, 37.34375)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_table"]
-size = Vector2(85.25, 22)
+size = Vector2(41.625, 22)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plant"]
 size = Vector2(91.5, 54.75)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_guard_trigger"]
+size = Vector2(150, 18)
 
 [node name="Level03" type="Node2D" unique_id=540246781]
 
@@ -48,17 +55,16 @@ size = Vector2(91.5, 54.75)
 z_index = -3
 offset_right = 640.0
 offset_bottom = 360.0
-color = Color(0.11, 0.13, 0.17, 1)
 mouse_filter = 2
+color = Color(0.11, 0.13, 0.17, 1)
 
 [node name="DungeonRoomBG" type="TextureRect" parent="." unique_id=346048399]
-mouse_filter = 2
 z_index = -2
 offset_left = -5.0
 offset_top = 1.0
 offset_right = 635.0
 offset_bottom = 361.0
-texture = ExtResource("1_fevqv")
+mouse_filter = 2
 expand_mode = 1
 
 [node name="DungeonWalls" type="StaticBody2D" parent="." unique_id=1894860985]
@@ -69,7 +75,7 @@ position = Vector2(320, 12)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="BottomWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=1620555280]
-position = Vector2(327, 317)
+position = Vector2(326, 341)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="LeftWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=1849208175]
@@ -81,7 +87,7 @@ position = Vector2(628, 180)
 shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="MiddleWallRight" type="CollisionShape2D" parent="DungeonWalls" unique_id=1803323163]
-position = Vector2(497, 216)
+position = Vector2(321, 181)
 shape = SubResource("RectangleShape2D_divider_right")
 
 [node name="MiddleWallRightFill" type="ColorRect" parent="DungeonWalls/MiddleWallRight" unique_id=578002637]
@@ -101,31 +107,40 @@ offset_bottom = 18.0
 texture = ExtResource("2_1k21b")
 stretch_mode = 1
 
-[node name="LavaBlockers" type="StaticBody2D" parent="." unique_id=1490185483]
-collision_mask = 0
+[node name="WaterBlockers" type="StaticBody2D" parent="." unique_id=1490185483]
+collision_mask = 2
 
-[node name="TopLeftLavaChannel" type="CollisionPolygon2D" parent="LavaBlockers" unique_id=276479548]
-polygon = PackedVector2Array(104, 31, 211, 31, 211, 44, 104, 44)
+[node name="WestStream" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=276479548]
+polygon = PackedVector2Array(120, 61, 152, 61, 152, 197, 120, 197)
 
-[node name="WestUpperLava" type="CollisionPolygon2D" parent="LavaBlockers" unique_id=1675917813]
-polygon = PackedVector2Array(45, 67, 133, 67, 133, 77, 103, 77, 103, 130, 28, 130, 28, 86, 45, 86)
+[node name="EastStream" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=1675917813]
+polygon = PackedVector2Array(488, 61, 520, 61, 520, 197, 488, 197)
 
-[node name="WestMiddleLava" type="CollisionPolygon2D" parent="LavaBlockers" unique_id=1324745774]
-polygon = PackedVector2Array(45, 174, 100, 174, 100, 207, 45, 207)
+[node name="WestInnerPool" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=1324745774]
+polygon = PackedVector2Array(198, 130, 241, 130, 241, 198, 198, 198)
 
-[node name="WestNarrowLava" type="CollisionPolygon2D" parent="LavaBlockers" unique_id=1303848907]
-polygon = PackedVector2Array(139, 159, 157, 159, 157, 222, 139, 222)
+[node name="EastInnerPool" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=1303848907]
+polygon = PackedVector2Array(399, 130, 442, 130, 442, 198, 399, 198)
 
-[node name="WestLowerLava" type="CollisionPolygon2D" parent="LavaBlockers" unique_id=1292380983]
-position = Vector2(0, 56.824844)
-scale = Vector2(1, 0.7210367)
-polygon = PackedVector2Array(157, 216, 212, 216, 213, 239, 228, 239, 228, 257, 170, 257, 170, 242, 157, 242)
+[node name="WestOuterPool" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=1292380983]
+polygon = PackedVector2Array(0, 197, 53, 197, 53, 219, 0, 219)
 
-[node name="EastUpperLava" type="CollisionPolygon2D" parent="LavaBlockers" unique_id=2076998970]
-polygon = PackedVector2Array(482, 47, 556, 47, 556, 68, 576, 81, 600, 90, 600, 96, 565, 96, 550, 91, 535, 84, 526, 77, 526, 68, 482, 68)
+[node name="EastOuterPool" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=2076998970]
+position = Vector2(-6.999817, -132.80276)
+scale = Vector2(0.99999964, 1.693183)
+polygon = PackedVector2Array(598, 170.90756, 651, 170.90756, 651, 192.90756, 598, 192.90756)
 
-[node name="EastLowerLava" type="CollisionPolygon2D" parent="LavaBlockers" unique_id=2126717174]
-polygon = PackedVector2Array(492, 130, 606, 130, 606, 162, 563, 162, 563, 205, 560, 208, 560, 226, 549, 235, 502, 235, 496, 231, 485, 234, 477, 237, 463, 241, 455, 252, 420, 252, 420, 239, 435, 225, 455, 214, 456, 207, 493, 207)
+[node name="WestLowerPool" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=2126717174]
+polygon = PackedVector2Array(85, 224, 145, 224, 145, 277, 85, 277)
+
+[node name="WestLowerPoolOuter" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=1762132375]
+polygon = PackedVector2Array(177, 224, 239, 224, 239, 277, 177, 277)
+
+[node name="EastLowerPool" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=556412181]
+polygon = PackedVector2Array(495, 224, 555, 224, 555, 277, 495, 277)
+
+[node name="EastLowerPoolOuter" type="CollisionPolygon2D" parent="WaterBlockers" unique_id=1753135985]
+polygon = PackedVector2Array(401, 224, 463, 224, 463, 277, 401, 277)
 
 [node name="SolidProps" type="Node2D" parent="." unique_id=274829759]
 
@@ -135,7 +150,7 @@ position = Vector2(56, 207)
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SolidProps/BookshelfLeft" unique_id=1991962370]
-position = Vector2(32, -86)
+position = Vector2(65, -36)
 shape = SubResource("RectangleShape2D_bookshelf")
 
 [node name="Sprite2D" type="Sprite2D" parent="SolidProps/BookshelfLeft" unique_id=2028388336]
@@ -144,11 +159,11 @@ texture = ExtResource("3_f8yok")
 
 [node name="BookshelfRight" type="StaticBody2D" parent="SolidProps" unique_id=950412931]
 z_index = 2
-position = Vector2(586, 207)
+position = Vector2(0, 271)
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SolidProps/BookshelfRight" unique_id=256131744]
-position = Vector2(-48.75, -148.75)
+position = Vector2(181, -111)
 shape = SubResource("RectangleShape2D_bookshelf")
 
 [node name="Sprite2D" type="Sprite2D" parent="SolidProps/BookshelfRight" unique_id=1663128139]
@@ -171,11 +186,11 @@ texture = ExtResource("4_7r6rd")
 
 [node name="ChairLeft" type="StaticBody2D" parent="SolidProps" unique_id=1116246806]
 z_index = 2
-position = Vector2(138, 300)
+position = Vector2(133, 299)
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SolidProps/ChairLeft" unique_id=700659327]
-position = Vector2(5, -104)
+position = Vector2(-95, -124.65625)
 shape = SubResource("RectangleShape2D_chair")
 
 [node name="Sprite2D" type="Sprite2D" parent="SolidProps/ChairLeft" unique_id=1628502027]
@@ -188,7 +203,7 @@ position = Vector2(544, 300)
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SolidProps/ChairRight" unique_id=1096242020]
-position = Vector2(2, -133.6875)
+position = Vector2(-2, -127)
 shape = SubResource("RectangleShape2D_chair")
 
 [node name="Sprite2D" type="Sprite2D" parent="SolidProps/ChairRight" unique_id=308008670]
@@ -201,7 +216,7 @@ position = Vector2(175, 305)
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SolidProps/TableLeft" unique_id=1143411120]
-position = Vector2(-51, -18)
+position = Vector2(328, -7)
 shape = SubResource("RectangleShape2D_table")
 
 [node name="Sprite2D" type="Sprite2D" parent="SolidProps/TableLeft" unique_id=16230748]
@@ -214,7 +229,7 @@ position = Vector2(460, 305)
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SolidProps/TableRight" unique_id=1301145325]
-position = Vector2(-49.625, -55)
+position = Vector2(-48, -11)
 shape = SubResource("RectangleShape2D_table")
 
 [node name="Sprite2D" type="Sprite2D" parent="SolidProps/TableRight" unique_id=675925842]
@@ -227,7 +242,7 @@ position = Vector2(40, 320)
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SolidProps/PlantLeft" unique_id=1469366840]
-position = Vector2(167.75, -97.375)
+position = Vector2(155, -36)
 shape = SubResource("RectangleShape2D_plant")
 
 [node name="Sprite2D" type="Sprite2D" parent="SolidProps/PlantLeft" unique_id=40658311]
@@ -255,67 +270,109 @@ scale = Vector2(1.15, 1.3)
 texture = ExtResource("8_2qxmu")
 
 [node name="NPCMentor" parent="." unique_id=1734928731 instance=ExtResource("9_ye2oo")]
-position = Vector2(45, 142)
+position = Vector2(325, 338)
 
 [node name="SwitchA" parent="." unique_id=1143746408 instance=ExtResource("10_sqcfr")]
-position = Vector2(71, 273)
+position = Vector2(70, 280)
 switch_name = "Saklar A"
 state_label_vertical_offset = 26.0
 interaction_hint_offset_x = 2.0
 show_switch_visual = false
 use_quiz_mode = true
+quiz_enemy_max_hp = 50
+quiz_enemy_damage_per_hit = 0
+enemy_scene = ExtResource("21_wolf_quiz")
 
 [node name="SwitchB" parent="." unique_id=1223797885 instance=ExtResource("10_sqcfr")]
-position = Vector2(554, 272)
+position = Vector2(577, 286)
 switch_name = "Saklar B"
 state_label_vertical_offset = 26.0
 interaction_hint_offset_x = 3.0
 show_switch_visual = false
 use_quiz_mode = true
+quiz_enemy_max_hp = 50
+quiz_enemy_damage_per_hit = 0
+enemy_scene = ExtResource("21_wolf_quiz")
 
 [node name="EnemySwitch1" parent="." unique_id=2006758851 instance=ExtResource("10_sqcfr")]
-position = Vector2(71, 33)
+position = Vector2(77, 97)
 switch_name = "Input X"
 state_label_vertical_offset = -42.0
 interaction_hint_offset_x = 1.0
 show_switch_visual = false
 use_quiz_mode = true
+quiz_enemy_max_hp = 50
+quiz_enemy_damage_per_hit = 0
+enemy_scene = ExtResource("21_wolf_quiz")
 
 [node name="EnemySwitch2" parent="." unique_id=1264615182 instance=ExtResource("10_sqcfr")]
-position = Vector2(581, 114)
+position = Vector2(569, 105)
 switch_name = "Input Y"
 state_label_vertical_offset = -42.0
 show_switch_visual = false
 use_quiz_mode = true
+quiz_enemy_max_hp = 50
+quiz_enemy_damage_per_hit = 0
+enemy_scene = ExtResource("21_wolf_quiz")
 
 [node name="TrapSwitchNOT" parent="." unique_id=953976300 instance=ExtResource("10_sqcfr")]
-position = Vector2(315, 126)
+position = Vector2(322, 169)
 switch_name = "Saklar NOT"
 is_active = true
 state_label_vertical_offset = -42.0
 show_switch_visual = false
 use_quiz_mode = true
+quiz_enemy_max_hp = 50
+quiz_enemy_damage_per_hit = 0
+enemy_scene = ExtResource("21_wolf_quiz")
 
-[node name="LogicTrap" parent="." unique_id=711624997 node_paths=PackedStringArray("control_switch") instance=ExtResource("11_wm1t4")]
-position = Vector2(119, 46)
-control_switch = NodePath("../TrapSwitchNOT")
+[node name="LogicTrap" parent="." unique_id=711624997 instance=ExtResource("11_wm1t4")]
+position = Vector2(630, 347)
 
 [node name="LevelPortal" parent="." unique_id=877081842 instance=ExtResource("12_kcvq7")]
-position = Vector2(306, 31)
+position = Vector2(321, 42)
 target_scene = "res://scenes/level_boss_03.tscn"
 
-[node name="LogicEnemy" parent="." unique_id=1823078064 node_paths=PackedStringArray("switch_a", "switch_b") instance=ExtResource("13_yfccw")]
-position = Vector2(398.99997, 107)
+[node name="GuardActivationArea" type="Area2D" parent="."]
+position = Vector2(320, 148)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GuardActivationArea"]
+shape = SubResource("RectangleShape2D_guard_trigger")
+
+[node name="LogicEnemy" parent="." unique_id=1823078064 node_paths=PackedStringArray("activation_area") instance=ExtResource("20_guard_scene")]
+position = Vector2(318, 104)
 scale = Vector2(0.95288295, 1)
-use_logic_shield = false
-switch_a = NodePath("../EnemySwitch1")
-switch_b = NodePath("../EnemySwitch2")
+activation_area = NodePath("../GuardActivationArea")
+
+[node name="IceWolfLeft" parent="." unique_id=233688963 instance=ExtResource("19_ice_wolf")]
+z_index = 1
+position = Vector2(112, 208)
+patrol_min_x = 58.0
+patrol_max_x = 146.0
+
+[node name="IceWolfRight" parent="." unique_id=1330587300 instance=ExtResource("19_ice_wolf")]
+z_index = 1
+position = Vector2(503, 208)
+patrol_min_x = 494.0
+patrol_max_x = 584.0
+patrol_direction = -1.0
 
 [node name="Player" parent="." unique_id=193752736 instance=ExtResource("14_ny6dm")]
-position = Vector2(320, 290)
+z_index = 10
+position = Vector2(320, 286)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=27471093]
 script = ExtResource("15_17f7w")
+
+[node name="HUDControls" parent="HUD" instance=ExtResource("hud_controls")]
+
+[editable path="HUD/HUDControls"]
+[editable path="HUD/HUDControls/CoinHUD"]
+[editable path="HUD/HUDControls/InventoryUI"]
+[editable path="HUD/TopPanel"]
+[editable path="PauseMenu"]
 
 [node name="TopPanel" parent="HUD" unique_id=945554323 instance=ExtResource("player_status_hud")]
 
@@ -338,3 +395,14 @@ text = "[MISI]: Buka gerbang AND -> kalahkan penjaga XOR & ambil loot -> nyalaka
 autowrap_mode = 2
 
 [node name="PauseMenu" parent="." unique_id=1778167823 instance=ExtResource("16_je8nb")]
+
+[node name="MapClean" type="Sprite2D" parent="." unique_id=1436557444]
+z_index = -1
+position = Vector2(321.75003, 184.00002)
+scale = Vector2(0.23273982, 0.23697919)
+texture = ExtResource("16_fevqv")
+metadata/_edit_lock_ = true
+
+[node name="SerigalaEs" type="Sprite2D" parent="." unique_id=1617914048]
+position = Vector2(75.99997, 204)
+scale = Vector2(0.12080537, 0.12548262)

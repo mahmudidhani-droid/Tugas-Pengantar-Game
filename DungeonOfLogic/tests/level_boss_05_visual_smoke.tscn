@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/level_boss_05_visual_smoke.gd" id="1_test"]
+
+[node name="LevelBoss05VisualSmoke" type="Node"]
+script = ExtResource("1_test")

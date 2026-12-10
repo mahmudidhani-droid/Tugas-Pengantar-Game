@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ciwyl52ola7bm"]
 
 [ext_resource type="Script" uid="uid://bq4dy1n7acmmt" path="res://scripts/npc_mentor.gd" id="1_npc_script"]
-[ext_resource type="Texture2D" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/01_Player_Character_Animations/profesor_logic.png" id="2_00amv"]
+[ext_resource type="Texture2D" uid="uid://7l7wwow60ody" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/01_Player_Character_Animations/profesor_logic.png" id="2_00amv"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
 radius = 20.0
@@ -15,19 +15,20 @@ collision_mask = 2
 script = ExtResource("1_npc_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1098421341]
-scale = Vector2(0.21, 0.21)
+position = Vector2(0.9725003, -1.0475006)
+scale = Vector2(0.12594241, 0.15102509)
 texture = ExtResource("2_00amv")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1666001734]
-position = Vector2(-1, 2)
+position = Vector2(-1, 1)
 shape = SubResource("CircleShape2D_npc")
 
-[node name="SolidBody" type="StaticBody2D" parent="."]
+[node name="SolidBody" type="StaticBody2D" parent="." unique_id=238823611]
 position = Vector2(0, 5)
-collision_layer = 1
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidBody"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidBody" unique_id=1867687626]
+position = Vector2(-1, -6)
 shape = SubResource("CircleShape2D_npc_solid")
 
 [node name="NameLabel" type="Label" parent="." unique_id=954788300]

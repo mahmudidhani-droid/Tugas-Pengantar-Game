@@ -1,8 +1,10 @@
 extends CanvasLayer
 class_name GameHUD
 
-const INVENTORY_SCENE := preload("res://scenes/inventory_ui.tscn")
-const COIN_HUD_SCENE := preload("res://scenes/coin_hud.tscn")
+const QUIZ_PANEL_ART: Texture2D = preload("res://assets/maps/Crystal Crown Quiz Panel.png")
+const QUIZ_PANEL_SIZE := Vector2(768.0, 512.0)
+const QUIZ_TITLE_FONT_SIZE := 21
+const ANSWER_LETTERS: Array[String] = ["A", "B", "C", "D"]
 
 @onready var health_material: ShaderMaterial = $TopPanel/Artwork.material as ShaderMaterial
 @onready var health_label: Label = $TopPanel/Artwork/Health
@@ -10,6 +12,9 @@ const COIN_HUD_SCENE := preload("res://scenes/coin_hud.tscn")
 @onready var defense_label: Label = $TopPanel/Artwork/Defense
 @onready var dialog_panel: Panel = $DialogPanel
 @onready var dialog_text: Label = $DialogPanel/DialogLabel
+@onready var timer_label: Label = $HUDControls/TimerHUD/ElapsedTime
+@onready var coin_label: Label = $HUDControls/CoinHUD/CoinBalance
+@onready var inventory_ui: CanvasLayer = $HUDControls/InventoryUI
 
 var message_sequence: int = 0
 var quiz_canvas: CanvasLayer
@@ -25,13 +30,8 @@ var active_switch: LogicSwitch
 var active_question: Dictionary = {}
 var active_player: Player
 var quiz_resolving: bool = false
-var timer_label: Label
-var coin_label: Label
-const ANSWER_LETTERS: Array[String] = ["A", "B", "C", "D"]
 
 func _ready() -> void:
-	_build_timer_hud()
-	_build_coin_hud()
 	_build_quiz_ui()
 	GameTimer.begin_for_scene(get_tree().current_scene.scene_file_path)
 	GameTimer.time_updated.connect(_on_game_time_updated)
@@ -42,56 +42,12 @@ func _ready() -> void:
 		active_player.stats_changed.connect(_on_player_stats_changed)
 		active_player.show_message.connect(_on_show_message)
 		active_player.emit_stats()
-		var inventory_ui := INVENTORY_SCENE.instantiate()
-		inventory_ui.player = active_player
-		add_child(inventory_ui)
+		inventory_ui.set("player", active_player)
 
 	for node in get_tree().get_nodes_in_group("logic_switch"):
 		var logic_switch := node as LogicSwitch
 		if logic_switch and not logic_switch.quiz_requested.is_connected(_on_switch_quiz_requested):
 			logic_switch.quiz_requested.connect(_on_switch_quiz_requested)
-
-func _build_timer_hud() -> void:
-	var timer_hud := Control.new()
-	timer_hud.name = "TimerHUD"
-	timer_hud.anchor_left = 1.0
-	timer_hud.anchor_right = 1.0
-	timer_hud.anchor_top = 0.0
-	timer_hud.anchor_bottom = 0.0
-	timer_hud.offset_left = -156.0
-	timer_hud.offset_right = -6.0
-	timer_hud.offset_top = 2.0
-	timer_hud.offset_bottom = 37.0
-	timer_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(timer_hud)
-
-	var timer_texture := TextureRect.new()
-	timer_texture.name = "TimerArtwork"
-	timer_texture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	timer_texture.texture = load("res://assets/timer_hud_strip.png")
-	timer_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	timer_texture.stretch_mode = TextureRect.STRETCH_SCALE
-	timer_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	timer_hud.add_child(timer_texture)
-
-	timer_label = Label.new()
-	timer_label.name = "ElapsedTime"
-	timer_label.position = Vector2(50.0, 7.0)
-	timer_label.size = Vector2(50.0, 21.0)
-	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	timer_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	timer_label.add_theme_font_size_override("font_size", 11)
-	timer_label.add_theme_color_override("font_color", Color(0.96, 0.97, 1.0, 1.0))
-	timer_label.add_theme_color_override("font_outline_color", Color(0.015, 0.02, 0.04, 1.0))
-	timer_label.add_theme_constant_override("outline_size", 1)
-	timer_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	timer_hud.add_child(timer_label)
-
-func _build_coin_hud() -> void:
-	var coin_hud := COIN_HUD_SCENE.instantiate()
-	add_child(coin_hud)
-	coin_label = coin_hud.get_node("CoinBalance") as Label
-	_update_coin_hud()
 
 func _on_game_time_updated(elapsed_seconds: int) -> void:
 	if timer_label:
@@ -141,88 +97,71 @@ func _build_quiz_ui() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	quiz_overlay.add_child(dim)
 
-	var panel := PanelContainer.new()
+	var panel := TextureRect.new()
 	panel.name = "QuizPanel"
-	panel.anchor_left = 0.5
-	panel.anchor_top = 0.5
-	panel.anchor_right = 0.5
-	panel.anchor_bottom = 0.5
-	panel.offset_left = -250.0
-	panel.offset_top = -160.0
-	panel.offset_right = 250.0
-	panel.offset_bottom = 160.0
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.035, 0.047, 0.075, 0.99)
-	panel_style.border_color = Color(0.86, 0.65, 0.28, 1.0)
-	panel_style.set_border_width_all(3)
-	panel_style.set_corner_radius_all(6)
-	panel_style.content_margin_left = 16.0
-	panel_style.content_margin_right = 16.0
-	panel_style.content_margin_top = 12.0
-	panel_style.content_margin_bottom = 12.0
-	panel.add_theme_stylebox_override("panel", panel_style)
+	panel.texture = QUIZ_PANEL_ART
+	panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.size = QUIZ_PANEL_SIZE
 	quiz_overlay.add_child(panel)
+	quiz_overlay.resized.connect(_fit_quiz_panel.bind(panel))
+	_fit_quiz_panel(panel)
 
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 6)
-	panel.add_child(content)
-
+	# These bounds follow the frames baked into the artwork at half its native size.
 	quiz_title = Label.new()
 	quiz_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quiz_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	quiz_title.clip_text = true
 	quiz_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42, 1.0))
-	quiz_title.add_theme_font_size_override("font_size", 20)
+	quiz_title.add_theme_font_size_override("font_size", QUIZ_TITLE_FONT_SIZE)
 	quiz_title.text = "LOGIC CHALLENGE"
-	content.add_child(quiz_title)
+	_place_quiz_control(panel, quiz_title, Rect2(224, 70, 320, 32))
 
 	quiz_question = Label.new()
-	quiz_question.custom_minimum_size.y = 56.0
 	quiz_question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quiz_question.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	quiz_question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quiz_question.add_theme_color_override("font_color", Color(0.94, 0.95, 1.0, 1.0))
-	quiz_question.add_theme_font_size_override("font_size", 15)
-	content.add_child(quiz_question)
+	quiz_question.add_theme_font_size_override("font_size", 21)
+	_place_quiz_control(panel, quiz_question, Rect2(91, 124, 586, 64))
 
 	quiz_timer_label = Label.new()
 	quiz_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quiz_timer_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	quiz_timer_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35, 1.0))
-	quiz_timer_label.add_theme_font_size_override("font_size", 12)
-	content.add_child(quiz_timer_label)
+	quiz_timer_label.add_theme_font_size_override("font_size", 16)
+	_place_quiz_control(panel, quiz_timer_label, Rect2(109, 188, 550, 24))
 
 	quiz_time_bar = ProgressBar.new()
-	quiz_time_bar.custom_minimum_size.y = 11.0
 	quiz_time_bar.show_percentage = false
-	content.add_child(quiz_time_bar)
-
-	var answers_grid := GridContainer.new()
-	answers_grid.columns = 2
-	answers_grid.add_theme_constant_override("h_separation", 8)
-	answers_grid.add_theme_constant_override("v_separation", 6)
-	content.add_child(answers_grid)
+	quiz_time_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var time_track := StyleBoxFlat.new()
+	time_track.bg_color = Color(0.025, 0.065, 0.19)
+	time_track.set_corner_radius_all(7)
+	var time_fill := time_track.duplicate() as StyleBoxFlat
+	time_fill.bg_color = Color(0.08, 0.46, 1.0)
+	quiz_time_bar.add_theme_stylebox_override("background", time_track)
+	quiz_time_bar.add_theme_stylebox_override("fill", time_fill)
+	_place_quiz_control(panel, quiz_time_bar, Rect2(108, 234, 552, 16))
 
 	for index in range(4):
 		var answer_button := Button.new()
 		answer_button.name = "Answer%d" % (index + 1)
-		answer_button.custom_minimum_size = Vector2(220.0, 49.0)
-		answer_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		answer_button.focus_mode = Control.FOCUS_ALL
-		answer_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		answer_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		answer_button.add_theme_font_size_override("font_size", 12)
-		answer_button.add_theme_stylebox_override("normal", _quiz_button_style(Color(0.08, 0.105, 0.16, 1.0)))
-		answer_button.add_theme_stylebox_override("hover", _quiz_button_style(Color(0.14, 0.19, 0.26, 1.0)))
-		answer_button.add_theme_stylebox_override("pressed", _quiz_button_style(Color(0.18, 0.24, 0.32, 1.0)))
-		answer_button.add_theme_stylebox_override("focus", _quiz_button_style(Color(0.12, 0.17, 0.24, 1.0)))
+		_style_quiz_button(answer_button, 16)
 		answer_button.pressed.connect(_on_quiz_answer_pressed.bind(index))
-		answers_grid.add_child(answer_button)
+		var column := index % 2
+		var row := floori(index / 2.0)
+		_place_quiz_control(panel, answer_button, Rect2(66 + 328 * column, 271 + 66 * row, 308, 47))
 		quiz_answer_buttons.append(answer_button)
 
 	quiz_cancel_button = Button.new()
+	quiz_cancel_button.name = "Close"
 	quiz_cancel_button.text = "TUTUP  (Esc)"
-	quiz_cancel_button.custom_minimum_size.y = 28.0
-	quiz_cancel_button.focus_mode = Control.FOCUS_ALL
+	_style_quiz_button(quiz_cancel_button, 20)
 	quiz_cancel_button.pressed.connect(_cancel_quiz)
-	content.add_child(quiz_cancel_button)
+	_place_quiz_control(panel, quiz_cancel_button, Rect2(71, 407, 626, 39))
 
 	quiz_timer = Timer.new()
 	quiz_timer.name = "QuizTimer"
@@ -231,17 +170,38 @@ func _build_quiz_ui() -> void:
 	quiz_timer.timeout.connect(_on_quiz_timeout)
 	add_child(quiz_timer)
 
-func _quiz_button_style(background: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = background
-	style.border_color = Color(0.63, 0.48, 0.25, 1.0)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.content_margin_left = 8.0
-	style.content_margin_right = 8.0
-	style.content_margin_top = 4.0
-	style.content_margin_bottom = 4.0
-	return style
+func _fit_quiz_panel(panel: Control) -> void:
+	var available := (quiz_overlay.size - Vector2(16.0, 16.0)).max(Vector2.ONE)
+	var fit := minf(available.x / QUIZ_PANEL_SIZE.x, available.y / QUIZ_PANEL_SIZE.y)
+	panel.scale = Vector2.ONE * fit
+	panel.position = (quiz_overlay.size - QUIZ_PANEL_SIZE * fit) * 0.5
+
+func _place_quiz_control(panel: Control, control: Control, bounds: Rect2) -> void:
+	panel.add_child(control)
+	control.position = bounds.position
+	control.size = bounds.size
+
+func _style_quiz_button(button: Button, font_size: int) -> void:
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_size_override("font_size", font_size)
+	var normal := StyleBoxEmpty.new()
+	normal.content_margin_left = 8.0
+	normal.content_margin_right = 8.0
+	button.add_theme_stylebox_override("normal", normal)
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(0.24, 0.54, 0.84, 0.24)
+	hover.set_corner_radius_all(6)
+	hover.content_margin_left = 8.0
+	hover.content_margin_right = 8.0
+	button.add_theme_stylebox_override("hover", hover)
+	var pressed := hover.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.18, 0.50, 0.86, 0.43)
+	button.add_theme_stylebox_override("pressed", pressed)
+	var focus := hover.duplicate() as StyleBoxFlat
+	focus.draw_center = false
+	focus.border_color = Color(0.43, 0.91, 1.0)
+	focus.set_border_width_all(2)
+	button.add_theme_stylebox_override("focus", focus)
 
 func _on_switch_quiz_requested(switch_node: Node, question: Dictionary) -> void:
 	var source := switch_node as LogicSwitch
@@ -254,6 +214,12 @@ func _on_switch_quiz_requested(switch_node: Node, question: Dictionary) -> void:
 	active_switch = source
 	active_question = question.duplicate(true)
 	quiz_title.text = "LOGIC CHALLENGE  —  %s" % source.switch_name
+	var title_font := quiz_title.get_theme_font("font")
+	var title_width := title_font.get_string_size(
+		quiz_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, QUIZ_TITLE_FONT_SIZE
+	).x
+	var title_scale := minf(1.0, (quiz_title.size.x - 12.0) / title_width)
+	quiz_title.add_theme_font_size_override("font_size", maxi(1, floori(QUIZ_TITLE_FONT_SIZE * title_scale)))
 	quiz_question.text = String(question["question"])
 	var options: Array = question["options"]
 	for index in range(quiz_answer_buttons.size()):

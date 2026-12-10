@@ -1,8 +1,32 @@
-[gd_scene format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/pause_menu.gd" id="1_pause_menu"]
+[ext_resource type="Texture2D" path="res://assets/timer_hud_strip.png" id="2_pause_strip"]
+
+[sub_resource type="AtlasTexture" id="PauseButtonTexture"]
+atlas = ExtResource("2_pause_strip")
+region = Rect2(650, 0, 185, 195)
 
 [node name="PauseMenu" type="CanvasLayer"]
 layer = 20
 process_mode = 3
 script = ExtResource("1_pause_menu")
+
+[node name="PauseButton" type="TextureButton" parent="."]
+texture_filter = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_top = 2.0
+offset_right = -6.0
+offset_bottom = 37.0
+grow_horizontal = 0
+size = Vector2(34, 35)
+custom_minimum_size = Vector2(34, 35)
+texture_normal = SubResource("PauseButtonTexture")
+texture_pressed = SubResource("PauseButtonTexture")
+texture_hover = SubResource("PauseButtonTexture")
+texture_focused = SubResource("PauseButtonTexture")
+ignore_texture_size = true
+stretch_mode = 5

@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ice_wolf.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4.png" id="2_reaper_texture"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_patrol"]
+radius = 11.0
+
+[node name="GrimReaperPatrol" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_script")
+max_hp = 100
+contact_damage = 10
+patrol_min_x = 0.0
+patrol_max_x = 640.0
+wolf_texture = ExtResource("2_reaper_texture")
+display_name = "GRIM REAPER"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.025, 0.025)
+texture = ExtResource("2_reaper_texture")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_patrol")
+
+[node name="StatusLabel" type="Label" parent="."]
+offset_left = -48.0
+offset_top = -31.0
+offset_right = 48.0
+offset_bottom = -13.0
+theme_override_font_sizes/font_size = 6
+horizontal_alignment = 1
