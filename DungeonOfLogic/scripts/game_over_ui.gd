@@ -90,7 +90,7 @@ func _build_game_over_screen() -> void:
 	retry_btn.grab_focus()
 
 func _build_victory_summary() -> void:
-	var base_reward := mini(reward_coins, GameTimer.MIN_COMPLETION_REWARD_COINS)
+	var base_reward := mini(reward_coins, get_tree().root.get_node("GameTimer").MIN_COMPLETION_REWARD_COINS)
 	var speed_bonus := maxi(0, reward_coins - base_reward)
 	var coin_text := "+%d" % base_reward
 	var potion_text := "+0"
@@ -99,7 +99,7 @@ func _build_victory_summary() -> void:
 	_add_summary_value("CoinRewardValue", coin_text, Vector2(0.357, 0.555), 48.0, 11)
 	_add_summary_value("PotionRewardValue", potion_text, Vector2(0.500, 0.555), 48.0, 11)
 	_add_summary_value("CrystalRewardValue", crystal_text, Vector2(0.643, 0.555), 58.0, 11)
-	_add_summary_value("CompletionTimeValue", GameTimer.format_time(completed_time_seconds), Vector2(0.418, 0.732), 66.0, 12)
+	_add_summary_value("CompletionTimeValue", get_tree().root.get_node("GameTimer").format_time(completed_time_seconds), Vector2(0.418, 0.732), 66.0, 12)
 	_add_summary_value("CompletionBonusValue", "+%d Koin" % speed_bonus, Vector2(0.627, 0.732), 104.0, 11)
 
 func _add_summary_value(label_name: String, label_text: String, anchor: Vector2, width: float, font_size: int) -> void:
@@ -144,17 +144,14 @@ func _input(event: InputEvent) -> void:
 			else:
 				_on_retry_pressed()
 		elif key_event.keycode == KEY_ESCAPE:
-			if is_victory:
-				_on_keluar_pressed()
-			else:
-				_on_return_to_menu_pressed()
+			_on_return_to_menu_pressed()
 
 func _on_lanjut_pressed() -> void:
 	get_tree().paused = false
 	var target: String = next_level_path if is_victory else current_level_path
 	if ResourceLoader.exists(target):
 		if is_victory:
-			GameTimer.restart_for_scene(target)
+			get_tree().root.get_node("GameTimer").restart_for_scene(target)
 		get_tree().change_scene_to_file(target)
 	else:
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
@@ -167,7 +164,7 @@ func _on_retry_pressed() -> void:
 	get_tree().paused = false
 	Player.restore_level_start_progress(current_level_path)
 	if ResourceLoader.exists(current_level_path):
-		GameTimer.restart_for_scene(current_level_path)
+		get_tree().root.get_node("GameTimer").restart_for_scene(current_level_path)
 		get_tree().change_scene_to_file(current_level_path)
 	else:
 		push_error("Scene untuk mengulang level tidak ditemukan: " + current_level_path)

@@ -1,18 +1,28 @@
 [gd_scene format=3 uid="uid://dn5urcsoocb7i"]
 
-[ext_resource type="Script" uid="uid://p5ywralxs1hh" path="res://scripts/logic_enemy.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://87jem40r7akl" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/penjaga_gerbang.png" id="2_guard_texture"]
+[ext_resource type="Script" path="res://scripts/ice_guard.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/penjaga_gerbang/penjaga_gerbang.png" id="2_guard_texture"]
 [ext_resource type="Texture2D" uid="uid://bkre3caf73tqc" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_006.png" id="3_shield_texture"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/penjaga_gerbang/jalan_kanan_kiri1.png" id="4_move1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/penjaga_gerbang/jalan_kanan_kiri2.png" id="5_move2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/penjaga_gerbang/serangan1.png" id="6_attack1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/penjaga_gerbang/serangan2.png" id="7_attack2"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_guard"]
 radius = 14.0
 
 [node name="IceGuard" type="CharacterBody2D" unique_id=185682376]
 collision_layer = 8
-collision_mask = 3
+collision_mask = 1
 script = ExtResource("1_script")
 max_hp = 200
+contact_damage = 15
 use_logic_shield = false
+idle_frame = ExtResource("2_guard_texture")
+movement_frames = Array[Texture2D]([ExtResource("4_move1"), ExtResource("5_move2")])
+attack_frames = Array[Texture2D]([ExtResource("6_attack1"), ExtResource("7_attack2")])
+attack_interval = 1.0
+display_height = 44.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1158967533]
 scale = Vector2(0.1, 0.1)

@@ -4,19 +4,24 @@
 [ext_resource type="Texture2D" uid="uid://dujjp4p2dt3gk" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/12_Logic_Puzzle_UI/12_Logic_Puzzle_UI_sprite_007.png" id="2_vyr47"]
 [ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="3_uqq8s"]
 [ext_resource type="PackedScene" uid="uid://cjfylx6eundi1" path="res://scenes/grim_reaper_boss_04.tscn" id="4_reaper_boss"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="6_g67to"]
+[ext_resource type="PackedScene" uid="uid://djnmqf11bpuob" path="res://scenes/player.tscn" id="6_g67to"]
 [ext_resource type="PackedScene" path="res://scenes/grim_reaper_quiz.tscn" id="6_reaper"]
 [ext_resource type="Script" uid="uid://buturguluth1e" path="res://scripts/hud.gd" id="7_3okxw"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_xwvfg"]
-
-[ext_resource type="PackedScene" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
+[ext_resource type="Shader" uid="uid://nfevmerq1rmp" path="res://scenes/player_status_artwork.gdshader" id="10_quib8"]
 [ext_resource type="PackedScene" path="res://scenes/hud_controls.tscn" id="hud_controls"]
+[ext_resource type="PackedScene" uid="uid://vqt570lxleum" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(640, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
 size = Vector2(24, 360)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_quib8"]
+resource_local_to_scene = true
+shader = ExtResource("10_quib8")
+shader_parameter/hp_ratio = 1.0
 
 [node name="LevelBoss" type="Node2D" unique_id=1939024086]
 
@@ -82,7 +87,7 @@ position = Vector2(3.8146973e-06, -11.230072)
 scale = Vector2(0.9999999, 1.0756574)
 polygon = PackedVector2Array(59, 222.89166, 83, 222.89166, 83, 298.89166, 59, 298.89166)
 
-[node name="WestRubble" type="CollisionPolygon2D" parent="BuildingBlockers"]
+[node name="WestRubble" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=399844518]
 polygon = PackedVector2Array(33, 95, 56, 91, 72, 107, 80, 121, 63, 132, 45, 123)
 
 [node name="EastLowerPillar" type="CollisionPolygon2D" parent="BuildingBlockers" unique_id=13054279]
@@ -105,7 +110,6 @@ switch_name = "Input A"
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 5
 enemy_scene = ExtResource("6_reaper")
 
 [node name="SwitchB" parent="." unique_id=605604554 instance=ExtResource("3_uqq8s")]
@@ -114,7 +118,6 @@ switch_name = "Input B"
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 5
 enemy_scene = ExtResource("6_reaper")
 
 [node name="LogicBoss" parent="." unique_id=1219752683 node_paths=PackedStringArray("switch_a", "switch_b") instance=ExtResource("4_reaper_boss")]
@@ -128,15 +131,56 @@ position = Vector2(318, 275)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=237545387]
 script = ExtResource("7_3okxw")
 
-[node name="HUDControls" parent="HUD" instance=ExtResource("hud_controls")]
+[node name="HUDControls" parent="HUD" unique_id=1432180070 instance=ExtResource("hud_controls")]
 
-[editable path="HUD/HUDControls"]
-[editable path="HUD/HUDControls/CoinHUD"]
-[editable path="HUD/HUDControls/InventoryUI"]
-[editable path="HUD/TopPanel"]
-[editable path="PauseMenu"]
+[node name="TimerHUD" parent="HUD/HUDControls" index="0"]
+layout_mode = 3
+
+[node name="ElapsedTime" parent="HUD/HUDControls/TimerHUD" index="1"]
+offset_top = 9.0
+offset_bottom = 30.0
+
+[node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
+anchors_preset = -1
+
+[node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
+anchors_preset = 1
+offset_left = -39.0
+offset_top = 37.0
+offset_right = -5.0
+offset_bottom = 71.0
+
+[node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
+anchors_preset = -1
+
+[node name="StatsLabel" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="1"]
+anchors_preset = -1
+
+[node name="FeedbackLabel" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="2"]
+anchors_preset = -1
+
+[node name="EmptyLabel" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="3"]
+anchors_preset = -1
+
+[node name="Scroll" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="4"]
+anchors_preset = -1
+
+[node name="CloseButton" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="5"]
+anchors_preset = -1
 
 [node name="TopPanel" parent="HUD" unique_id=1696386740 instance=ExtResource("player_status_hud")]
+
+[node name="Artwork" parent="HUD/TopPanel" index="0" unique_id=377492605]
+material = SubResource("ShaderMaterial_quib8")
+
+[node name="Health" parent="HUD/TopPanel/Artwork" index="0" unique_id=1832180232]
+anchors_preset = -1
+
+[node name="Attack" parent="HUD/TopPanel/Artwork" index="1" unique_id=2109004833]
+anchors_preset = -1
+
+[node name="Defense" parent="HUD/TopPanel/Artwork" index="2" unique_id=61512720]
+anchors_preset = -1
 
 [node name="DialogPanel" type="Panel" parent="HUD" unique_id=1637839631]
 offset_left = 20.0
@@ -156,3 +200,15 @@ text = "[BOSS BATTLE]: Nyalakan kedua kristal ungu (Input A AND Input B) untuk m
 autowrap_mode = 2
 
 [node name="PauseMenu" parent="." unique_id=1096508563 instance=ExtResource("8_xwvfg")]
+
+[node name="PauseButton" parent="PauseMenu" index="0"]
+offset_left = -41.0
+offset_top = 0.0
+offset_right = -7.0
+offset_bottom = 35.0
+
+[editable path="HUD/HUDControls"]
+[editable path="HUD/HUDControls/CoinHUD"]
+[editable path="HUD/HUDControls/InventoryUI"]
+[editable path="HUD/TopPanel"]
+[editable path="PauseMenu"]

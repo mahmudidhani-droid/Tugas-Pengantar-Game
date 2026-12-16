@@ -1,0 +1,59 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/volcanic_monster.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/monster/tampilan1.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/monster/jalan_kanan_kiri1.png" id="3_move1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/monster/jalan_kanan_kiri2.png" id="4_move2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/monster/serangan1.png" id="5_attack1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/monster/serangan2.png" id="6_attack2"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 12.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_detection"]
+radius = 65.0
+height = 225.0
+
+[node name="VolcanicLavaMonster" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_script")
+display_name = "MONSTER LAVA"
+max_hp = 80
+contact_damage = 10
+move_speed = 40.0
+attack_range = 28.0
+attack_interval = 1.0
+attack_animation_duration = 0.42
+attack_damage_progress = 0.5
+display_height = 36.0
+idle_frame = ExtResource("2_idle")
+movement_frames = Array[Texture2D]([ExtResource("3_move1"), ExtResource("4_move2")])
+attack_frames = Array[Texture2D]([ExtResource("5_attack1"), ExtResource("6_attack2")])
+movement_faces_left = false
+attack_faces_left = false
+roam_freely = false
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.186528, 0.186528)
+texture = ExtResource("2_idle")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="StatusLabel" type="Label" parent="."]
+offset_left = -52.0
+offset_top = -34.0
+offset_right = 52.0
+offset_bottom = -16.0
+theme_override_font_sizes/font_size = 6
+text = "[MONSTER LAVA]
+HP: 80/80"
+horizontal_alignment = 1
+
+[node name="DetectionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+shape = SubResource("CapsuleShape2D_detection")

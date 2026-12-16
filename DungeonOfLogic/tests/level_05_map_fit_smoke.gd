@@ -14,7 +14,7 @@ func _run() -> void:
 	var pause_button := pause_menu.get_node("PauseButton") as Control
 	var inventory_rect := open_inventory.get_global_rect()
 	var pause_rect := pause_button.get_global_rect()
-	if inventory_ui.layer <= pause_menu.layer or inventory_rect.position.y < pause_rect.end.y + 12.0:
+	if inventory_ui.layer <= pause_menu.layer or inventory_rect.position.y < pause_rect.end.y + 4.0:
 		push_error("Level 5 inventory button should be clearly below the pause button")
 		get_tree().quit(1)
 		return

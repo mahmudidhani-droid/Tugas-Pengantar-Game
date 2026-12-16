@@ -1,42 +1,95 @@
-[gd_resource type="SpriteFrames" load_steps=6 format=3]
+[gd_resource type="SpriteFrames" load_steps=20 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/Player/Angel_Knight.png" id="1_sheet"]
-[ext_resource type="Texture2D" path="res://assets/Player/angel_knight_front.tres" id="2_front"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_right"]
-atlas = ExtResource("1_sheet")
-region = Rect2(606, 130, 438, 428)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_left"]
-atlas = ExtResource("1_sheet")
-region = Rect2(1118, 130, 420, 428)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_back"]
-atlas = ExtResource("1_sheet")
-region = Rect2(1626, 130, 476, 428)
-filter_clip = true
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/tampilan_01.png" id="down"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/tampilan_kiri_01.png" id="left"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/tampilan_kanan_01.png" id="right"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/tampilan_belakang_01.png" id="up"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/gerakan_kiri_kanan1.png" id="step_left"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/gerakan_01.png" id="step_right"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/terbang_01.png" id="fly"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_01.png" id="attack_right_1"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_02.png" id="attack_right_2"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_03.png" id="attack_right_3"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_kiri_01.png" id="attack_left_1"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_kiri_02.png" id="attack_left_2"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_kiri_03.png" id="attack_left_3"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_depan_01.png" id="attack_down_1"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_depan_02.png" id="attack_down_2"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_depan_03.png" id="attack_down_3"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_belakang_01.png" id="attack_up_1"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_belakang_02.png" id="attack_up_2"]
+[ext_resource type="Texture2D" path="res://assets/Player/angel_knight/processed/serangan_belakang_03.png" id="attack_up_3"]
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": ExtResource("2_front")}],
+"frames": [{"duration": 1.0, "texture": ExtResource("down")}],
 "loop": false,
 "name": &"down",
 "speed": 1.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_left")}],
+"frames": [{"duration": 1.0, "texture": ExtResource("left")}],
 "loop": false,
 "name": &"left",
 "speed": 1.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_right")}],
+"frames": [{"duration": 1.0, "texture": ExtResource("right")}],
 "loop": false,
 "name": &"right",
 "speed": 1.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_back")}],
+"frames": [{"duration": 1.0, "texture": ExtResource("up")}],
 "loop": false,
 "name": &"up",
 "speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("step_left")}],
+"loop": false,
+"name": &"step_left",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("step_right")}],
+"loop": false,
+"name": &"step_right",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("fly")}],
+"loop": true,
+"name": &"fly",
+"speed": 1.0
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("attack_right_1")},
+{"duration": 1.0, "texture": ExtResource("attack_right_2")},
+{"duration": 1.0, "texture": ExtResource("attack_right_3")}
+],
+"loop": false,
+"name": &"attack_right",
+"speed": 5.0
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("attack_left_1")},
+{"duration": 1.0, "texture": ExtResource("attack_left_2")},
+{"duration": 1.0, "texture": ExtResource("attack_left_3")}
+],
+"loop": false,
+"name": &"attack_left",
+"speed": 5.0
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("attack_down_1")},
+{"duration": 1.0, "texture": ExtResource("attack_down_2")},
+{"duration": 1.0, "texture": ExtResource("attack_down_3")}
+],
+"loop": false,
+"name": &"attack_down",
+"speed": 5.0
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("attack_up_1")},
+{"duration": 1.0, "texture": ExtResource("attack_up_2")},
+{"duration": 1.0, "texture": ExtResource("attack_up_3")}
+],
+"loop": false,
+"name": &"attack_up",
+"speed": 5.0
 }]

@@ -1,25 +1,117 @@
 [gd_scene format=3 uid="uid://cjfylx6eundi1"]
 
-[ext_resource type="Script" uid="uid://dtfciqvitk8kv" path="res://scripts/logic_boss.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bcgfyatv7bmk2" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4.png" id="2_reaper_texture"]
+[ext_resource type="Script" path="res://scripts/grim_reaper_boss_04.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://b0pvpx2210g4d" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_013.png" id="3_shield_texture"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4_efek_anim/tampilan_kanan.png" id="tf_idle_kanan"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4_efek_anim/tampilan_kiri.png" id="tf_idle_kiri"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4_efek_anim/jalan_kanan.png" id="tf_walk_kanan"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4_efek_anim/jalan_kiri.png" id="tf_walk_kiri"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4_efek_anim/serangan_kanan1.png" id="tf_atk_kanan1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4_efek_anim/serangan_kanan2.png" id="tf_atk_kanan2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4_efek_anim/serangan_kiri1.png" id="tf_atk_kiri1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4_efek_anim/serangan_kiri2.png" id="tf_atk_kiri2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/bos_lv4_efek_anim/serangan_area.png" id="tf_atk_area"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_reaper"]
 radius = 22.0
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_reaper"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_idle_kanan")
+}],
+"loop": true,
+"name": &"idle_kanan",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_idle_kiri")
+}],
+"loop": true,
+"name": &"idle_kiri",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_walk_kanan")
+}],
+"loop": true,
+"name": &"walk_kanan",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_walk_kiri")
+}],
+"loop": true,
+"name": &"walk_kiri",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kanan1")
+}],
+"loop": false,
+"name": &"attack_kanan_1",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kanan2")
+}],
+"loop": false,
+"name": &"attack_kanan_2",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kiri1")
+}],
+"loop": false,
+"name": &"attack_kiri_1",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kiri2")
+}],
+"loop": false,
+"name": &"attack_kiri_2",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_area")
+}],
+"loop": false,
+"name": &"attack_area",
+"speed": 1.0
+}]
+
 [node name="GrimReaperBossLv4" type="CharacterBody2D" unique_id=819580383]
 collision_layer = 8
-collision_mask = 3
+collision_mask = 1
 script = ExtResource("1_script")
-max_hp = 100
+max_hp = 900
 contact_damage = 20
 attack_interval = 4.0
 shield_gate = 1
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1490374926]
-position = Vector2(3, 1)
-scale = Vector2(0.05464194, 0.06202139)
-texture = ExtResource("2_reaper_texture")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1490374927]
+z_index = 1
+texture_filter = 2
+position = Vector2(0, -14)
+scale = Vector2(0.35, 0.35)
+sprite_frames = SubResource("SpriteFrames_reaper")
+animation = &"idle_kanan"
+autoplay = "idle_kanan"
+
+[node name="EfekSeranganArea" type="Node2D" parent="." unique_id=1490374928]
+visible = false
+z_index = 2
+position = Vector2(0, 2)
 
 [node name="ShieldVisual" type="Sprite2D" parent="." unique_id=1160914326]
 modulate = Color(0.9, 0.3, 1, 0.65)

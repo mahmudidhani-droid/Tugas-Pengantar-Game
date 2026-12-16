@@ -6,6 +6,10 @@ enum BossGate { NONE, AND, OR, XOR, NAND, AND_XOR }
 @export var move_speed: float = 55.0
 @export var contact_damage: int = 15
 @export_range(0.1, 10.0, 0.1) var attack_interval: float = 1.2
+@export var attack_anim_pause: float = 0.5
+@export var combo_attack_range: float = 65.0
+@export var down_attack_anim_pause: float = 1.5
+@export var attack_efek_delay: float = 0.5
 @export var shield_gate: BossGate = BossGate.XOR
 @export var shield_color: Color = Color(0.35, 0.92, 1.0, 1.0)
 @export var switch_a: Node2D
@@ -20,12 +24,19 @@ var hurt_cooldown: float = 0.0
 var pulse_time: float = 0.0
 
 var sprite: Sprite2D = null
+var anim_sprite: AnimatedSprite2D = null
+var efek_sprite: AnimatedSprite2D = null
+var attack_anim_busy: bool = false
+var next_melee_step: int = 1
+var _last_dir: Vector2 = Vector2.RIGHT
 var shield_visual: Node2D = null
 var status_label: Label = null
 
 func _ready() -> void:
 	current_hp = max_hp
 	sprite = get_node_or_null("Sprite2D") as Sprite2D
+	anim_sprite = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	efek_sprite = get_node_or_null("EfekSerangan") as AnimatedSprite2D
 	shield_visual = get_node_or_null("ShieldVisual") as Node2D
 	status_label = get_node_or_null("StatusLabel") as Label
 	
@@ -58,6 +69,8 @@ func _ready() -> void:
 			input_switch.connect("state_changed", _on_switch_changed)
 		
 	evaluate_shield()
+	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("idle_depan"):
+		anim_sprite.play("idle_depan")
 	update_ui()
 	queue_redraw()
 
@@ -73,6 +86,14 @@ func _get_boss_local_bounds() -> Rect2:
 		if sprite.centered:
 			top_left -= scaled_size * 0.5
 		return Rect2(top_left, scaled_size)
+	if anim_sprite and anim_sprite.sprite_frames:
+		var frame_tex: Texture2D = anim_sprite.sprite_frames.get_frame_texture(anim_sprite.animation, 0)
+		if frame_tex:
+			var anim_size: Vector2 = frame_tex.get_size() * anim_sprite.scale
+			var anim_top_left: Vector2 = anim_sprite.position
+			if anim_sprite.centered:
+				anim_top_left -= anim_size * 0.5
+			return Rect2(anim_top_left, anim_size)
 	return Rect2(-18, -22, 36, 44)
 
 func _align_status_label() -> void:
@@ -131,15 +152,21 @@ func _physics_process(delta: float) -> void:
 		var dir: Vector2 = (player.global_position - global_position).normalized()
 		velocity = dir * move_speed
 		move_and_slide()
-		if dir.x != 0 and sprite:
+		_last_dir = dir
+		if dir.x != 0 and sprite and anim_sprite == null:
 			sprite.flip_h = dir.x < 0
+		if anim_sprite and not attack_anim_busy:
+			_play_move_anim(dir, true)
 	else:
 		velocity = Vector2.ZERO
+		if anim_sprite and not attack_anim_busy:
+			_play_move_anim(_last_dir, false)
 		
 	if dist <= 50.0 and attack_cooldown <= 0.0:
 		if player.has_method("take_damage"):
 			player.take_damage(contact_damage)
 			attack_cooldown = attack_interval
+		_start_attack_sequence(player)
 
 func _on_switch_changed(_state: bool) -> void:
 	evaluate_shield()
@@ -205,9 +232,13 @@ func take_damage(amount: int) -> void:
 	
 	if sprite:
 		sprite.modulate = Color(1.0, 0.25, 0.25)
+	if anim_sprite:
+		anim_sprite.modulate = Color(1.0, 0.25, 0.25)
 	await get_tree().create_timer(0.15).timeout
 	if is_instance_valid(self) and sprite:
 		sprite.modulate = Color(1.0, 1.0, 1.0)
+	if is_instance_valid(self) and anim_sprite:
+		anim_sprite.modulate = Color(1.0, 1.0, 1.0)
 		
 	if current_hp <= 0 and not is_defeated:
 		die()
@@ -215,6 +246,11 @@ func take_damage(amount: int) -> void:
 func die() -> void:
 	is_defeated = true
 	shield_active = false
+	attack_anim_busy = true
+	if efek_sprite:
+		efek_sprite.visible = false
+	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("idle_depan"):
+		anim_sprite.play("idle_depan")
 	queue_redraw()
 	set_physics_process(false)
 	collision_layer = 0
@@ -248,3 +284,114 @@ func update_ui() -> void:
 		var gate_str: String = _get_gate_name()
 		var shield_info: String = "[PERISAI %s: AKTIF]" % gate_str if shield_active else "[PERISAI BOSS: HANCUR!]"
 		status_label.text = "%s\nHP: %d/%d" % [shield_info, current_hp, max_hp]
+
+func _play_move_anim(dir: Vector2, moving: bool) -> void:
+	if anim_sprite == null or anim_sprite.sprite_frames == null:
+		return
+	var anim_name: String = ""
+	if moving and absf(dir.x) > absf(dir.y):
+		anim_name = "walk_kanan" if dir.x >= 0.0 else "walk_kiri"
+	elif absf(dir.x) >= absf(dir.y):
+		anim_name = "idle_samping"
+	else:
+		anim_name = "idle_depan" if dir.y > 0.0 else "idle_belakang"
+	if anim_sprite.sprite_frames.has_animation(anim_name) and anim_sprite.animation != StringName(anim_name):
+		anim_sprite.play(anim_name)
+
+func _get_melee_combo_count() -> int:
+	return 3
+
+func _is_area_attack_active() -> bool:
+	return false
+
+func _is_target_in_melee_zone(target: Node2D, facing_left: bool) -> bool:
+	if not is_instance_valid(target):
+		return false
+	var offset: Vector2 = target.global_position - global_position
+	if offset.length() > combo_attack_range:
+		return false
+	if facing_left and offset.x > 8.0:
+		return false
+	if not facing_left and offset.x < -8.0:
+		return false
+	return true
+
+func _on_melee_step_played(_step: int, _facing_left: bool, _target: Node2D) -> void:
+	pass
+
+func _play_attack_sequence(target: Node2D) -> void:
+	if anim_sprite == null or attack_anim_busy or is_defeated or _is_area_attack_active():
+		return
+	var max_steps := _get_melee_combo_count()
+	var start_step := next_melee_step
+	if start_step < 1 or start_step > max_steps:
+		start_step = 1
+	attack_anim_busy = true
+	var dir: Vector2 = target.global_position - global_position
+	var facing_left: bool = dir.x < 0.0
+	for step in range(start_step, max_steps + 1):
+		if not is_instance_valid(self) or is_defeated or _is_area_attack_active():
+			return
+		if step > start_step and not _is_target_in_melee_zone(target, facing_left):
+			next_melee_step = step
+			attack_anim_busy = false
+			_play_move_anim(_last_dir, false)
+			return
+		var anim_name: String = "attack_kiri_%d" % step if facing_left else "attack_kanan_%d" % step
+		if anim_sprite.sprite_frames.has_animation(anim_name):
+			anim_sprite.play(anim_name)
+		_on_melee_step_played(step, facing_left, target)
+		next_melee_step = step + 1 if step < max_steps else 1
+		await get_tree().create_timer(attack_anim_pause).timeout
+	if is_instance_valid(self) and not _is_area_attack_active():
+		attack_anim_busy = false
+		if not is_defeated:
+			_play_move_anim(_last_dir, false)
+
+func _is_target_below(target: Node2D) -> bool:
+	var dir: Vector2 = target.global_position - global_position
+	return dir.y > 0.0 and absf(dir.y) >= absf(dir.x)
+
+func _start_attack_sequence(target: Node2D) -> void:
+	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("attack_bawah_1") and _is_target_below(target):
+		_play_down_attack_sequence(target)
+	else:
+		_play_attack_sequence(target)
+
+func _play_down_attack_sequence(target: Node2D) -> void:
+	if anim_sprite == null or attack_anim_busy or is_defeated:
+		return
+	attack_anim_busy = true
+	if anim_sprite.sprite_frames.has_animation("attack_bawah_1"):
+		anim_sprite.play("attack_bawah_1")
+	await get_tree().create_timer(attack_efek_delay).timeout
+	if not is_instance_valid(self) or is_defeated:
+		return
+	if is_instance_valid(target) and _is_target_below(target):
+		_show_efek("efek_bawah_1")
+		await get_tree().create_timer(down_attack_anim_pause).timeout
+		if not is_instance_valid(self) or is_defeated:
+			return
+		if is_instance_valid(target) and _is_target_below(target) and anim_sprite.sprite_frames.has_animation("attack_bawah_2"):
+			if efek_sprite:
+				efek_sprite.visible = false
+			anim_sprite.play("attack_bawah_2")
+			await get_tree().create_timer(attack_efek_delay).timeout
+			if not is_instance_valid(self) or is_defeated:
+				return
+			if is_instance_valid(target) and _is_target_below(target):
+				_show_efek("efek_bawah_2")
+				await get_tree().create_timer(down_attack_anim_pause).timeout
+				if not is_instance_valid(self):
+					return
+	if is_instance_valid(self):
+		attack_anim_busy = false
+		if efek_sprite:
+			efek_sprite.visible = false
+		if not is_defeated:
+			_play_move_anim(_last_dir, false)
+
+func _show_efek(anim_name: String) -> void:
+	if efek_sprite and efek_sprite.sprite_frames and efek_sprite.sprite_frames.has_animation(anim_name):
+		efek_sprite.visible = true
+		efek_sprite.play(anim_name)

@@ -12,7 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="10_7hevf"]
 [ext_resource type="PackedScene" path="res://scenes/logic_trap.tscn" id="12_r2fl4"]
 [ext_resource type="PackedScene" uid="uid://bi7i31ii7c660" path="res://scenes/level_portal.tscn" id="13_s1jqf"]
-[ext_resource type="PackedScene" uid="uid://bal6k74gigon6" path="res://scenes/logic_enemy.tscn" id="14_rndxe"]
+[ext_resource type="PackedScene" path="res://scenes/volcanic_gatekeeper.tscn" id="14_gatekeeper"]
+[ext_resource type="PackedScene" path="res://scenes/volcanic_lava_monster.tscn" id="19_lava_monster"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="15_rqluw"]
 [ext_resource type="Script" uid="uid://buturguluth1e" path="res://scripts/hud.gd" id="16_rsdo6"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="18_pause_menu"]
@@ -276,7 +277,6 @@ interaction_hint_offset_x = 2.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 5
 
 [node name="SwitchB" parent="." unique_id=1223797885 instance=ExtResource("10_7hevf")]
 position = Vector2(548, 281)
@@ -286,7 +286,6 @@ interaction_hint_offset_x = 3.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 5
 
 [node name="EnemySwitch1" parent="." unique_id=2006758851 instance=ExtResource("10_7hevf")]
 position = Vector2(83, 146)
@@ -296,7 +295,6 @@ interaction_hint_offset_x = 1.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 5
 
 [node name="EnemySwitch2" parent="." unique_id=1264615182 instance=ExtResource("10_7hevf")]
 position = Vector2(544, 140)
@@ -305,17 +303,14 @@ state_label_vertical_offset = -42.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 5
 
 [node name="TrapSwitchNOT" parent="." unique_id=953976300 instance=ExtResource("10_7hevf")]
 position = Vector2(315, 126)
 switch_name = "Saklar NOT"
-is_active = true
 state_label_vertical_offset = -42.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 5
 
 [node name="LogicTrap" parent="." unique_id=711624997 node_paths=PackedStringArray("control_switch") instance=ExtResource("12_r2fl4")]
 position = Vector2(119, 46)
@@ -324,13 +319,18 @@ control_switch = NodePath("../TrapSwitchNOT")
 [node name="LevelPortal" parent="." unique_id=877081842 instance=ExtResource("13_s1jqf")]
 position = Vector2(306, 31)
 target_scene = "res://scenes/level_boss_02.tscn"
+required_crystal_switches = Array[NodePath]([NodePath("../SwitchA"), NodePath("../SwitchB"), NodePath("../EnemySwitch1"), NodePath("../EnemySwitch2"), NodePath("../TrapSwitchNOT")])
 
-[node name="LogicEnemy" parent="." unique_id=1823078064 node_paths=PackedStringArray("switch_a", "switch_b") instance=ExtResource("14_rndxe")]
-position = Vector2(398.99997, 107)
-scale = Vector2(0.95288295, 1)
-use_logic_shield = false
-switch_a = NodePath("../EnemySwitch1")
-switch_b = NodePath("../EnemySwitch2")
+[node name="VolcanicGatekeeper" parent="." instance=ExtResource("14_gatekeeper")]
+position = Vector2(314, 148)
+
+[node name="VolcanicLavaMonsterLeft" parent="." instance=ExtResource("19_lava_monster")]
+position = Vector2(83, 213)
+roam_bounds = Rect2(20, 100, 126, 225)
+
+[node name="VolcanicLavaMonsterRight" parent="." instance=ExtResource("19_lava_monster")]
+position = Vector2(546, 210)
+roam_bounds = Rect2(483, 98, 126, 225)
 
 [node name="Player" parent="." unique_id=193752736 instance=ExtResource("15_rqluw")]
 position = Vector2(320, 290)
@@ -340,14 +340,8 @@ script = ExtResource("16_rsdo6")
 
 [node name="HUDControls" parent="HUD" unique_id=1206127866 instance=ExtResource("hud_controls")]
 
-[node name="TimerHUD" parent="HUD/HUDControls" index="0"]
-layout_mode = 3
-
 [node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
 anchors_preset = -1
-
-[node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
-anchors_preset = 1
 
 [node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
 anchors_preset = -1

@@ -1,20 +1,33 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://scripts/ice_wolf.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es.png" id="2_texture"]
+[ext_resource type="Script" path="res://scripts/ice_wolf_animated.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/serigala_es/serigala_es.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/serigala_es/jalan_kanan_kiri1.png" id="3_move1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/serigala_es/jalan_kanan_kiri2.png" id="4_move2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/serigala_es/lompat.png" id="5_leap"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/serigala_es/serangan1.png" id="6_attack1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/serigala_es/serangan2.png" id="7_attack2"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_wolf"]
 radius = 11.0
 
 [node name="IceWolf" type="CharacterBody2D"]
 collision_layer = 8
-collision_mask = 2
+collision_mask = 0
 script = ExtResource("1_script")
-wolf_texture = ExtResource("2_texture")
+max_hp = 100
+contact_damage = 10
+attack_cooldown_duration = 1.0
+idle_frame = ExtResource("2_idle")
+movement_frames = Array[Texture2D]([ExtResource("3_move1"), ExtResource("4_move2")])
+leap_frame = ExtResource("5_leap")
+attack1_frame = ExtResource("6_attack1")
+attack2_frame = ExtResource("7_attack2")
+display_height = 30.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.11, 0.11)
-texture = ExtResource("2_texture")
+scale = Vector2(0.11583, 0.11583)
+texture = ExtResource("2_idle")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_wolf")

@@ -76,6 +76,7 @@ var area_sprites: Array[Sprite2D] = []
 var old_area_sprites: Array[Sprite2D] = []
 var attack_visual: Sprite2D
 var melee_second_restore_started: bool = false
+var melee_resume_step: int = 1
 
 func _ready() -> void:
 	super._ready()
@@ -150,7 +151,11 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 			state_timer = maxf(0.0, state_timer - delta)
 			if state_timer <= 0.0:
-				_start_second_melee(player)
+				if _is_target_in_melee_cone(player):
+					_start_second_melee(player)
+				else:
+					melee_resume_step = 2
+					_finish_melee()
 		CombatState.MELEE_SECOND:
 			velocity = Vector2.ZERO
 			state_timer = maxf(0.0, state_timer - delta)
@@ -191,7 +196,10 @@ func _update_hunting(player: Node2D) -> void:
 	velocity = Vector2.ZERO
 	_set_directional_texture(direction, false)
 	if attack_cooldown <= 0.0:
-		_start_first_melee(player)
+		if melee_resume_step == 2:
+			_start_second_melee(player)
+		else:
+			_start_first_melee(player)
 
 func _update_flight(player: Node2D) -> void:
 	var direction := player.global_position - global_position
@@ -331,6 +339,7 @@ func _start_first_melee(player: Node2D) -> void:
 	_apply_melee_damage(player)
 
 func _start_second_melee(player: Node2D) -> void:
+	melee_resume_step = 1
 	combat_state = CombatState.MELEE_SECOND
 	state_timer = melee_second_duration
 	melee_direction = (player.global_position - global_position).normalized()
@@ -364,12 +373,19 @@ func _update_second_melee_visual() -> void:
 	attack_visual.modulate = Color(1.0, 1.0, 1.0, attack_alpha)
 	attack_visual.position = melee_direction * (8.0 + sin(progress * PI) * 10.0)
 
-func _apply_melee_damage(player: Node2D) -> void:
+func _is_target_in_melee_cone(player: Node2D) -> bool:
+	if not is_instance_valid(player):
+		return false
 	var distance := global_position.distance_to(player.global_position)
-	if distance > melee_attack_range or not player.has_method("take_damage"):
-		return
+	if distance > melee_attack_range:
+		return false
 	var direction_to_player := (player.global_position - global_position).normalized()
 	if direction_to_player != Vector2.ZERO and direction_to_player.dot(melee_direction) < 0.25:
+		return false
+	return true
+
+func _apply_melee_damage(player: Node2D) -> void:
+	if not player.has_method("take_damage") or not _is_target_in_melee_cone(player):
 		return
 	player.call("take_damage", contact_damage)
 

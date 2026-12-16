@@ -1,7 +1,7 @@
 extends Node
 
 const FLAME_SWORD_DAMAGE := 45
-const QUIZ_GUARD_HIT_DAMAGE := 5
+const ANGEL_ATTACK_DAMAGE := 60
 
 func _ready() -> void:
 	call_deferred("_run")
@@ -36,18 +36,33 @@ func _run() -> void:
 			push_error("Quiz switches not found: " + scene_path)
 			get_tree().quit(1)
 			return
-		var expected_quiz_damage := QUIZ_GUARD_HIT_DAMAGE
-		if scene_path in ["res://scenes/level_03.tscn", "res://scenes/level_04.tscn", "res://scenes/level_05.tscn"]:
-			expected_quiz_damage = 0
 		for switch_node in switches:
-			if int(switch_node.quiz_enemy_max_hp) != 50 or int(switch_node.quiz_enemy_damage_per_hit) != expected_quiz_damage:
-				push_error("Wrong-answer guardian has unexpected damage settings: " + scene_path)
+			if int(switch_node.quiz_enemy_max_hp) != 50:
+				push_error("Wrong-answer guardian should have 50 HP: " + scene_path)
 				get_tree().quit(1)
 				return
+		var crystal := switches[0] as LogicSwitch
+		if not crystal._spawn_guard():
+			push_error("Could not spawn the wrong-answer guardian: " + scene_path)
+			get_tree().quit(1)
+			return
+		var quiz_guard := instance_from_id(crystal.guard_instance_id) as LogicEnemy
+		quiz_guard.take_damage(ANGEL_ATTACK_DAMAGE)
+		if not quiz_guard.is_defeated or quiz_guard.current_hp != 0:
+			push_error("One 60-damage hit must defeat a 50-HP quiz guardian: " + scene_path)
+			get_tree().quit(1)
+			return
 		if scene_path.contains("level_boss_"):
 			var boss_node = level.find_child("LogicBoss", true, false)
-			if boss_node == null or int(boss_node.max_hp) != 150:
-				push_error("Boss HP should remain 150 in " + scene_path)
+			var expected_boss_hp_by_scene := {
+				"res://scenes/level_boss_02.tscn": 500,
+				"res://scenes/level_boss_03.tscn": 750,
+				"res://scenes/level_boss_04.tscn": 900,
+				"res://scenes/level_boss_05.tscn": 1500
+			}
+			var expected_boss_hp := int(expected_boss_hp_by_scene.get(scene_path, 150))
+			if boss_node == null or int(boss_node.max_hp) != expected_boss_hp:
+				push_error("Boss HP should remain %d in %s" % [expected_boss_hp, scene_path])
 				get_tree().quit(1)
 				return
 		level.queue_free()
@@ -57,7 +72,7 @@ func _run() -> void:
 	get_tree().root.add_child(level_one)
 	await get_tree().process_frame
 	for switch_node in level_one.find_children("*", "LogicSwitch", true):
-		if int(switch_node.quiz_enemy_max_hp) != 150 or int(switch_node.quiz_enemy_damage_per_hit) != 0:
+		if int(switch_node.quiz_enemy_max_hp) != 150:
 			push_error("Level 1 guardian settings should remain unchanged")
 			get_tree().quit(1)
 			return
@@ -74,13 +89,13 @@ func _run() -> void:
 		return
 	await get_tree().process_frame
 	var guard := instance_from_id(switch.guard_instance_id) as LogicEnemy
-	if guard == null or guard.max_hp != 50 or guard.damage_per_hit != QUIZ_GUARD_HIT_DAMAGE:
+	if guard == null or guard.max_hp != 50 or guard.damage_per_hit != 0:
 		push_error("Spawned wrong-answer guardian did not receive its configured stats")
 		get_tree().quit(1)
 		return
 	guard.take_damage(player.attack_damage)
-	if guard.current_hp != 50 - QUIZ_GUARD_HIT_DAMAGE:
-		push_error("Flame Sword hit should deal 5 to the wrong-answer guardian only")
+	if guard.current_hp != 50 - FLAME_SWORD_DAMAGE:
+		push_error("Flame Sword hit should deal its full 45 damage to the wrong-answer guardian")
 		get_tree().quit(1)
 		return
 	level_two.queue_free()
@@ -90,7 +105,7 @@ func _run() -> void:
 	get_tree().root.add_child(level_five)
 	await get_tree().process_frame
 	var level_five_switch: LogicSwitch = level_five.get_node("SwitchA")
-	if level_five_switch.quiz_enemy_damage_per_hit != 0 or not level_five_switch._spawn_guard():
+	if not level_five_switch._spawn_guard():
 		push_error("Level 5 guardian should allow full weapon damage")
 		get_tree().quit(1)
 		return

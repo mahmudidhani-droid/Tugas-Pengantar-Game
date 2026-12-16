@@ -1,0 +1,45 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/dark_castle_skeleton.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/sekaleton/tampilan1.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/sekaleton/jalan_kanan_kiri1.png" id="3_move1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/sekaleton/jalan_kanan_kiri2.png" id="4_move2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/sekaleton/jalan_kanan_kiri3.png" id="5_move3"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/sekaleton/serangan1.png" id="6_attack1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/sekaleton/serangan2.png" id="7_attack2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/sekaleton/serangan3.png" id="8_attack3"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 8.0
+
+[node name="DarkCastleSkeleton" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_script")
+display_name = "SKELETON"
+max_hp = 50
+contact_damage = 10
+move_speed = 46.0
+attack_range = 26.0
+attack_cooldown_duration = 0.5
+display_height = 34.0
+idle_frame = ExtResource("2_idle")
+movement_frames = Array[Texture2D]([ExtResource("3_move1"), ExtResource("4_move2"), ExtResource("5_move3")])
+attack_frames = Array[Texture2D]([ExtResource("6_attack1"), ExtResource("7_attack2"), ExtResource("8_attack3")])
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.377778, 0.377778)
+texture = ExtResource("2_idle")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="StatusLabel" type="Label" parent="."]
+offset_left = -46.0
+offset_top = -31.0
+offset_right = 46.0
+offset_bottom = -15.0
+theme_override_font_sizes/font_size = 6
+text = "[SKELETON]
+HP: 50/50"
+horizontal_alignment = 1

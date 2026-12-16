@@ -45,7 +45,22 @@ func _run() -> void:
 		return
 
 	player.inventory[CHIP_NAME] = {"name": CHIP_NAME}
+	if int(portal.call("interact")) != ERR_UNAUTHORIZED or get_tree().paused:
+		push_error("The Level 5 portal should remain locked until every crystal quiz is passed")
+		get_tree().quit(1)
+		return
+	for crystal_name in ["SwitchA", "SwitchB", "EnemySwitch1", "EnemySwitch2", "TrapSwitchNOT"]:
+		var crystal := level_five.get_node(crystal_name) as LogicSwitch
+		crystal.quiz_passed = true
+		crystal.set_input_state(true)
+
 	var playback_started_msec := Time.get_ticks_msec()
+	player.inventory.erase(CHIP_NAME)
+	if int(portal.call("interact")) != ERR_UNAUTHORIZED or get_tree().paused:
+		push_error("Level 5 should still require the boss chip after the crystal quizzes are passed")
+		get_tree().quit(1)
+		return
+	player.inventory[CHIP_NAME] = {"name": CHIP_NAME}
 	if int(portal.call("interact")) != OK:
 		push_error("Level 5 portal should accept the player with the boss chip")
 		get_tree().quit(1)

@@ -1,22 +1,153 @@
 [gd_scene format=3 uid="uid://ctbu52sy1k6y2"]
 
-[ext_resource type="Script" uid="uid://dtfciqvitk8kv" path="res://scripts/logic_boss.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://csf2ppoe4itua" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_golem_lv3.png" id="2_golem_texture"]
+[ext_resource type="Script" path="res://scripts/ice_golem_boss_03.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://b0pvpx2210g4d" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_013.png" id="3_shield_texture"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/tampilan_depan.png" id="tf_depan"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/tampilan_belakang.png" id="tf_belakang"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/tampilan_kanan_kiri1.png" id="tf_samping1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/tampilan_kanan_kiri2.png" id="tf_samping2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/gaya_jalan_kanan1.png" id="tf_jalan_kanan1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/gaya_jalan_kanan2.png" id="tf_jalan_kanan2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/gaya_jalan_kiri1.png" id="tf_jalan_kiri1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/gaya_jalan_kiri2.png" id="tf_jalan_kiri2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/serangan_kanan1.png" id="tf_atk_kanan1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/serangan_kanan2.png" id="tf_atk_kanan2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/serangan_kanan3.png" id="tf_atk_kanan3"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/serangan_kiri1.png" id="tf_atk_kiri1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/serangan_kiri2.png" id="tf_atk_kiri2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/serangan_kiri3.png" id="tf_atk_kiri3"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/03_frozen_temple/bos_lv3_efek_anim/serangan_area.png" id="tf_atk_area"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_golem"]
 radius = 32.0
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_terry"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_depan")
+}],
+"loop": true,
+"name": &"idle_depan",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_belakang")
+}],
+"loop": true,
+"name": &"idle_belakang",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_samping1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tf_samping2")
+}],
+"loop": true,
+"name": &"idle_samping",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_jalan_kanan1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tf_jalan_kanan2")
+}],
+"loop": true,
+"name": &"walk_kanan",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_jalan_kiri1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tf_jalan_kiri2")
+}],
+"loop": true,
+"name": &"walk_kiri",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kanan1")
+}],
+"loop": false,
+"name": &"attack_kanan_1",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kanan2")
+}],
+"loop": false,
+"name": &"attack_kanan_2",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kanan3")
+}],
+"loop": false,
+"name": &"attack_kanan_3",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kiri1")
+}],
+"loop": false,
+"name": &"attack_kiri_1",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kiri2")
+}],
+"loop": false,
+"name": &"attack_kiri_2",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kiri3")
+}],
+"loop": false,
+"name": &"attack_kiri_3",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_area")
+}],
+"loop": false,
+"name": &"attack_area",
+"speed": 1.0
+}]
+
 [node name="IceGolemBoss" type="CharacterBody2D" unique_id=390895061]
 collision_layer = 8
-collision_mask = 3
+collision_mask = 1
 script = ExtResource("1_script")
+move_speed = 90.0
 shield_gate = 1
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=665593614]
-position = Vector2(-1, 2.9999993)
-scale = Vector2(0.14129411, 0.1512)
-texture = ExtResource("2_golem_texture")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=665593614]
+texture_filter = 2
+position = Vector2(-1, 2)
+scale = Vector2(0.35, 0.35)
+sprite_frames = SubResource("SpriteFrames_terry")
+animation = &"idle_depan"
+autoplay = "idle_depan"
+
+[node name="EfekSeranganArea" type="Node2D" parent="." unique_id=665593616]
+visible = false
+z_index = 2
+position = Vector2(-1, 0)
 
 [node name="ShieldVisual" type="Sprite2D" parent="." unique_id=2044959434]
 modulate = Color(0.3, 0.8, 1, 0.48)

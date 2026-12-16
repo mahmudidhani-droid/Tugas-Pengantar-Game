@@ -142,6 +142,9 @@ func _set_preview_for_skin(skin_id: String) -> void:
 	if skin_id.is_empty():
 		preview.texture = DEFAULT_HERO_PREVIEW
 		return
+	if skin_id == PLAYABLE_HERO_DATABASE.DARK_KNIGHT_SKIN_ID:
+		preview.texture = load(PLAYABLE_HERO_DATABASE.DARK_KNIGHT_FRAME_DIRECTORY + "/tampilan_kanan_01.png") as Texture2D
+		return
 	var definition: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(skin_id, {})
 	var views := load(String(definition.get("views", ""))) as SpriteFrames
 	if views == null:

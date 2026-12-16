@@ -1,0 +1,129 @@
+[gd_scene format=3 uid="uid://cpotjsdnjj840"]
+
+[ext_resource type="Script" uid="uid://ckm7kp7rlpuwy" path="res://scripts/volcanic_boss_02.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b0pvpx2210g4d" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_013.png" id="3_shield_texture"]
+[ext_resource type="Texture2D" uid="uid://imcpwx682065" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/serangan_area.png" id="tf_atk_area"]
+[ext_resource type="Texture2D" uid="uid://bo7yo8ni1psc" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/serangan_kanan1.png" id="tf_atk_kanan1"]
+[ext_resource type="Texture2D" uid="uid://cigjq2hsku4up" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/serangan_kanan2.png" id="tf_atk_kanan2"]
+[ext_resource type="Texture2D" uid="uid://dgw03lvr1r2ye" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/serangan_kiri1.png" id="tf_atk_kiri1"]
+[ext_resource type="Texture2D" uid="uid://bj5d02d4u3pso" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/serangan_kiri2.png" id="tf_atk_kiri2"]
+[ext_resource type="Texture2D" uid="uid://d07ash1t88eja" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/tampilan_depan.png" id="tf_depan"]
+[ext_resource type="Texture2D" uid="uid://0nudmwpfoevi" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/jalan_kanan1.png" id="tf_jalan_kanan1"]
+[ext_resource type="Texture2D" uid="uid://cr1177efgy3fr" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/jalan_kanan2.png" id="tf_jalan_kanan2"]
+[ext_resource type="Texture2D" uid="uid://b1q6pi6brbgfn" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/jalan_kiri1.png" id="tf_jalan_kiri1"]
+[ext_resource type="Texture2D" uid="uid://ct81ag55vjj61" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2_efek_anim/jalan_kiri2.png" id="tf_jalan_kiri2"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_magma"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_area")
+}],
+"loop": 0,
+"name": &"attack_area",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kanan1")
+}],
+"loop": 0,
+"name": &"attack_kanan_1",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kanan2")
+}],
+"loop": 0,
+"name": &"attack_kanan_2",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kiri1")
+}],
+"loop": 0,
+"name": &"attack_kiri_1",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_atk_kiri2")
+}],
+"loop": 0,
+"name": &"attack_kiri_2",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_depan")
+}],
+"loop": 1,
+"name": &"idle_depan",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_jalan_kanan1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tf_jalan_kanan2")
+}],
+"loop": 1,
+"name": &"walk_kanan",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tf_jalan_kiri1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tf_jalan_kiri2")
+}],
+"loop": 1,
+"name": &"walk_kiri",
+"speed": 12.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_magma"]
+radius = 26.0
+
+[node name="VolcanicBoss02" type="CharacterBody2D" unique_id=2048189019]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1725765928]
+texture_filter = 2
+position = Vector2(9.536743e-07, -47)
+scale = Vector2(0.32656246, 0.33984375)
+sprite_frames = SubResource("SpriteFrames_magma")
+animation = &"idle_depan"
+autoplay = "idle_depan"
+
+[node name="EfekSeranganArea" type="Node2D" parent="." unique_id=1468169019]
+visible = false
+z_index = 2
+position = Vector2(0, -10)
+
+[node name="ShieldVisual" type="Sprite2D" parent="." unique_id=1248157506]
+modulate = Color(1, 0.5, 0.25, 0.55)
+position = Vector2(0, -38)
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("3_shield_texture")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=523519672]
+position = Vector2(0, -36)
+shape = SubResource("CircleShape2D_magma")
+
+[node name="StatusLabel" type="Label" parent="." unique_id=288597532]
+offset_left = -69.0
+offset_top = -97.0
+offset_right = 66.0
+offset_bottom = -57.0
+theme_override_colors/font_color = Color(1, 0.75, 0.4, 1)
+theme_override_font_sizes/font_size = 9
+text = "[PERISAI AND: AKTIF]
+HP: 150/150"
+horizontal_alignment = 1

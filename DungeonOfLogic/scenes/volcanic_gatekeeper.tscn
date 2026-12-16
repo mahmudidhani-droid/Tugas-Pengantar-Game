@@ -1,0 +1,60 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/volcanic_monster.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/penjaga_gerbang/tampilan1.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/penjaga_gerbang/jalan_kanan_kiri1.png" id="3_move1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/penjaga_gerbang/jalan_kanan_kiri2.png" id="4_move2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/penjaga_gerbang/serangan1.png" id="5_attack1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/monster_penjaga_gerbang/penjaga_gerbang/serangan2.png" id="6_attack2"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 14.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_detection"]
+size = Vector2(195, 98)
+
+[node name="VolcanicGatekeeper" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_script")
+display_name = "PENJAGA GERBANG"
+max_hp = 200
+contact_damage = 15
+move_speed = 44.0
+attack_range = 30.0
+attack_interval = 1.0
+attack_animation_duration = 0.42
+attack_damage_progress = 0.5
+display_height = 46.0
+drop_loot_on_defeat = true
+idle_frame = ExtResource("2_idle")
+movement_frames = Array[Texture2D]([ExtResource("3_move1"), ExtResource("4_move2")])
+attack_frames = Array[Texture2D]([ExtResource("5_attack1"), ExtResource("6_attack2")])
+movement_faces_left = true
+attack_faces_left = false
+roam_freely = false
+roam_bounds = Rect2(220, 106, 195, 98)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.245989, 0.245989)
+texture = ExtResource("2_idle")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="StatusLabel" type="Label" parent="."]
+offset_left = -64.0
+offset_top = -39.0
+offset_right = 64.0
+offset_bottom = -21.0
+theme_override_font_sizes/font_size = 6
+text = "[PENJAGA GERBANG]
+HP: 200/200"
+horizontal_alignment = 1
+
+[node name="DetectionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+shape = SubResource("RectangleShape2D_detection")

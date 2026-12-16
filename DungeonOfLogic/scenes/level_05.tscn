@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/logic_trap.tscn" id="11_h5pxr"]
 [ext_resource type="PackedScene" uid="uid://bi7i31ii7c660" path="res://scenes/level_portal.tscn" id="12_n3cc2"]
 [ext_resource type="PackedScene" path="res://scenes/gatekeeper_guardian.tscn" id="13_s6f8k"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="14_kbgul"]
+[ext_resource type="PackedScene" uid="uid://djnmqf11bpuob" path="res://scenes/player.tscn" id="14_kbgul"]
 [ext_resource type="Script" uid="uid://buturguluth1e" path="res://scripts/hud.gd" id="15_pphmj"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="16_lpbqe"]
 [ext_resource type="PackedScene" path="res://scenes/boss_lv5_intro.tscn" id="17_lv5_intro"]
@@ -390,7 +390,6 @@ quiz_enemy_max_hp = 50
 [node name="TrapSwitchNOT" parent="." unique_id=953976300 instance=ExtResource("10_2ddyq")]
 position = Vector2(319, 195)
 switch_name = "Saklar NOT"
-is_active = true
 state_label_vertical_offset = -42.0
 show_switch_visual = false
 use_quiz_mode = true
@@ -404,6 +403,7 @@ control_switch = NodePath("../TrapSwitchNOT")
 position = Vector2(319, 37)
 target_scene = "res://scenes/level_boss_05.tscn"
 transition_cutscene = ExtResource("17_lv5_intro")
+required_crystal_switches = Array[NodePath]([NodePath("../SwitchA"), NodePath("../SwitchB"), NodePath("../EnemySwitch1"), NodePath("../EnemySwitch2"), NodePath("../TrapSwitchNOT")])
 
 [node name="GatekeeperGuardian" parent="." unique_id=2097471514 node_paths=PackedStringArray("switch_a", "switch_b") instance=ExtResource("13_s6f8k")]
 position = Vector2(320, 66)
@@ -444,6 +444,10 @@ script = ExtResource("15_pphmj")
 [node name="TimerHUD" parent="HUD/HUDControls" index="0"]
 layout_mode = 3
 
+[node name="ElapsedTime" parent="HUD/HUDControls/TimerHUD" index="1"]
+offset_top = 9.0
+offset_bottom = 30.0
+
 [node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
 anchors_preset = -1
 
@@ -452,10 +456,10 @@ layer = 21
 
 [node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
 anchors_preset = 1
-offset_left = -39.0
-offset_top = 46.0
-offset_right = -5.0
-offset_bottom = 80.0
+offset_left = -38.0
+offset_top = 37.0
+offset_right = -4.0
+offset_bottom = 71.0
 
 [node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
 anchors_preset = -1
@@ -512,12 +516,6 @@ text = "[MISI]: Buka gerbang AND -> kalahkan penjaga XOR & ambil loot -> nyalaka
 autowrap_mode = 2
 
 [node name="PauseMenu" parent="." unique_id=1778167823 instance=ExtResource("16_lpbqe")]
-
-[node name="PauseButton" parent="PauseMenu" index="0"]
-offset_left = -39.0
-offset_top = 4.0
-offset_right = -5.0
-offset_bottom = 39.0
 
 [editable path="GatekeeperGuardian"]
 [editable path="GriffinGuardians/Northwest"]

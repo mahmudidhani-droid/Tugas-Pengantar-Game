@@ -2,6 +2,7 @@ extends CanvasLayer
 class_name GameHUD
 
 const QUIZ_PANEL_ART: Texture2D = preload("res://assets/maps/Crystal Crown Quiz Panel.png")
+const MOBILE_CONTROLS := preload("res://scripts/mobile_controls.gd")
 const QUIZ_PANEL_SIZE := Vector2(768.0, 512.0)
 const QUIZ_TITLE_FONT_SIZE := 21
 const ANSWER_LETTERS: Array[String] = ["A", "B", "C", "D"]
@@ -33,7 +34,8 @@ var quiz_resolving: bool = false
 
 func _ready() -> void:
 	_build_quiz_ui()
-	GameTimer.begin_for_scene(get_tree().current_scene.scene_file_path)
+	if get_tree().current_scene:
+		GameTimer.begin_for_scene(get_tree().current_scene.scene_file_path)
 	GameTimer.time_updated.connect(_on_game_time_updated)
 	_on_game_time_updated(GameTimer.get_elapsed_seconds())
 
@@ -43,11 +45,31 @@ func _ready() -> void:
 		active_player.show_message.connect(_on_show_message)
 		active_player.emit_stats()
 		inventory_ui.set("player", active_player)
+		if DisplayServer.is_touchscreen_available():
+			_add_mobile_controls()
 
 	for node in get_tree().get_nodes_in_group("logic_switch"):
 		var logic_switch := node as LogicSwitch
 		if logic_switch and not logic_switch.quiz_requested.is_connected(_on_switch_quiz_requested):
 			logic_switch.quiz_requested.connect(_on_switch_quiz_requested)
+
+func _add_mobile_controls() -> void:
+	var controls := MOBILE_CONTROLS.new()
+	controls.name = "MobileControls"
+	controls.player = active_player
+	$HUDControls.add_child(controls)
+
+	dialog_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	dialog_panel.offset_left = -150.0
+	dialog_panel.offset_right = 150.0
+	dialog_panel.offset_top = -65.0
+	dialog_panel.offset_bottom = -14.0
+	dialog_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dialog_text.offset_left = 9.0
+	dialog_text.offset_right = -9.0
+	dialog_text.offset_top = 5.0
+	dialog_text.offset_bottom = -5.0
+	quiz_cancel_button.text = "TUTUP"
 
 func _on_game_time_updated(elapsed_seconds: int) -> void:
 	if timer_label:
@@ -225,7 +247,8 @@ func _on_switch_quiz_requested(switch_node: Node, question: Dictionary) -> void:
 	for index in range(quiz_answer_buttons.size()):
 		quiz_answer_buttons[index].text = "%s. %s" % [ANSWER_LETTERS[index], String(options[index])]
 
-	quiz_timer.wait_time = maxf(0.1, source.quiz_time_limit)
+	var level_time_limit := float(question.get("time_limit", 15.0))
+	quiz_timer.wait_time = source.quiz_time_limit if source.quiz_time_limit > 0.0 else level_time_limit
 	quiz_timer.start()
 	quiz_time_bar.max_value = quiz_timer.wait_time
 	quiz_overlay.visible = true

@@ -10,9 +10,9 @@ signal quiz_requested(switch: Node, question: Dictionary)
 @export var interaction_hint_offset_x: float = 0.0
 @export var show_switch_visual: bool = true
 @export var use_quiz_mode: bool = false
-@export_range(1.0, 120.0, 1.0) var quiz_time_limit: float = 15.0
+## A value of zero uses the question bank's time limit for the level.
+@export_range(0.0, 120.0, 1.0) var quiz_time_limit: float = 0.0
 @export_range(1, 150, 1) var quiz_enemy_max_hp: int = 150
-@export_range(0, 150, 1) var quiz_enemy_damage_per_hit: int = 0
 @export var enemy_scene: PackedScene = preload("res://scenes/logic_enemy.tscn")
 @export_dir var asset_folder: String = "res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/03_Interaktif/"
 @export var sprite_off_filename: String = "03_Interaktif_sprite_004.png"
@@ -20,7 +20,6 @@ signal quiz_requested(switch: Node, question: Dictionary)
 
 var is_locked: bool = false
 var quiz_passed: bool = false
-var used_question_ids: Array[String] = []
 var pending_question_id: String = ""
 var guard_instance_id: int = 0
 var wrong_answer_count: int = 0
@@ -32,8 +31,9 @@ var wrong_answer_count: int = 0
 
 func _ready() -> void:
 	add_to_group("logic_switch")
-	quiz_passed = is_active
-	_restore_crystal_claim_state()
+	if use_quiz_mode:
+		is_active = false
+	quiz_passed = is_active and not use_quiz_mode
 	if state_label:
 		state_label.offset_top = state_label_vertical_offset
 		state_label.offset_bottom = state_label_vertical_offset + 23.0
@@ -44,15 +44,15 @@ func interact() -> void:
 		_notify_player("SAKLAR TERKUNCI", "Kalahkan penjaga terlebih dahulu.")
 		return
 
-	if use_quiz_mode and not quiz_passed:
+	if use_quiz_mode:
+		if quiz_passed:
+			_notify_player("KRISTAL SUDAH AKTIF", "%s sudah berhasil dijawab." % switch_name)
+			return
 		if not pending_question_id.is_empty():
 			return
-		var question := QuizDatabase.draw_question(used_question_ids)
-		if question.is_empty():
-			_notify_player("BANK SOAL HABIS", "Semua soal untuk saklar ini sudah digunakan.")
-			return
+		var room := owner if owner != null else get_parent()
+		var question := QuizDatabase.draw_for_room(room)
 		pending_question_id = String(question["id"])
-		used_question_ids.append(pending_question_id)
 		quiz_requested.emit(self, question)
 		return
 
@@ -100,17 +100,6 @@ func _get_crystal_id() -> String:
 		scene_path = get_tree().current_scene.scene_file_path
 	return "%s::%s" % [scene_path, name]
 
-func _restore_crystal_claim_state() -> void:
-	if not use_quiz_mode:
-		return
-	var save_manager := get_node_or_null("/root/SaveManager")
-	if save_manager and save_manager.has_method("is_crystal_reward_claimed"):
-		var crystal_id := _get_crystal_id()
-		if save_manager.is_crystal_reward_claimed(crystal_id):
-			quiz_passed = true
-			is_active = true
-			update_visual()
-
 func _claim_crystal_reward() -> void:
 	var save_manager := get_node_or_null("/root/SaveManager")
 	if save_manager and save_manager.has_method("claim_crystal_reward"):
@@ -148,7 +137,7 @@ func _spawn_guard() -> bool:
 	guard.use_logic_shield = false
 	guard.drop_loot_on_defeat = false
 	guard.max_hp = quiz_enemy_max_hp
-	guard.damage_per_hit = quiz_enemy_damage_per_hit
+	guard.damage_per_hit = 0
 	guard.switch_a = null
 	guard.switch_b = null
 	guard.tree_exited.connect(_on_guard_tree_exited.bind(guard.get_instance_id()), CONNECT_ONE_SHOT)

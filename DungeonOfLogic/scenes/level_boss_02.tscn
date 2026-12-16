@@ -3,10 +3,9 @@
 [ext_resource type="Texture2D" uid="uid://io32wqh6nm7s" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/map_bos_lv2.png" id="1_boss_map"]
 [ext_resource type="Texture2D" uid="uid://dujjp4p2dt3gk" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/12_Logic_Puzzle_UI/12_Logic_Puzzle_UI_sprite_007.png" id="2_57kn2"]
 [ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="3_ibc76"]
-[ext_resource type="PackedScene" path="res://scenes/logic_boss.tscn" id="4_w5620"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5_5ssk6"]
+[ext_resource type="PackedScene" uid="uid://cpotjsdnjj840" path="res://scenes/volcanic_boss_02.tscn" id="4_w5620"]
+[ext_resource type="PackedScene" uid="uid://djnmqf11bpuob" path="res://scenes/player.tscn" id="5_5ssk6"]
 [ext_resource type="Script" uid="uid://buturguluth1e" path="res://scripts/hud.gd" id="6_dh6w0"]
-[ext_resource type="Texture2D" uid="uid://4ngrbppsu7ku" path="res://assets/pixel_art_maps_assets_pack/04_volcanic_core/bos_lv2.png" id="7_boss02_monster"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause_menu"]
 [ext_resource type="Shader" uid="uid://nfevmerq1rmp" path="res://scenes/player_status_artwork.gdshader" id="10_dh6w0"]
 [ext_resource type="PackedScene" path="res://scenes/hud_controls.tscn" id="hud_controls"]
@@ -45,7 +44,7 @@ size = Vector2(152, 55)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lava_southeast_lower"]
 size = Vector2(249, 62)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_0xkkj"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5ssk6"]
 resource_local_to_scene = true
 shader = ExtResource("10_dh6w0")
 shader_parameter/hp_ratio = 1.0
@@ -137,7 +136,6 @@ switch_name = "Input A"
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 5
 
 [node name="SwitchB" parent="." unique_id=605604554 instance=ExtResource("3_ibc76")]
 position = Vector2(480, 165)
@@ -145,7 +143,6 @@ switch_name = "Input B"
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 5
 
 [node name="LogicBoss" parent="." unique_id=1219752683 node_paths=PackedStringArray("switch_a", "switch_b") instance=ExtResource("4_w5620")]
 position = Vector2(320, 168)
@@ -153,23 +150,6 @@ max_hp = 500
 shield_gate = 1
 switch_a = NodePath("../SwitchA")
 switch_b = NodePath("../SwitchB")
-
-[node name="Sprite2D" parent="LogicBoss" index="0"]
-position = Vector2(-6.0000105, -32.999992)
-scale = Vector2(0.235, 0.22241336)
-texture = ExtResource("7_boss02_monster")
-
-[node name="ShieldVisual" parent="LogicBoss" index="1"]
-position = Vector2(-3, -26)
-
-[node name="CollisionShape2D" parent="LogicBoss" index="2"]
-position = Vector2(-3, -29)
-
-[node name="StatusLabel" parent="LogicBoss" index="3"]
-offset_left = -125.0
-offset_top = -105.0
-offset_right = 115.0
-offset_bottom = -55.0
 
 [node name="Player" parent="." unique_id=190290857 instance=ExtResource("5_5ssk6")]
 position = Vector2(318, 275)
@@ -182,11 +162,19 @@ script = ExtResource("6_dh6w0")
 [node name="TimerHUD" parent="HUD/HUDControls" index="0"]
 layout_mode = 3
 
+[node name="ElapsedTime" parent="HUD/HUDControls/TimerHUD" index="1"]
+offset_top = 9.0
+offset_bottom = 30.0
+
 [node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
 anchors_preset = -1
 
 [node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
 anchors_preset = 1
+offset_left = -42.0
+offset_top = 36.0
+offset_right = -8.0
+offset_bottom = 70.0
 
 [node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
 anchors_preset = -1
@@ -209,7 +197,7 @@ anchors_preset = -1
 [node name="TopPanel" parent="HUD" unique_id=1696386740 instance=ExtResource("player_status_hud")]
 
 [node name="Artwork" parent="HUD/TopPanel" index="0" unique_id=377492605]
-material = SubResource("ShaderMaterial_0xkkj")
+material = SubResource("ShaderMaterial_5ssk6")
 
 [node name="Health" parent="HUD/TopPanel/Artwork" index="0" unique_id=1832180232]
 anchors_preset = -1
@@ -238,6 +226,12 @@ text = "[BOSS BATTLE]: Aktifkan kedua kristal untuk membuka perisai Magma Titan!
 autowrap_mode = 2
 
 [node name="PauseMenu" parent="." unique_id=2037837728 instance=ExtResource("8_pause_menu")]
+
+[node name="PauseButton" parent="PauseMenu" index="0"]
+offset_left = -45.0
+offset_top = 1.0
+offset_right = -11.0
+offset_bottom = 36.0
 
 [editable path="SwitchA"]
 [editable path="SwitchB"]

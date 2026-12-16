@@ -1,16 +1,15 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3 uid="uid://djnmqf11bpuob"]
 
-[ext_resource type="Script" path="res://scripts/player.gd" id="1_player_script"]
+[ext_resource type="Script" uid="uid://5csmg5qjp25c" path="res://scripts/player.gd" id="1_player_script"]
 [ext_resource type="Texture2D" path="res://assets/Player/knight_front.tres" id="2_player_tex"]
-[ext_resource type="AudioStreamWAV" uid="uid://bwmcso2mgeh47" path="res://assets/audio/player_attack.wav" id="4_attack_sfx"]
-[ext_resource type="Script" path="res://scripts/player_attack_visual.gd" id="5_attack_visual"]
-[ext_resource type="Texture2D" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_006.png" id="6_impact"]
-[ext_resource type="Texture2D" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_007.png" id="7_slash"]
-[ext_resource type="Texture2D" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_010.png" id="8_thrust"]
-[ext_resource type="Texture2D" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_015.png" id="9_cast"]
+[ext_resource type="AudioStream" uid="uid://bwmcso2mgeh47" path="res://assets/audio/player_attack.wav" id="4_attack_sfx"]
+[ext_resource type="Script" uid="uid://cltldf3dg3ha3" path="res://scripts/player_attack_visual.gd" id="5_attack_visual"]
+[ext_resource type="Texture2D" uid="uid://bkre3caf73tqc" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_006.png" id="6_impact"]
+[ext_resource type="Texture2D" uid="uid://bs7rb4muixq88" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_007.png" id="7_slash"]
+[ext_resource type="Texture2D" uid="uid://c4txt225mpmq8" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_010.png" id="8_thrust"]
+[ext_resource type="Texture2D" uid="uid://duqumpve2ejs8" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/09_Visual_Effects/09_Visual_Effects_sprite_015.png" id="9_cast"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
-radius = 10.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
 radius = 28.0
@@ -28,37 +27,45 @@ atlas = ExtResource("7_slash")
 region = Rect2(64, 0, 56, 60)
 filter_clip = true
 
-[node name="Player" type="CharacterBody2D"]
+[node name="Player" type="CharacterBody2D" unique_id=2028446018]
 collision_layer = 2
-collision_mask = 9
+collision_mask = 1
 script = ExtResource("1_player_script")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.064, 0.064)
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1272546529]
+texture_filter = 2
+position = Vector2(0.79974914, 0.14474905)
+scale = Vector2(0.08979761, 0.080491774)
 texture = ExtResource("2_player_tex")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="HeroEffect" type="Sprite2D" parent="." unique_id=2108039875]
+visible = false
+z_index = -1
+texture_filter = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=731985160]
 position = Vector2(0, 6)
 shape = SubResource("CircleShape2D_body")
 
-[node name="InteractionZone" type="Area2D" parent="."]
+[node name="InteractionZone" type="Area2D" parent="." unique_id=89851295]
 collision_layer = 0
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionZone"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionZone" unique_id=1044880815]
+position = Vector2(-1, -1)
 shape = SubResource("CircleShape2D_interact")
 debug_color = Color(0.2, 0.8, 0.3, 0.35)
 
-[node name="AttackZone" type="Area2D" parent="."]
+[node name="AttackZone" type="Area2D" parent="." unique_id=203769196]
 position = Vector2(0, 24)
 collision_layer = 0
 collision_mask = 8
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackZone"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackZone" unique_id=473799913]
 shape = SubResource("RectangleShape2D_attack")
 debug_color = Color(0.9, 0.2, 0.2, 0.4)
 
-[node name="AttackVisual" type="Node2D" parent="."]
+[node name="AttackVisual" type="Node2D" parent="." unique_id=1307555883]
 visible = false
 z_index = 1
 script = ExtResource("5_attack_visual")
@@ -67,22 +74,22 @@ slash_effect = SubResource("AtlasTexture_slash")
 thrust_effect = ExtResource("8_thrust")
 cast_effect = ExtResource("9_cast")
 
-[node name="Effect" type="Sprite2D" parent="AttackVisual"]
+[node name="Effect" type="Sprite2D" parent="AttackVisual" unique_id=1379256161]
 
-[node name="Grip" type="Node2D" parent="AttackVisual"]
+[node name="Grip" type="Node2D" parent="AttackVisual" unique_id=265475045]
 
-[node name="Weapon" type="Sprite2D" parent="AttackVisual/Grip"]
+[node name="Weapon" type="Sprite2D" parent="AttackVisual/Grip" unique_id=1296445930]
 position = Vector2(14, 0)
 
-[node name="AttackSFX" type="AudioStreamPlayer" parent="."]
+[node name="AttackSFX" type="AudioStreamPlayer" parent="." unique_id=854998030]
 stream = ExtResource("4_attack_sfx")
 volume_db = -3.0
-max_polyphony = 1
 
-[node name="Camera2D" type="Camera2D" parent="."]
-position_smoothing_enabled = true
-position_smoothing_speed = 8.0
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2098238264]
+process_callback = 0
 limit_left = 0
 limit_top = 0
 limit_right = 640
 limit_bottom = 360
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0

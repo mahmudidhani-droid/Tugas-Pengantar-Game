@@ -104,7 +104,7 @@ func take_damage(amount: int) -> void:
 		return
 
 	if shield_active:
-		status_label.text = "KEBAL! Pecahkan Logika XOR!"
+		status_label.text = "KEBAL! Pecahkan Logika %s!" % ShieldGate.keys()[shield_gate]
 		shield_visual.modulate = Color(1.0, 0.2, 0.2, 0.9)
 		await get_tree().create_timer(0.4).timeout
 		update_ui()

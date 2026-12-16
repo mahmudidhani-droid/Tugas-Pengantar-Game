@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bei3hhr52f7kd"]
 
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://djnmqf11bpuob" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://c6qhgr8jfqxse" path="res://scenes/logic_switch.tscn" id="2_switch"]
 [ext_resource type="PackedScene" path="res://scenes/logic_gate_door.tscn" id="3_door"]
 [ext_resource type="PackedScene" uid="uid://bal6k74gigon6" path="res://scenes/logic_enemy.tscn" id="4_enemy"]
@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://dybl31d1gfk8w" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/02_Properti_Ruangan/02_Properti_Ruangan_sprite_006.png" id="16_table_tex"]
 [ext_resource type="Texture2D" uid="uid://dx6buw3utlvnw" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/05_Karpet_Dekorasi/05_Karpet_Dekorasi_sprite_001.png" id="17_rug_tex"]
 [ext_resource type="Texture2D" uid="uid://bs6w4v6p07c0n" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/13_Pohon_Tanaman/13_Pohon_Tanaman_sprite_001.png" id="18_plant_tex"]
+[ext_resource type="Shader" uid="uid://nfevmerq1rmp" path="res://scenes/player_status_artwork.gdshader" id="19_n3syt"]
 [ext_resource type="Texture2D" uid="uid://bnk8evbdkulrd" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/01_Tileset_Environment/01_Tileset_Environment_sprite_001.png" id="19_wall_tile_tex"]
 [ext_resource type="Texture2D" uid="uid://nmb63oekt4f7" path="res://assets/Dungeon_of_Logic_Split_Sprites/01_Auto_Cutouts/14_Provided_AssetPack/02_Properti_Ruangan/02_Properti_Ruangan_sprite_010.png" id="20_chair_tex"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="21_pause_menu"]
@@ -46,6 +47,11 @@ size = Vector2(71, 49)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plant"]
 size = Vector2(24, 84)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_n3syt"]
+resource_local_to_scene = true
+shader = ExtResource("19_n3syt")
+shader_parameter/hp_ratio = 1.0
 
 [node name="Level01" type="Node2D" unique_id=540246781]
 
@@ -310,20 +316,57 @@ switch_a = NodePath("../EnemySwitch1")
 switch_b = NodePath("../EnemySwitch2")
 
 [node name="Player" parent="." unique_id=193752736 instance=ExtResource("1_player")]
-position = Vector2(320, 290)
+position = Vector2(321, 296)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=27471093]
 script = ExtResource("6_hud_script")
 
 [node name="HUDControls" parent="HUD" unique_id=94824151 instance=ExtResource("hud_controls")]
 
-[editable path="HUD/HUDControls"]
-[editable path="HUD/HUDControls/CoinHUD"]
-[editable path="HUD/HUDControls/InventoryUI"]
-[editable path="HUD/TopPanel"]
-[editable path="PauseMenu"]
+[node name="TimerHUD" parent="HUD/HUDControls" index="0"]
+layout_mode = 3
+
+[node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
+anchors_preset = -1
+
+[node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
+anchors_preset = 1
+offset_left = -42.0
+offset_top = 43.0
+offset_right = -8.0
+offset_bottom = 77.0
+
+[node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
+anchors_preset = -1
+
+[node name="StatsLabel" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="1"]
+anchors_preset = -1
+
+[node name="FeedbackLabel" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="2"]
+anchors_preset = -1
+
+[node name="EmptyLabel" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="3"]
+anchors_preset = -1
+
+[node name="Scroll" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="4"]
+anchors_preset = -1
+
+[node name="CloseButton" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="5"]
+anchors_preset = -1
 
 [node name="TopPanel" parent="HUD" unique_id=945554323 instance=ExtResource("player_status_hud")]
+
+[node name="Artwork" parent="HUD/TopPanel" index="0" unique_id=377492605]
+material = SubResource("ShaderMaterial_n3syt")
+
+[node name="Health" parent="HUD/TopPanel/Artwork" index="0" unique_id=1832180232]
+anchors_preset = -1
+
+[node name="Attack" parent="HUD/TopPanel/Artwork" index="1" unique_id=2109004833]
+anchors_preset = -1
+
+[node name="Defense" parent="HUD/TopPanel/Artwork" index="2" unique_id=61512720]
+anchors_preset = -1
 
 [node name="DialogPanel" type="Panel" parent="HUD" unique_id=804250745]
 visible = false
@@ -344,3 +387,15 @@ text = "[MISI]: Buka gerbang AND -> kalahkan penjaga XOR & ambil loot -> nyalaka
 autowrap_mode = 2
 
 [node name="PauseMenu" parent="." unique_id=638892709 instance=ExtResource("21_pause_menu")]
+
+[node name="PauseButton" parent="PauseMenu" index="0"]
+offset_left = -43.0
+offset_top = 3.0
+offset_right = -9.0
+offset_bottom = 38.0
+
+[editable path="HUD/HUDControls"]
+[editable path="HUD/HUDControls/CoinHUD"]
+[editable path="HUD/HUDControls/InventoryUI"]
+[editable path="HUD/TopPanel"]
+[editable path="PauseMenu"]

@@ -280,7 +280,6 @@ interaction_hint_offset_x = 2.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 0
 enemy_scene = ExtResource("21_wolf_quiz")
 
 [node name="SwitchB" parent="." unique_id=1223797885 instance=ExtResource("10_sqcfr")]
@@ -291,7 +290,6 @@ interaction_hint_offset_x = 3.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 0
 enemy_scene = ExtResource("21_wolf_quiz")
 
 [node name="EnemySwitch1" parent="." unique_id=2006758851 instance=ExtResource("10_sqcfr")]
@@ -302,7 +300,6 @@ interaction_hint_offset_x = 1.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 0
 enemy_scene = ExtResource("21_wolf_quiz")
 
 [node name="EnemySwitch2" parent="." unique_id=1264615182 instance=ExtResource("10_sqcfr")]
@@ -312,18 +309,15 @@ state_label_vertical_offset = -42.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 0
 enemy_scene = ExtResource("21_wolf_quiz")
 
 [node name="TrapSwitchNOT" parent="." unique_id=953976300 instance=ExtResource("10_sqcfr")]
 position = Vector2(322, 169)
 switch_name = "Saklar NOT"
-is_active = true
 state_label_vertical_offset = -42.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
-quiz_enemy_damage_per_hit = 0
 enemy_scene = ExtResource("21_wolf_quiz")
 
 [node name="LogicTrap" parent="." unique_id=711624997 instance=ExtResource("11_wm1t4")]
@@ -332,6 +326,7 @@ position = Vector2(630, 347)
 [node name="LevelPortal" parent="." unique_id=877081842 instance=ExtResource("12_kcvq7")]
 position = Vector2(321, 42)
 target_scene = "res://scenes/level_boss_03.tscn"
+required_crystal_switches = Array[NodePath]([NodePath("../SwitchA"), NodePath("../SwitchB"), NodePath("../EnemySwitch1"), NodePath("../EnemySwitch2"), NodePath("../TrapSwitchNOT")])
 
 [node name="GuardActivationArea" type="Area2D" parent="."]
 position = Vector2(320, 148)

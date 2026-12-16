@@ -3,6 +3,8 @@ extends RefCounted
 const ANGEL_OF_HANHAN_ID := "angel_of_hanhan"
 const ANGEL_FRAME_DIRECTORY := "res://assets/Player/angel_of_hanhan"
 const ANGEL_CUSTOM_FRAME_DIRECTORY := "res://assets/Player/angel of hanhan/processed"
+const DARK_KNIGHT_SKIN_ID := "skin_dark_knight"
+const DARK_KNIGHT_FRAME_DIRECTORY := "res://assets/Player/dark_knight/processed"
 const HEROES := {
 	ANGEL_OF_HANHAN_ID: {
 		"name": "Angel of Hanhan",
@@ -46,8 +48,31 @@ const CUSTOM_ANIMATION_FILES := {
 	&"attack_2": ["attack_02.png"],
 	&"attack_3": ["attack_03.png"]
 }
+const DARK_KNIGHT_ANIMATIONS := {
+	&"idle": {"files": ["tampilan_kanan_01.png"], "speed": 1.0, "loop": false},
+	&"idle_side": {"files": ["tampilan_kanan_01.png"], "speed": 1.0, "loop": false},
+	&"idle_left": {"files": ["tampilan_kiri_01.png"], "speed": 1.0, "loop": false},
+	&"idle_up": {"files": ["tampilan_belakang_01.png"], "speed": 1.0, "loop": false},
+	&"walk": {"files": ["gerakan_01.png"], "speed": 2.0, "loop": true},
+	&"run": {"files": ["gerakan_01.png"], "speed": 2.0, "loop": true},
+	&"walk_left": {"files": ["tampilan_kiri_01.png"], "speed": 2.0, "loop": true},
+	&"walk_down": {"files": ["tampilan_kanan_01.png"], "speed": 2.0, "loop": true},
+	&"walk_up": {"files": ["tampilan_belakang_01.png"], "speed": 2.0, "loop": true},
+	&"fly": {"files": ["terbang_01.png"], "speed": 2.0, "loop": true},
+	&"fly_up": {"files": ["terbang_01.png"], "speed": 2.0, "loop": true},
+	&"fly_down": {"files": ["terbang_01.png"], "speed": 2.0, "loop": true},
+	&"attack_1": {"files": ["serangan_01.png"], "speed": 1.0, "loop": false},
+	&"attack_2": {"files": ["serangan_02.png"], "speed": 1.0, "loop": false},
+	&"attack_3": {"files": ["serangan_03.png"], "speed": 1.0, "loop": false},
+	&"attack_left_1": {"files": ["serangan_kiri_01.png"], "speed": 1.0, "loop": false},
+	&"attack_left_2": {"files": ["serangan_kiri_02.png"], "speed": 1.0, "loop": false},
+	&"attack_left_3": {"files": ["serangan_kiri_03.png"], "speed": 1.0, "loop": false},
+	&"hit": {"files": ["tampilan_kanan_01.png"], "speed": 1.0, "loop": false},
+	&"death": {"files": ["tampilan_kanan_01.png"], "speed": 1.0, "loop": false}
+}
 
 static var _angel_animation_frames: SpriteFrames
+static var _dark_knight_animation_frames: SpriteFrames
 
 static func get_playable_heroes() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -107,3 +132,29 @@ static func get_angel_animation_frames() -> SpriteFrames:
 				continue
 			_angel_animation_frames.add_frame(animation_name, texture)
 	return _angel_animation_frames
+
+static func get_dark_knight_animation_frames() -> SpriteFrames:
+	if _dark_knight_animation_frames:
+		return _dark_knight_animation_frames
+
+	_dark_knight_animation_frames = SpriteFrames.new()
+	if _dark_knight_animation_frames.has_animation(&"default"):
+		_dark_knight_animation_frames.remove_animation(&"default")
+	for animation_name in DARK_KNIGHT_ANIMATIONS:
+		var definition: Dictionary = DARK_KNIGHT_ANIMATIONS[animation_name]
+		_dark_knight_animation_frames.add_animation(animation_name)
+		_dark_knight_animation_frames.set_animation_speed(animation_name, float(definition["speed"]))
+		_dark_knight_animation_frames.set_animation_loop(animation_name, bool(definition["loop"]))
+		for file_name in definition["files"]:
+			var frame_path := DARK_KNIGHT_FRAME_DIRECTORY + "/" + String(file_name)
+			var texture := load(frame_path) as Texture2D
+			if texture == null:
+				push_error("Frame Dark Knight tidak dapat dimuat: " + frame_path)
+				continue
+			_dark_knight_animation_frames.add_frame(animation_name, texture)
+	return _dark_knight_animation_frames
+
+static func get_hero_animation_frames(hero_id: String) -> SpriteFrames:
+	if hero_id == ANGEL_OF_HANHAN_ID:
+		return get_angel_animation_frames()
+	return null

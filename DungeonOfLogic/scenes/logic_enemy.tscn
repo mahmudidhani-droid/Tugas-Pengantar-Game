@@ -9,7 +9,7 @@ radius = 14.0
 
 [node name="LogicEnemy" type="CharacterBody2D" unique_id=1345621408]
 collision_layer = 8
-collision_mask = 3
+collision_mask = 1
 script = ExtResource("1_enemy_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2134982024]

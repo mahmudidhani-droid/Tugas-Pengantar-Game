@@ -21,7 +21,7 @@ func _run() -> void:
 		push_error("Guard should wait until the player enters the marked area; activation area=%s" % guard.activation_area)
 		get_tree().quit(1)
 		return
-	var guard_texture := load("res://assets/pixel_art_maps_assets_pack/03_frozen_temple/penjaga_gerbang.png") as Texture2D
+	var guard_texture := load("res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/penjaga_gerbang/penjaga_gerbang.png") as Texture2D
 	if guard.sprite.texture != guard_texture:
 		push_error("Level 3 gate guard sprite was not replaced")
 		get_tree().quit(1)
@@ -57,7 +57,8 @@ func _run() -> void:
 		get_tree().quit(1)
 		return
 	left_wolf.set_physics_process(false)
-	var wolf_texture := load("res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es.png") as Texture2D
+	var wolf_texture := load("res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es_dan_penjaga_gerbang/serigala_es/serigala_es.png") as Texture2D
+	var quiz_wolf_texture := load("res://assets/pixel_art_maps_assets_pack/03_frozen_temple/serigala_es.png") as Texture2D
 	if left_wolf.position != Vector2(112, 208) or right_wolf.position != Vector2(503, 208):
 		push_error("Moving wolves should start at their visible, unmarked positions")
 		get_tree().quit(1)
@@ -90,7 +91,7 @@ func _run() -> void:
 		push_error("Wrong-answer wolf should spawn with 50 HP and no damage cap")
 		get_tree().quit(1)
 		return
-	if quiz_wolf.sprite.texture != wolf_texture or quiz_wolf.sprite.scale != Vector2(0.09, 0.09):
+	if quiz_wolf.sprite.texture != quiz_wolf_texture or quiz_wolf.sprite.scale != Vector2(0.09, 0.09):
 		push_error("Wrong-answer wolf should use the visible small wolf sprite")
 		get_tree().quit(1)
 		return
@@ -122,7 +123,8 @@ func _run() -> void:
 	player.global_position = left_wolf.global_position + Vector2(0.0, 15.0)
 	var hp_before_wolf_attack := player.current_hp
 	left_wolf.set("attack_cooldown", 0.0)
-	left_wolf.call("_physics_process", 0.016)
+	for _i in range(25):
+		left_wolf.call("_physics_process", 0.016)
 	if player.current_hp != hp_before_wolf_attack - 10:
 		push_error("Wolf should deal exactly 10 damage per attack")
 		get_tree().quit(1)

@@ -1,0 +1,51 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/dark_castle_gatekeeper.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/Penjaga_gerbang/tampilan1.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/Penjaga_gerbang/jalan_kanan_kiri1.png" id="3_walk"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/Penjaga_gerbang/serangan1.png" id="4_melee1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/Penjaga_gerbang/serangan2.png" id="5_melee2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/Penjaga_gerbang/serangan_jauh.png" id="6_ranged"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/Penjaga_gerbang/tanda_target.png" id="7_target"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/Penjaga_gerbang/bola_sihir.png" id="8_orb"]
+[ext_resource type="Texture2D" path="res://assets/pixel_art_maps_assets_pack/02_dark_castle/monster_penjaga_gerbang/Penjaga_gerbang/ledakan_sihir.png" id="9_explosion"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 14.0
+
+[node name="DarkCastleGatekeeper" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_script")
+display_name = "PENJAGA GERBANG"
+max_hp = 200
+melee_damage = 20
+ranged_damage = 15
+melee_range = 38.0
+melee_interval = 1.0
+ranged_cooldown_duration = 3.0
+display_height = 48.0
+idle_frame = ExtResource("2_idle")
+walk_frame = ExtResource("3_walk")
+melee_frames = Array[Texture2D]([ExtResource("4_melee1"), ExtResource("5_melee2")])
+ranged_cast_frame = ExtResource("6_ranged")
+target_marker_texture = ExtResource("7_target")
+magic_orb_texture = ExtResource("8_orb")
+explosion_texture = ExtResource("9_explosion")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.347826, 0.347826)
+texture = ExtResource("2_idle")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="StatusLabel" type="Label" parent="."]
+offset_left = -64.0
+offset_top = -42.0
+offset_right = 64.0
+offset_bottom = -22.0
+theme_override_font_sizes/font_size = 6
+text = "[PENJAGA GERBANG]
+HP: 200/200"
+horizontal_alignment = 1

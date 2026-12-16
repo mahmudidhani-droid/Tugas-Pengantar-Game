@@ -1,17 +1,21 @@
 extends Node2D
 
 const LOOT_TABLE := preload("res://scripts/loot_table.gd")
+const SKIN_TINT_SHADER := preload("res://scripts/skin_attack_tint.gdshader")
 
 @export var unarmed_effect: Texture2D
 @export var slash_effect: Texture2D
 @export var thrust_effect: Texture2D
 @export var cast_effect: Texture2D
 
+var skin_effect_material: ShaderMaterial
+
 @onready var effect: Sprite2D = $Effect
+@onready var default_effect_material: Material = effect.material
 @onready var grip: Node2D = $Grip
 @onready var weapon_sprite: Sprite2D = $Grip/Weapon
 
-func play(weapon: Dictionary, direction: Vector2, duration: float) -> Tween:
+func play(weapon: Dictionary, direction: Vector2, duration: float, tint: Color = Color.WHITE) -> Tween:
 	rotation = direction.angle()
 	weapon_sprite.texture = weapon.get("icon")
 	weapon_sprite.visible = weapon_sprite.texture != null
@@ -24,6 +28,13 @@ func play(weapon: Dictionary, direction: Vector2, duration: float) -> Tween:
 	grip.rotation_degrees = 0.0
 	effect.position = Vector2(24, 0)
 	effect.modulate.a = 0.9
+	effect.material = default_effect_material
+	if tint != Color.WHITE:
+		if skin_effect_material == null:
+			skin_effect_material = ShaderMaterial.new()
+			skin_effect_material.shader = SKIN_TINT_SHADER
+		skin_effect_material.set_shader_parameter(&"effect_color", tint)
+		effect.material = skin_effect_material
 
 	var animation := create_tween().set_parallel()
 	match weapon.get("attack_motion", LOOT_TABLE.AttackMotion.UNARMED):

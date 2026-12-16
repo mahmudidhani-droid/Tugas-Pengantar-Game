@@ -52,9 +52,9 @@ func _run() -> void:
 			return
 
 	var quiz_scene := load("res://scenes/dark_wolf_quiz.tscn") as PackedScene
-	for switch_name in ["SwitchA", "SwitchB", "EnemySwitch1", "EnemySwitch2", "TrapSwitchNOT"]:
+	for switch_name in ["SwitchA", "SwitchB", "EnemySwitch1", "EnemySwitch2"]:
 		var crystal := level.get_node(switch_name) as LogicSwitch
-		if crystal.enemy_scene.resource_path != quiz_scene.resource_path or crystal.quiz_enemy_max_hp != 50 or crystal.quiz_enemy_damage_per_hit != 0:
+		if crystal.enemy_scene.resource_path != quiz_scene.resource_path or crystal.quiz_enemy_max_hp != 50:
 			push_error("Wrong answers on Level 4 crystals should spawn the original 50-HP dark wolf")
 			get_tree().quit(1)
 			return

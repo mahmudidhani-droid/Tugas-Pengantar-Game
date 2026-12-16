@@ -84,7 +84,7 @@ const CHARACTER_ITEMS := {
 		"type": "skin",
 		"default_owned": true,
 		"icon": "res://assets/Player/knight_shop_front.tres",
-		"views": "res://assets/Player/knight_shop_directions.tres"
+		"views": "res://assets/Player/knight_directions.tres"
 	},
 	"skin_paladin": {
 		"name": "Paladin Skin",
@@ -103,7 +103,7 @@ const CHARACTER_ITEMS := {
 		"defense": 15,
 		"type": "skin",
 		"default_owned": false,
-		"icon": "res://assets/Player/dark_knight_front.tres",
+		"icon": "res://assets/Player/dark_knight/processed/tampilan_kanan_01.png",
 		"views": "res://assets/Player/dark_knight_directions.tres"
 	},
 	"skin_mage_knight": {
