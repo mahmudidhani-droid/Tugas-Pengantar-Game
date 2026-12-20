@@ -57,6 +57,7 @@ func _start_run(run_id: String) -> void:
 	_completion_time_msec = 0
 	_completion_reward_coins = 0
 	_completion_reward_claimed = false
+	QuizDatabase.begin_level_session(run_id.trim_prefix("level_").to_int())
 	time_updated.emit(0)
 
 func _get_run_id(scene_path: String) -> String:

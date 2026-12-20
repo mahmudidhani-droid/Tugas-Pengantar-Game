@@ -281,6 +281,11 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("21_wolf_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
+crystal_dim_size = Vector2(24, 33)
+crystal_dim_offset = Vector2(0, -11)
+inactive_badge_offset = Vector2(1.4, -44)
 
 [node name="SwitchB" parent="." unique_id=1223797885 instance=ExtResource("10_sqcfr")]
 position = Vector2(577, 286)
@@ -291,6 +296,11 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("21_wolf_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
+crystal_dim_size = Vector2(24, 33)
+crystal_dim_offset = Vector2(0, -11)
+inactive_badge_offset = Vector2(1.4, -44)
 
 [node name="EnemySwitch1" parent="." unique_id=2006758851 instance=ExtResource("10_sqcfr")]
 position = Vector2(77, 97)
@@ -301,6 +311,11 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("21_wolf_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
+crystal_dim_size = Vector2(24, 33)
+crystal_dim_offset = Vector2(0, -11)
+inactive_badge_offset = Vector2(1.4, -44)
 
 [node name="EnemySwitch2" parent="." unique_id=1264615182 instance=ExtResource("10_sqcfr")]
 position = Vector2(569, 105)
@@ -310,6 +325,11 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("21_wolf_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
+crystal_dim_size = Vector2(24, 33)
+crystal_dim_offset = Vector2(0, -11)
+inactive_badge_offset = Vector2(1.4, -44)
 
 [node name="TrapSwitchNOT" parent="." unique_id=953976300 instance=ExtResource("10_sqcfr")]
 position = Vector2(322, 169)
@@ -319,6 +339,11 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("21_wolf_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
+crystal_dim_size = Vector2(24, 33)
+crystal_dim_offset = Vector2(0, -11)
+inactive_badge_offset = Vector2(1.4, -44)
 
 [node name="LogicTrap" parent="." unique_id=711624997 instance=ExtResource("11_wm1t4")]
 position = Vector2(630, 347)

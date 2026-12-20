@@ -1,156 +1,200 @@
 extends Node
 
-const LEVEL_SCENES: Array[String] = [
+const LEVEL_PATHS := [
 	"res://scenes/level_02.tscn",
 	"res://scenes/level_03.tscn",
 	"res://scenes/level_04.tscn",
 	"res://scenes/level_05.tscn"
 ]
-const CRYSTAL_NAMES: Array[String] = [
-	"SwitchA",
-	"SwitchB",
-	"EnemySwitch1",
-	"EnemySwitch2",
-	"TrapSwitchNOT"
-]
+const CRYSTALS := ["SwitchA", "SwitchB", "EnemySwitch1", "EnemySwitch2", "TrapSwitchNOT"]
+const CATEGORY := {2: "Logika Dasar", 3: "Logika Menengah", 4: "Logika Lanjutan", 5: "Logika Tantangan"}
 
 func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var save_manager := get_node("/root/SaveManager")
-	var test_scene_path := get_tree().current_scene.scene_file_path
-	for crystal_name in CRYSTAL_NAMES:
-		var reward_id := "%s::%s" % [test_scene_path, crystal_name]
-		if not save_manager.claimed_crystal_reward_ids.has(reward_id):
-			save_manager.claimed_crystal_reward_ids.append(reward_id)
-
-	for level_scene_path in LEVEL_SCENES:
-		var expected_crystals: Array[String] = CRYSTAL_NAMES
-		if level_scene_path == "res://scenes/level_04.tscn":
-			expected_crystals = ["SwitchA", "EnemySwitch1", "EnemySwitch2"]
-		var level_number := level_scene_path.get_file().get_basename().right(2).to_int()
-		var seen_questions := {}
-		var level := (load(level_scene_path) as PackedScene).instantiate()
+	for level_path in LEVEL_PATHS:
+		var level_no: int = String(level_path).get_file().get_basename().right(2).to_int()
+		if not _validate_bank(level_no):
+			return
+		QuizDatabase.begin_level_session(level_no)
+		var needed: Array = CRYSTALS.duplicate()
+		if level_no == 4:
+			needed = ["SwitchA", "EnemySwitch1", "EnemySwitch2"]
+		var level := (load(level_path) as PackedScene).instantiate()
 		get_tree().root.add_child(level)
 		await get_tree().process_frame
-		level.get_node("HUD").queue_free()
+		var hud := level.get_node_or_null("HUD")
+		if hud:
+			hud.queue_free()
 		await get_tree().process_frame
-
 		var portal := level.get_node("LevelPortal") as LevelPortal
-		if portal.required_crystal_switches.size() != expected_crystals.size():
-			_fail("%s must gate its boss portal on all %d quiz crystals" % [level_scene_path, expected_crystals.size()])
-			return
-		if portal.are_required_crystals_active():
-			_fail("%s boss portal should start locked" % level_scene_path)
+		if portal.required_crystal_switches.size() != needed.size() or portal.are_required_crystals_active():
+			_fail("Level %d crystal gate setup changed" % level_no)
 			return
 
-		# Alternate crystals and consume both the authored cards and generated retries.
-		for index in range(30):
-			var crystal := level.get_node(expected_crystals[index % expected_crystals.size()]) as LogicSwitch
-			var question := _request_question(crystal)
-			if not _check_new_question(question, level_number, seen_questions):
+		var answered := {}
+		var first := level.get_node(needed[0]) as LogicSwitch
+		var missed := {}
+		var q: Dictionary
+		var qid: String
+		for _i in range(4):
+			q = _request(first)
+			if not _validate_question(q, level_no):
 				return
-			crystal.cancel_quiz(String(question["id"]))
+			qid = String(q.id)
+			if missed.has(qid):
+				_fail("A missed question repeated on the same crystal at level %d" % level_no)
+				return
+			missed[qid] = true
+			if _i == 0:
+				first.resolve_quiz(qid, false)
+				if not first.is_locked or first.guard_instance_id == 0:
+					_fail("Wrong answer did not lock the crystal and spawn its guard at level %d" % level_no)
+					return
+				var guard := instance_from_id(first.guard_instance_id) as Node
+				if guard == null:
+					_fail("Wrong-answer guard could not be found at level %d" % level_no)
+					return
+				guard.queue_free()
+				await get_tree().process_frame
+				if first.is_locked:
+					_fail("Crystal did not unlock after the wrong-answer guard left at level %d" % level_no)
+					return
+			else:
+				first.cancel_quiz(qid)
+		q = _request(first)
+		if not _validate_question(q, level_no):
+			return
+		qid = String(q.id)
+		if missed.has(qid):
+			_fail("A missed question returned to the same crystal at level %d" % level_no)
+			return
+		first.resolve_quiz(qid, true)
+		answered[qid] = true
+		if not QuizDatabase.was_answered_in_level(qid):
+			_fail("Correct answer was not recorded for level %d" % level_no)
+			return
 
-		for index in range(expected_crystals.size()):
-			var crystal := level.get_node(expected_crystals[index]) as LogicSwitch
-			if not crystal.use_quiz_mode or crystal.is_active or crystal.quiz_passed:
-				_fail("%s should require a fresh quiz for %s on every visit" % [level_scene_path, crystal.name])
+		for i in range(1, needed.size()):
+			var crystal := level.get_node(needed[i]) as LogicSwitch
+			q = _request(crystal)
+			if not _validate_question(q, level_no):
 				return
-			var question := _request_question(crystal)
-			if not _check_new_question(question, level_number, seen_questions):
+			qid = String(q.id)
+			if answered.has(qid):
+				_fail("A correctly answered question repeated at level %d" % level_no)
 				return
-
-			crystal.resolve_quiz(String(question["id"]), true)
-			if not crystal.is_active or not crystal.quiz_passed:
-				_fail("%s did not activate after the correct answer at %s" % [level_scene_path, crystal.name])
-				return
+			crystal.resolve_quiz(qid, true)
+			answered[qid] = true
 			var progress := portal.get_crystal_activation_progress()
-			if progress.x != index + 1 or progress.y != expected_crystals.size():
-				_fail("%s portal reported incorrect crystal progress: %s/%s" % [level_scene_path, progress.x, progress.y])
+			if progress.x != i + 1 or progress.y != needed.size():
+				_fail("Crystal gate progress is incorrect at level %d" % level_no)
 				return
-			if portal.are_required_crystals_active() != (index == expected_crystals.size() - 1):
-				_fail("%s portal unlocked before all crystals were answered" % level_scene_path)
+			if portal.are_required_crystals_active() != (i == needed.size() - 1):
+				_fail("Portal unlock timing is incorrect at level %d" % level_no)
 				return
 
 		level.queue_free()
 		await get_tree().process_frame
-
-		var boss_path := "res://scenes/level_boss_%02d.tscn" % level_number
-		var boss_room := (load(boss_path) as PackedScene).instantiate()
-		get_tree().root.add_child(boss_room)
-		boss_room.get_node("HUD").queue_free()
+		var boss_path := "res://scenes/level_boss_%02d.tscn" % level_no
+		var boss := (load(boss_path) as PackedScene).instantiate()
+		get_tree().root.add_child(boss)
 		await get_tree().process_frame
-		for index in range(30):
-			var crystal := boss_room.get_node("SwitchA" if index % 2 == 0 else "SwitchB") as LogicSwitch
-			var question := _request_question(crystal)
-			if not _check_new_question(question, level_number, seen_questions):
-				return
-			crystal.cancel_quiz(String(question["id"]))
-		boss_room.queue_free()
+		hud = boss.get_node_or_null("HUD")
+		if hud:
+			hud.queue_free()
+		await get_tree().process_frame
+		var boss_crystal := boss.get_node("SwitchA") as LogicSwitch
+		var boss_q := _request(boss_crystal)
+		if not _validate_question(boss_q, level_no):
+			return
+		if answered.has(String(boss_q.id)):
+			_fail("Boss reused a correctly answered level-%d question" % level_no)
+			return
+		boss_crystal.cancel_quiz(String(boss_q.id))
+		var boss_q2 := _request(boss_crystal)
+		if not _validate_question(boss_q2, level_no):
+			return
+		if String(boss_q.id) == String(boss_q2.id):
+			_fail("Boss repeated an unanswered question on the same crystal at level %d" % level_no)
+			return
+		boss_crystal.cancel_quiz(String(boss_q2.id))
+		boss.queue_free()
 		await get_tree().process_frame
 
-		var replay := (load(level_scene_path) as PackedScene).instantiate()
+		var replay := (load(level_path) as PackedScene).instantiate()
 		get_tree().root.add_child(replay)
 		await get_tree().process_frame
-		replay.get_node("HUD").queue_free()
+		hud = replay.get_node_or_null("HUD")
+		if hud:
+			hud.queue_free()
 		await get_tree().process_frame
-		var replay_portal := replay.get_node("LevelPortal") as LevelPortal
-		if replay_portal.are_required_crystals_active():
-			_fail("%s replay incorrectly reused prior crystal progress" % level_scene_path)
+		var replay_crystal := replay.get_node(needed[0]) as LogicSwitch
+		var seen := {}
+		for _i in range(20):
+			q = QuizDatabase.draw_for_room(replay, replay_crystal)
+			if not _validate_question(q, level_no):
+				return
+			qid = String(q.id)
+			if seen.has(qid):
+				_fail("Level replay repeated a question on one crystal at level %d" % level_no)
+				return
+			seen[qid] = true
+		if seen.size() != 20 or not QuizDatabase.draw_for_room(replay, replay_crystal).is_empty():
+			_fail("Level %d replay did not reset to its 20-question bank" % level_no)
 			return
-		for crystal_name in expected_crystals:
-			var crystal := replay.get_node(crystal_name) as LogicSwitch
-			if crystal.is_active or crystal.quiz_passed:
-				_fail("%s replay skipped the quiz at %s" % [level_scene_path, crystal.name])
-				return
-			var replay_question := _request_question(crystal)
-			if replay_question.is_empty():
-				_fail("%s replay did not provide another question at %s" % [level_scene_path, crystal.name])
-				return
-			crystal.cancel_quiz(String(replay_question["id"]))
-
 		replay.queue_free()
 		await get_tree().process_frame
 
-	print("Unique room and boss quiz draws, retries, level timers and portal replay passed")
+	print("PDF banks, random retry rules, boss reuse and level-session reset passed")
 	get_tree().quit(0)
 
-func _request_question(crystal: LogicSwitch) -> Dictionary:
-	var captured_question: Array[Dictionary] = [{}]
-	crystal.quiz_requested.connect(
-		func(_source: Node, question: Dictionary) -> void:
-			captured_question[0] = question,
-		CONNECT_ONE_SHOT
-	)
-	crystal.interact()
-	return captured_question[0]
-
-func _check_new_question(question: Dictionary, level_number: int, seen_questions: Dictionary) -> bool:
-	if question.is_empty() or not String(question["id"]).begins_with("level_%d_" % level_number):
-		_fail("Level %d returned a missing question or used another level's bank" % level_number)
+func _validate_bank(level_no: int) -> bool:
+	if not QuizDatabase.QUESTION_CATEGORIES.has(level_no) or QuizDatabase.QUESTION_CATEGORIES[level_no] != CATEGORY[level_no]:
+		_fail("Incorrect category mapping at level %d" % level_no)
 		return false
-	var id := String(question["id"])
-	var prompt := String(question["question"])
-	if seen_questions.has(id) or seen_questions.has(prompt):
-		_fail("Level %d repeated question %s" % [level_number, id])
+	var bank: Array = QuizDatabase.QUESTION_BANKS[level_no]
+	if bank.size() != 20:
+		_fail("Level %d does not have exactly 20 PDF questions" % level_no)
 		return false
-	var options: Array = question["options"]
-	var correct_answer := int(question["correct_answer"])
-	if options.size() != 4 or correct_answer < 0 or correct_answer >= options.size():
-		_fail("Question %s has an invalid set of options" % id)
-		return false
-	for option in options:
-		if options.count(option) != 1:
-			_fail("Question %s repeated an answer option" % id)
+	for entry in bank:
+		if entry.size() != 5:
+			_fail("Level %d has a question without four choices" % level_no)
 			return false
-	if not is_equal_approx(float(question["time_limit"]), 15.0 + 5.0 * (level_number - 2)):
-		_fail("Level %d used the wrong quiz time" % level_number)
-		return false
-	seen_questions[id] = true
-	seen_questions[prompt] = true
 	return true
+
+func _validate_question(q: Dictionary, level_no: int) -> bool:
+	if q.is_empty():
+		_fail("No question available at level %d" % level_no)
+		return false
+	var qid := String(q.id)
+	if not qid.begins_with("level_%d_pdf_" % level_no):
+		_fail("Question came from the wrong level bank: %s" % qid)
+		return false
+	var index := qid.get_slice("_", 3).to_int() - 1
+	var entry: Array = QuizDatabase.QUESTION_BANKS[level_no][index]
+	var options: Array = q.options
+	if String(q.question) != String(entry[0]) or options.size() != 4:
+		_fail("Question did not match the PDF bank at level %d" % level_no)
+		return false
+	if String(options[int(q.correct_answer)]) != String(entry[1]):
+		_fail("Correct option is incorrect for %s" % qid)
+		return false
+	var actual_options: Array = options.duplicate()
+	var expected_options: Array = entry.slice(1)
+	actual_options.sort()
+	expected_options.sort()
+	if actual_options != expected_options:
+		_fail("Answer choices do not match the PDF bank for %s" % qid)
+		return false
+	return is_equal_approx(float(q.time_limit), 15.0 + 5.0 * float(level_no - 2))
+
+func _request(crystal: LogicSwitch) -> Dictionary:
+	var captured: Array[Dictionary] = [{}]
+	crystal.quiz_requested.connect(func(_source: Node, question: Dictionary) -> void: captured[0] = question, CONNECT_ONE_SHOT)
+	crystal.interact()
+	return captured[0]
 
 func _fail(message: String) -> void:
 	push_error(message)

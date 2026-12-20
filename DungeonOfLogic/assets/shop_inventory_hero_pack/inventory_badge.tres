@@ -1,6 +1,6 @@
-[gd_resource type="AtlasTexture" format=3]
+[gd_resource type="AtlasTexture" format=3 uid="uid://columxvh4fhnh"]
 
-[ext_resource type="Texture2D" path="res://assets/shop_inventory_hero_pack/Blue pixel backpack sprite.png" id="1_backpack"]
+[ext_resource type="Texture2D" uid="uid://7he6pverbaxu" path="res://assets/shop_inventory_hero_pack/Blue pixel backpack sprite.png" id="1_backpack"]
 
 [resource]
 atlas = ExtResource("1_backpack")

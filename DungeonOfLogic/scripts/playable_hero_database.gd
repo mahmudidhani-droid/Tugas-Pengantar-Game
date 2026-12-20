@@ -12,6 +12,7 @@ const HEROES := {
 		"max_hp": 300,
 		"attack_damage": 60,
 		"defense": 50,
+		"weapon_name": "Holy Sword",
 		"portrait": ANGEL_FRAME_DIRECTORY + "/angel_of_hanhan_portrait.png",
 		"free": true
 	}

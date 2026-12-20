@@ -329,13 +329,6 @@ layout_mode = 3
 [node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
 anchors_preset = -1
 
-[node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
-anchors_preset = 1
-offset_left = -42.0
-offset_top = 43.0
-offset_right = -8.0
-offset_bottom = 77.0
-
 [node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
 anchors_preset = -1
 
@@ -387,12 +380,6 @@ text = "[MISI]: Buka gerbang AND -> kalahkan penjaga XOR & ambil loot -> nyalaka
 autowrap_mode = 2
 
 [node name="PauseMenu" parent="." unique_id=638892709 instance=ExtResource("21_pause_menu")]
-
-[node name="PauseButton" parent="PauseMenu" index="0"]
-offset_left = -43.0
-offset_top = 3.0
-offset_right = -9.0
-offset_bottom = 38.0
 
 [editable path="HUD/HUDControls"]
 [editable path="HUD/HUDControls/CoinHUD"]

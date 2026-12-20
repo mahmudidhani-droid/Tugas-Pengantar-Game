@@ -243,9 +243,15 @@ func _on_switch_quiz_requested(switch_node: Node, question: Dictionary) -> void:
 	var title_scale := minf(1.0, (quiz_title.size.x - 12.0) / title_width)
 	quiz_title.add_theme_font_size_override("font_size", maxi(1, floori(QUIZ_TITLE_FONT_SIZE * title_scale)))
 	quiz_question.text = String(question["question"])
+	var q_len := quiz_question.text.length()
+	var q_font_size := 21 if q_len <= 95 else (17 if q_len <= 125 else 15)
+	quiz_question.add_theme_font_size_override("font_size", q_font_size)
 	var options: Array = question["options"]
 	for index in range(quiz_answer_buttons.size()):
-		quiz_answer_buttons[index].text = "%s. %s" % [ANSWER_LETTERS[index], String(options[index])]
+		var opt_text := "%s. %s" % [ANSWER_LETTERS[index], String(options[index])]
+		quiz_answer_buttons[index].text = opt_text
+		var opt_font_size := 16 if opt_text.length() <= 34 else (13 if opt_text.length() <= 54 else 11)
+		quiz_answer_buttons[index].add_theme_font_size_override("font_size", opt_font_size)
 
 	var level_time_limit := float(question.get("time_limit", 15.0))
 	quiz_timer.wait_time = source.quiz_time_limit if source.quiz_time_limit > 0.0 else level_time_limit

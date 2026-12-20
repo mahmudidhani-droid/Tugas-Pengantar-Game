@@ -5,7 +5,7 @@ enum SkeletonState { CHASE, ATTACK }
 
 @export var display_name: String = "SKELETON"
 @export var max_hp: int = 50
-@export var contact_damage: int = 10
+@export var contact_damage: int = 5
 @export var move_speed: float = 46.0
 @export var attack_range: float = 26.0
 @export var attack_cooldown_duration: float = 0.5

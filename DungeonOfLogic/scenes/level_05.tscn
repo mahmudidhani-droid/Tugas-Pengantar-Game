@@ -360,6 +360,8 @@ interaction_hint_offset_x = 2.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="SwitchB" parent="." unique_id=1223797885 instance=ExtResource("10_2ddyq")]
 position = Vector2(538, 217)
@@ -369,6 +371,8 @@ interaction_hint_offset_x = 3.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="EnemySwitch1" parent="." unique_id=2006758851 instance=ExtResource("10_2ddyq")]
 position = Vector2(95, 55)
@@ -378,6 +382,8 @@ interaction_hint_offset_x = 1.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="EnemySwitch2" parent="." unique_id=1264615182 instance=ExtResource("10_2ddyq")]
 position = Vector2(541, 58)
@@ -386,6 +392,8 @@ state_label_vertical_offset = -42.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="TrapSwitchNOT" parent="." unique_id=953976300 instance=ExtResource("10_2ddyq")]
 position = Vector2(319, 195)
@@ -394,6 +402,8 @@ state_label_vertical_offset = -42.0
 show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="LogicTrap" parent="." unique_id=711624997 node_paths=PackedStringArray("control_switch") instance=ExtResource("11_h5pxr")]
 position = Vector2(2, 494)
@@ -444,22 +454,11 @@ script = ExtResource("15_pphmj")
 [node name="TimerHUD" parent="HUD/HUDControls" index="0"]
 layout_mode = 3
 
-[node name="ElapsedTime" parent="HUD/HUDControls/TimerHUD" index="1"]
-offset_top = 9.0
-offset_bottom = 30.0
-
 [node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
 anchors_preset = -1
 
 [node name="InventoryUI" parent="HUD/HUDControls" index="2"]
 layer = 21
-
-[node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
-anchors_preset = 1
-offset_left = -38.0
-offset_top = 37.0
-offset_right = -4.0
-offset_bottom = 71.0
 
 [node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
 anchors_preset = -1

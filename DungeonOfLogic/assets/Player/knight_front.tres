@@ -1,6 +1,6 @@
-[gd_resource type="AtlasTexture" load_steps=2 format=3]
+[gd_resource type="AtlasTexture" format=3 uid="uid://b8e0ac7rses67"]
 
-[ext_resource type="Texture2D" path="res://assets/Player/Four blue-haired chibi knight sprites.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://cr6oxq3r143hh" path="res://assets/Player/Four blue-haired chibi knight sprites.png" id="1_sheet"]
 
 [resource]
 atlas = ExtResource("1_sheet")

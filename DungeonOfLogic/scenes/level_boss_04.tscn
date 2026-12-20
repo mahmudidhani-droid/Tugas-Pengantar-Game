@@ -111,6 +111,8 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("6_reaper")
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="SwitchB" parent="." unique_id=605604554 instance=ExtResource("3_uqq8s")]
 position = Vector2(490, 153)
@@ -119,6 +121,8 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("6_reaper")
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="LogicBoss" parent="." unique_id=1219752683 node_paths=PackedStringArray("switch_a", "switch_b") instance=ExtResource("4_reaper_boss")]
 position = Vector2(320, 168)
@@ -136,19 +140,8 @@ script = ExtResource("7_3okxw")
 [node name="TimerHUD" parent="HUD/HUDControls" index="0"]
 layout_mode = 3
 
-[node name="ElapsedTime" parent="HUD/HUDControls/TimerHUD" index="1"]
-offset_top = 9.0
-offset_bottom = 30.0
-
 [node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
 anchors_preset = -1
-
-[node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
-anchors_preset = 1
-offset_left = -39.0
-offset_top = 37.0
-offset_right = -5.0
-offset_bottom = 71.0
 
 [node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
 anchors_preset = -1
@@ -200,12 +193,6 @@ text = "[BOSS BATTLE]: Nyalakan kedua kristal ungu (Input A AND Input B) untuk m
 autowrap_mode = 2
 
 [node name="PauseMenu" parent="." unique_id=1096508563 instance=ExtResource("8_xwvfg")]
-
-[node name="PauseButton" parent="PauseMenu" index="0"]
-offset_left = -41.0
-offset_top = 0.0
-offset_right = -7.0
-offset_bottom = 35.0
 
 [editable path="HUD/HUDControls"]
 [editable path="HUD/HUDControls/CoinHUD"]

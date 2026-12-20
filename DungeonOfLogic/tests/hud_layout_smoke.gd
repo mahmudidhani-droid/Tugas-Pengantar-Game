@@ -24,24 +24,23 @@ func _run() -> void:
 
 		var timer_hud := level.get_node("HUD/HUDControls/TimerHUD") as Control
 		var coin_hud := level.get_node("HUD/HUDControls/CoinHUD") as Control
-		var inventory_ui := level.get_node("HUD/HUDControls/InventoryUI") as CanvasLayer
-		var inventory_button := inventory_ui.get_node("OpenButton") as Button
+		var inventory_button := level.get_node_or_null("HUD/HUDControls/InventoryUI/OpenButton") as Button
+		if inventory_button == null:
+			push_error("Inventory button is missing in " + scene_path)
+			get_tree().quit(1)
+			return
 		var pause_button := level.get_node("PauseMenu/PauseButton") as TextureButton
 		var timer_artwork := timer_hud.get_node("TimerArtwork") as TextureRect
 		var timer_label := timer_hud.get_node("ElapsedTime") as Label
-		var coin_rect := coin_hud.get_global_rect()
-		var inventory_rect := inventory_button.get_global_rect()
-		var timer_rect := timer_hud.get_global_rect()
-		var pause_rect := pause_button.get_global_rect()
-		var timer_label_rect := timer_label.get_global_rect()
+		var coin_rect := _viewport_rect(coin_hud)
+		var inventory_rect := _viewport_rect(inventory_button)
+		var timer_rect := _viewport_rect(timer_hud)
+		var pause_rect := _viewport_rect(pause_button)
+		var timer_label_rect := _viewport_rect(timer_label)
 		var timer_atlas := timer_artwork.texture as AtlasTexture
 		var pause_atlas := pause_button.texture_normal as AtlasTexture
 		if coin_rect.intersects(timer_rect):
 			push_error("Coin and timer HUD overlap in " + scene_path)
-			get_tree().quit(1)
-			return
-		if inventory_ui == null or inventory_ui.get_node_or_null("OpenButton") == null:
-			push_error("Inventory button should be present in the editable HUD scene: " + scene_path)
 			get_tree().quit(1)
 			return
 		if timer_atlas == null or pause_atlas == null:
@@ -56,12 +55,28 @@ func _run() -> void:
 			push_error("Pause button should show the pause region from the timer strip")
 			get_tree().quit(1)
 			return
-		var pause_center_x := pause_rect.position.x + pause_rect.size.x / 2.0
-		var inventory_center_x := inventory_rect.position.x + inventory_rect.size.x / 2.0
-		var timer_text_center_x := timer_label_rect.position.x + timer_label_rect.size.x / 2.0 - timer_rect.position.x
-		var timer_text_center_y := timer_label_rect.position.y + timer_label_rect.size.y / 2.0 - timer_rect.position.y
-		if not is_equal_approx(timer_text_center_x, 74.0) or not is_equal_approx(timer_text_center_y, 17.5) or not is_equal_approx(timer_rect.position.x - coin_rect.end.x, 8.0) or not is_equal_approx(pause_rect.position.x - timer_rect.end.x, 8.0) or not is_equal_approx(pause_center_x, inventory_center_x) or not is_equal_approx(pause_rect.size.x, 34.0) or not is_equal_approx(pause_rect.size.y, 35.0):
-			push_error("Timer and visible Pause button are not aligned in " + scene_path)
+		var timer_text_center := timer_label_rect.get_center() - timer_rect.position
+		if not timer_text_center.is_equal_approx(Vector2(74.0, 17.5)):
+			push_error("Timer text is off center in " + scene_path)
+			get_tree().quit(1)
+			return
+		var coin_timer_gap := timer_rect.position.x - coin_rect.end.x
+		var timer_pause_gap := pause_rect.position.x - timer_rect.end.x
+		if not is_equal_approx(coin_timer_gap, 8.0) or not is_equal_approx(timer_pause_gap, 8.0):
+			push_error("Coin, Timer, and Pause spacing is uneven in " + scene_path)
+			get_tree().quit(1)
+			return
+		if not is_equal_approx(pause_rect.position.y, timer_rect.position.y) or not pause_rect.size.is_equal_approx(Vector2(34.0, 35.0)):
+			push_error("Pause button position or size does not match the timer row in " + scene_path)
+			get_tree().quit(1)
+			return
+		var inventory_gap := inventory_rect.position.y - pause_rect.end.y
+		if not is_equal_approx(pause_rect.get_center().x, inventory_rect.get_center().x) or inventory_gap < 4.0:
+			push_error("Inventory button %s needs at least 4 px below Pause %s in %s" % [inventory_rect, pause_rect, scene_path])
+			get_tree().quit(1)
+			return
+		if not get_viewport().get_visible_rect().encloses(inventory_rect):
+			push_error("Inventory button is clipped by the viewport in " + scene_path)
 			get_tree().quit(1)
 			return
 
@@ -70,3 +85,6 @@ func _run() -> void:
 
 	print("Timer, coin, and pause HUD layout smoke test passed")
 	get_tree().quit(0)
+
+func _viewport_rect(control: Control) -> Rect2:
+	return control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)

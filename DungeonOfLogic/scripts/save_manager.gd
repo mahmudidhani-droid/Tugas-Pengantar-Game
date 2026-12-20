@@ -1,6 +1,9 @@
 extends Node
 
+signal loadout_changed
+
 const SAVE_PATH := "user://dungeon_of_logic_save.json"
+const EXPLICIT_UNLOCK_SAVE_VERSION := 3
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
 const PLAYABLE_HERO_DATABASE := preload("res://scripts/playable_hero_database.gd")
 const SHOP_WEAPON_ID_MIGRATIONS := {
@@ -155,6 +158,7 @@ func load_progress() -> void:
 		for level_id in completed:
 			if level_id is String and _find_level_index(level_id) >= 0 and not completed_level_ids.has(level_id):
 				completed_level_ids.append(level_id)
+	if int(data.get("version", 1)) < EXPLICIT_UNLOCK_SAVE_VERSION or not data.has("highest_unlocked_index"):
 		for index in range(LEVELS.size()):
 			if completed_level_ids.has(LEVELS[index]["id"]):
 				highest_unlocked_index = maxi(highest_unlocked_index, mini(index + 1, LEVELS.size() - 1))
@@ -240,7 +244,7 @@ func buy_shop_skin(skin_id: String, price: int, equip_after_purchase: bool = fal
 	total_coins -= price
 	owned_shop_skin_ids.append(skin_id)
 	if equip_after_purchase:
-		equipped_shop_skin_id = skin_id
+		return equip_shop_skin(skin_id)
 	_save_progress()
 	return true
 
@@ -290,25 +294,38 @@ func _equipment_entry(item_id: String, definition: Dictionary) -> Dictionary:
 func get_active_skin_id() -> String:
 	return selected_playable_hero_id if PLAYABLE_HERO_DATABASE.has_hero(selected_playable_hero_id) else equipped_shop_skin_id
 
+func get_active_weapon_id() -> String:
+	return "" if PLAYABLE_HERO_DATABASE.has_hero(selected_playable_hero_id) else equipped_shop_weapon_id
+
 func equip_shop_weapon(weapon_id: String) -> bool:
 	if not _is_owned_weapon_id(weapon_id):
 		return false
+	if equipped_shop_weapon_id == weapon_id:
+		return true
 	equipped_shop_weapon_id = weapon_id
 	_save_progress()
+	loadout_changed.emit()
 	return true
 
 func equip_shop_skin(skin_id: String) -> bool:
 	if not skin_id.is_empty() and not owned_shop_skin_ids.has(skin_id):
 		return false
+	if equipped_shop_skin_id == skin_id and selected_playable_hero_id.is_empty():
+		return true
 	equipped_shop_skin_id = skin_id
+	selected_playable_hero_id = ""
 	_save_progress()
+	loadout_changed.emit()
 	return true
 
 func select_playable_hero(hero_id: String) -> bool:
 	if not hero_id.is_empty() and not PLAYABLE_HERO_DATABASE.has_hero(hero_id):
 		return false
+	if selected_playable_hero_id == hero_id:
+		return true
 	selected_playable_hero_id = hero_id
 	_save_progress()
+	loadout_changed.emit()
 	return true
 
 func get_shop_potion_count(potion_id: String) -> int:
@@ -384,7 +401,7 @@ func _save_progress() -> void:
 		push_error("Tidak dapat menyimpan progres Dungeon of Logic: %s" % error_string(FileAccess.get_open_error()))
 		return
 	var data := {
-		"version": 2,
+		"version": EXPLICIT_UNLOCK_SAVE_VERSION,
 		"highest_unlocked_index": highest_unlocked_index,
 		"completed_level_ids": completed_level_ids,
 		"total_coins": total_coins,

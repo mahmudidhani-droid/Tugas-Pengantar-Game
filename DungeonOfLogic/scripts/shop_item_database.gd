@@ -249,6 +249,13 @@ static func get_category_items(category: String) -> Array[Dictionary]:
 		result.append(item)
 	return result
 
+static func get_weapon(item_id: String) -> Dictionary:
+	var shop_weapon: Dictionary = WEAPON_ITEMS.get(item_id, {})
+	if not shop_weapon.is_empty():
+		return shop_weapon
+	var loot: Dictionary = LOOT_ITEMS.get(item_id, {})
+	return loot if loot.get("type") == "weapon" else {}
+
 static func get_equipment_stats(item: Dictionary) -> String:
 	if item["type"] == "weapon":
 		return "ATK +%d  ·  %s" % [int(item["attack"]), String(item.get("rarity", "Senjata"))]

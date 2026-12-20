@@ -9,6 +9,12 @@ const MAIN_MENU_SCENE: PackedScene = preload("res://scenes/main_menu.tscn")
 const PAUSE_MENU_SCENE: PackedScene = preload("res://scenes/pause_menu.tscn")
 const TEST_SAVE_PATH := "user://inventory_hero_menu_smoke_save.json"
 
+class TrainingDummy extends StaticBody2D:
+	var damage_received: int = 0
+
+	func take_damage(amount: int) -> void:
+		damage_received += amount
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	call_deferred("_run")
@@ -212,7 +218,7 @@ func _run() -> void:
 	if not inventory_open_button.text.is_empty() or String(inventory_open_button.icon.resource_path) != "res://assets/shop_inventory_hero_pack/inventory_badge.tres":
 		_fail("In-level Inventory should be opened using only the backpack icon")
 		return
-	if inventory_open_button.offset_left != -40.0 or inventory_open_button.offset_right != -6.0 or inventory_open_button.offset_top != 40.0:
+	if inventory_open_button.offset_left != -40.0 or inventory_open_button.offset_right != -6.0 or inventory_open_button.offset_top != 43.0:
 		_fail("In-level Inventory backpack icon should sit directly below the pause button")
 		return
 	inventory_ui.queue_free()
@@ -288,9 +294,8 @@ func _run() -> void:
 	if save_manager.equipped_shop_weapon_id != "weapon_iron":
 		_fail("Hero screen could not equip the owned Shop weapon")
 		return
-	player._apply_saved_shop_items(save_manager)
 	if player.equipped_weapon != "Iron Sword":
-		_fail("Player did not read the weapon selected in Hero")
+		_fail("Player did not immediately use the weapon selected in Hero")
 		return
 
 	await _click_control(hero_menu.get_node("Slots/SkinSlot") as Button)
@@ -310,9 +315,8 @@ func _run() -> void:
 		return
 	await _click_control(hero_menu.get_node("ChoiceDetails/ApplyButton") as Button)
 	await get_tree().process_frame
-	player._apply_saved_shop_items(save_manager)
 	if save_manager.equipped_shop_skin_id != "skin_paladin" or player.active_skin_texture.resource_path != String(SHOP_ITEM_DATABASE.CHARACTER_ITEMS["skin_paladin"]["icon"]):
-		_fail("Hero skin selection was not saved or read by Player")
+		_fail("Hero skin selection was not saved or immediately used by Player")
 		return
 	if player.active_skin_views.resource_path != String(SHOP_ITEM_DATABASE.CHARACTER_ITEMS["skin_paladin"]["views"]):
 		_fail("Player did not use the directional frames for the selected skin")
@@ -390,8 +394,90 @@ func _run() -> void:
 	player.queue_free()
 	await get_tree().process_frame
 	Player.reset_progress()
+	if not await _verify_live_loadout(save_manager):
+		return
 	print("Inventory/Hero persistence and UI smoke test passed")
 	_finish(0)
+
+func _verify_live_loadout(save_manager: Node) -> bool:
+	if not save_manager.buy_shop_weapon("weapon_flame", 0):
+		_fail("Could not set up the Flame Sword for the loadout test")
+		return false
+	var level := (load("res://scenes/level_01.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(level)
+	var player := level.get_node("Player") as Player
+	player.attack_sfx.stream = null
+	var hud := level.get_node("HUD") as GameHUD
+	var inventory_ui := hud.inventory_ui
+	var shop := (load("res://scenes/shop_ui.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(shop)
+	shop._select_category("Skin / Karakter")
+	shop._select_item("skin_paladin")
+
+	var target := TrainingDummy.new()
+	target.collision_layer = player.attack_zone.collision_mask
+	target.collision_mask = 0
+	target.position = player.position + player.attack_zone.position
+	var collision := CollisionShape2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = 8.0
+	collision.shape = shape
+	target.add_child(collision)
+	level.add_child(target)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+	inventory_ui._open_inventory()
+	if not player.toggle_weapon("Flame Sword") or hud.attack_label.text != "ATK: 45" or not String(inventory_ui.stats_label.text).contains("ATK 45"):
+		_fail("Equipping Flame Sword did not update both the HUD and the open inventory")
+		return false
+	if not player.toggle_weapon("Flame Sword") or hud.attack_label.text != "ATK: 25" or not player.toggle_weapon("Flame Sword"):
+		_fail("Unequipping Flame Sword did not restore base ATK")
+		return false
+	inventory_ui._close_inventory()
+	player.perform_attack()
+	if target.damage_received != 45:
+		_fail("The first hit after equipping Flame Sword did not deal the displayed 45 damage")
+		return false
+
+	save_manager.select_playable_hero("angel_of_hanhan")
+	save_manager.equip_shop_weapon("loot_algorithm_sword")
+	var shop_status := shop.get_node("ItemDetails/DetailStatus") as Label
+	if player.is_attacking or hud.attack_label.text != "ATK: 60" or not shop_status.text.begins_with("DIMILIKI"):
+		_fail("Angel should replace the active skin, end the old attack, and use its own ATK")
+		return false
+	player.perform_attack()
+	if target.damage_received != 105:
+		_fail("Angel's hit changed with the knight's saved weapon")
+		return false
+
+	shop._perform_item_action("skin_paladin")
+	if hud.attack_label.text != "ATK: 50" or hud.defense_label.text != "DEF: 10" or player.active_skin_id != "skin_paladin":
+		_fail("Equipping an owned skin in Shop did not activate the knight and restore its loot weapon")
+		return false
+	player.perform_attack()
+	if target.damage_received != 155:
+		_fail("The knight's first hit after returning from Angel did not deal the displayed 50 damage")
+		return false
+
+	save_manager.select_playable_hero("angel_of_hanhan")
+	if not save_manager.buy_shop_skin("skin_angel_knight", 0, true) or hud.defense_label.text != "DEF: 25" or hud.attack_label.text != "ATK: 50":
+		_fail("Buying a skin while Angel is active did not equip it immediately")
+		return false
+	var previous_hp := player.current_hp
+	player.take_damage(20)
+	if previous_hp - player.current_hp != 15:
+		_fail("Incoming damage did not use the newly equipped skin's 25 percent defense")
+		return false
+	await get_tree().create_timer(0.2).timeout
+	shop.queue_free()
+	level.queue_free()
+	await get_tree().process_frame
+	save_manager.load_progress()
+	if save_manager.get_active_skin_id() != "skin_angel_knight" or save_manager.get_active_weapon_id() != "loot_algorithm_sword":
+		_fail("The active skin and loot weapon did not survive reloading the save")
+		return false
+	return true
 
 func _is_connected_to(button: Button, method_name: String) -> bool:
 	for connection in button.pressed.get_connections():

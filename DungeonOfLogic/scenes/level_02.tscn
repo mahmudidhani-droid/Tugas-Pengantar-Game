@@ -13,11 +13,11 @@
 [ext_resource type="PackedScene" path="res://scenes/logic_trap.tscn" id="12_r2fl4"]
 [ext_resource type="PackedScene" uid="uid://bi7i31ii7c660" path="res://scenes/level_portal.tscn" id="13_s1jqf"]
 [ext_resource type="PackedScene" path="res://scenes/volcanic_gatekeeper.tscn" id="14_gatekeeper"]
-[ext_resource type="PackedScene" path="res://scenes/volcanic_lava_monster.tscn" id="19_lava_monster"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="15_rqluw"]
+[ext_resource type="PackedScene" uid="uid://djnmqf11bpuob" path="res://scenes/player.tscn" id="15_rqluw"]
 [ext_resource type="Script" uid="uid://buturguluth1e" path="res://scripts/hud.gd" id="16_rsdo6"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="18_pause_menu"]
 [ext_resource type="Shader" uid="uid://nfevmerq1rmp" path="res://scenes/player_status_artwork.gdshader" id="18_pp2d1"]
+[ext_resource type="PackedScene" path="res://scenes/volcanic_lava_monster.tscn" id="19_lava_monster"]
 [ext_resource type="PackedScene" path="res://scenes/hud_controls.tscn" id="hud_controls"]
 [ext_resource type="PackedScene" uid="uid://vqt570lxleum" path="res://scenes/player_status_hud.tscn" id="player_status_hud"]
 
@@ -45,7 +45,7 @@ size = Vector2(85.25, 37)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plant"]
 size = Vector2(91.5, 54.75)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_pp2d1"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_68jev"]
 resource_local_to_scene = true
 shader = ExtResource("18_pp2d1")
 shader_parameter/hp_ratio = 1.0
@@ -73,7 +73,7 @@ expand_mode = 1
 collision_mask = 2
 
 [node name="TopWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=903751828]
-position = Vector2(320, 12)
+position = Vector2(321, 12)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="BottomWall" type="CollisionShape2D" parent="DungeonWalls" unique_id=1620555280]
@@ -275,6 +275,8 @@ switch_name = "Saklar A"
 state_label_vertical_offset = 26.0
 interaction_hint_offset_x = 2.0
 show_switch_visual = false
+show_state_label = false
+dim_crystal_when_inactive = true
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 
@@ -284,6 +286,8 @@ switch_name = "Saklar B"
 state_label_vertical_offset = 26.0
 interaction_hint_offset_x = 3.0
 show_switch_visual = false
+show_state_label = false
+dim_crystal_when_inactive = true
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 
@@ -293,22 +297,28 @@ switch_name = "Input X"
 state_label_vertical_offset = -42.0
 interaction_hint_offset_x = 1.0
 show_switch_visual = false
+show_state_label = false
+dim_crystal_when_inactive = true
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 
 [node name="EnemySwitch2" parent="." unique_id=1264615182 instance=ExtResource("10_7hevf")]
-position = Vector2(544, 140)
+position = Vector2(549, 146)
 switch_name = "Input Y"
 state_label_vertical_offset = -42.0
 show_switch_visual = false
+show_state_label = false
+dim_crystal_when_inactive = true
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 
 [node name="TrapSwitchNOT" parent="." unique_id=953976300 instance=ExtResource("10_7hevf")]
-position = Vector2(315, 126)
+position = Vector2(315, 146)
 switch_name = "Saklar NOT"
 state_label_vertical_offset = -42.0
 show_switch_visual = false
+show_state_label = false
+dim_crystal_when_inactive = true
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 
@@ -317,28 +327,31 @@ position = Vector2(119, 46)
 control_switch = NodePath("../TrapSwitchNOT")
 
 [node name="LevelPortal" parent="." unique_id=877081842 instance=ExtResource("13_s1jqf")]
-position = Vector2(306, 31)
+position = Vector2(313, 35)
 target_scene = "res://scenes/level_boss_02.tscn"
 required_crystal_switches = Array[NodePath]([NodePath("../SwitchA"), NodePath("../SwitchB"), NodePath("../EnemySwitch1"), NodePath("../EnemySwitch2"), NodePath("../TrapSwitchNOT")])
 
-[node name="VolcanicGatekeeper" parent="." instance=ExtResource("14_gatekeeper")]
-position = Vector2(314, 148)
+[node name="VolcanicGatekeeper" parent="." unique_id=522657177 instance=ExtResource("14_gatekeeper")]
+position = Vector2(314, 150)
 
-[node name="VolcanicLavaMonsterLeft" parent="." instance=ExtResource("19_lava_monster")]
+[node name="VolcanicLavaMonsterLeft" parent="." unique_id=2101993819 instance=ExtResource("19_lava_monster")]
 position = Vector2(83, 213)
 roam_bounds = Rect2(20, 100, 126, 225)
 
-[node name="VolcanicLavaMonsterRight" parent="." instance=ExtResource("19_lava_monster")]
+[node name="VolcanicLavaMonsterRight" parent="." unique_id=282454318 instance=ExtResource("19_lava_monster")]
 position = Vector2(546, 210)
 roam_bounds = Rect2(483, 98, 126, 225)
 
 [node name="Player" parent="." unique_id=193752736 instance=ExtResource("15_rqluw")]
-position = Vector2(320, 290)
+position = Vector2(314, 290)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=27471093]
 script = ExtResource("16_rsdo6")
 
 [node name="HUDControls" parent="HUD" unique_id=1206127866 instance=ExtResource("hud_controls")]
+
+[node name="TimerHUD" parent="HUD/HUDControls" index="0"]
+layout_mode = 3
 
 [node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
 anchors_preset = -1
@@ -362,17 +375,17 @@ anchors_preset = -1
 anchors_preset = -1
 
 [node name="TopPanel" parent="HUD" unique_id=945554323 instance=ExtResource("player_status_hud")]
-offset_left = 98.0
-offset_top = 21.0
-offset_right = 358.0
-offset_bottom = 69.6
+offset_left = 100.0
+offset_top = 20.0
+offset_right = 360.0
+offset_bottom = 68.6
 
 [node name="Artwork" parent="HUD/TopPanel" index="0" unique_id=377492605]
-material = SubResource("ShaderMaterial_pp2d1")
-offset_left = -92.0
-offset_top = -17.0
-offset_right = -56.020004
-offset_bottom = -19.0126
+material = SubResource("ShaderMaterial_68jev")
+offset_left = -102.0
+offset_top = -18.0
+offset_right = -66.020004
+offset_bottom = -20.0126
 
 [node name="Health" parent="HUD/TopPanel/Artwork" index="0" unique_id=1832180232]
 anchors_preset = -1

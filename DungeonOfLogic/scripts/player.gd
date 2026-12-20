@@ -198,7 +198,7 @@ var defense_bonus: int:
 	get:
 		var hero_defense: Dictionary = PLAYABLE_HERO_DATABASE.get_hero(active_playable_hero_id)
 		if not hero_defense.is_empty():
-			return int(hero_defense["defense"])
+			return calculate_defense_bonus(int(hero_defense["defense"]))
 		var skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(active_skin_id, {})
 		return calculate_defense_bonus(int(skin.get("defense", 0)))
 var facing_direction: Vector2 = Vector2.DOWN
@@ -253,6 +253,7 @@ static func restore_level_start_progress(scene_path: String) -> void:
 		return
 	var snapshot: Dictionary = level_start_progress[scene_path]
 	saved_hp = int(snapshot["hp"])
+	saved_hp_hero_id = String(snapshot["hp_hero_id"])
 	saved_equipped_weapon = snapshot["equipped_weapon"]
 	saved_inventory = snapshot["inventory"].duplicate(true)
 
@@ -285,9 +286,13 @@ func _ready() -> void:
 	if current_scene and not level_start_progress.has(current_scene.scene_file_path):
 		level_start_progress[current_scene.scene_file_path] = {
 			"hp": saved_hp,
+			"hp_hero_id": saved_hp_hero_id,
 			"equipped_weapon": saved_equipped_weapon,
 			"inventory": saved_inventory.duplicate(true)
 		}
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager:
+		save_manager.loadout_changed.connect(_on_loadout_changed)
 	emit_stats()
 
 func _notification(what: int) -> void:
@@ -350,41 +355,12 @@ func _apply_saved_shop_items(save_manager_override: Node = null) -> void:
 	if save_manager == null:
 		return
 
-	active_playable_hero_id = String(save_manager.selected_playable_hero_id)
-	var hero_definition: Dictionary = PLAYABLE_HERO_DATABASE.get_hero(active_playable_hero_id)
-	if hero_definition.is_empty():
-		active_playable_hero_id = ""
-		max_hp = DEFAULT_MAX_HP
-		base_attack_damage = BASE_ATTACK_DAMAGE
-		active_hero_animations = null
-	else:
-		max_hp = int(hero_definition["max_hp"])
-		base_attack_damage = int(hero_definition["attack_damage"])
-		active_hero_animations = PLAYABLE_HERO_DATABASE.get_hero_animation_frames(active_playable_hero_id)
-
 	for item_name in inventory.keys():
 		if inventory[item_name].has("shop_id") or inventory[item_name].has("loot_id"):
 			inventory.erase(item_name)
-	equipped_weapon = ""
 
 	for weapon_id in save_manager.owned_shop_weapon_ids:
-		var definition: Dictionary = SHOP_ITEM_DATABASE.WEAPON_ITEMS.get(weapon_id, {})
-		if definition.is_empty():
-			continue
-		var item_name: String = definition["name"]
-		var shop_weapon := {
-			"name": item_name,
-			"kind": LOOT_TABLE.ItemKind.EQUIPMENT,
-			"attack": int(definition["attack"]),
-			"heal": 0,
-			"attack_motion": LOOT_TABLE.AttackMotion.SLASH,
-			"sprite_angle": -52.0,
-			"icon": load(String(definition["icon"])),
-			"shop_id": weapon_id
-		}
-		inventory[item_name] = shop_weapon
-		if save_manager.equipped_shop_weapon_id == weapon_id:
-			equipped_weapon = item_name
+		_add_saved_weapon(String(weapon_id))
 
 	for loot_id in SHOP_ITEM_DATABASE.LOOT_ITEMS:
 		var quantity: int = save_manager.get_loot_item_count(String(loot_id))
@@ -393,19 +369,7 @@ func _apply_saved_shop_items(save_manager_override: Node = null) -> void:
 		var definition: Dictionary = SHOP_ITEM_DATABASE.LOOT_ITEMS[loot_id]
 		var item_name: String = definition["name"]
 		if String(definition["type"]) == "weapon":
-			inventory[item_name] = {
-				"name": item_name,
-				"kind": LOOT_TABLE.ItemKind.EQUIPMENT,
-				"attack": int(definition["attack"]),
-				"heal": int(definition.get("heal", 0)),
-				"attack_motion": int(definition["attack_motion"]),
-				"sprite_angle": float(definition["sprite_angle"]),
-				"rarity": String(definition.get("rarity", "Loot")),
-				"icon": load(String(definition["icon"])),
-				"loot_id": String(loot_id)
-			}
-			if save_manager.equipped_shop_weapon_id == loot_id:
-				equipped_weapon = item_name
+			_add_saved_weapon(String(loot_id))
 		else:
 			_add_potion_inventory_item(item_name, definition, quantity, "loot", String(loot_id))
 
@@ -416,8 +380,56 @@ func _apply_saved_shop_items(save_manager_override: Node = null) -> void:
 		var definition: Dictionary = SHOP_ITEM_DATABASE.POTION_ITEMS[potion_id]
 		var item_name: String = definition["name"]
 		_add_potion_inventory_item(item_name, definition, quantity, "shop", String(potion_id))
+	equipped_weapon = _add_saved_weapon(String(save_manager.equipped_shop_weapon_id))
 	saved_inventory = inventory.duplicate(true)
 	saved_equipped_weapon = equipped_weapon
+	_apply_saved_appearance(save_manager)
+
+func _add_saved_weapon(weapon_id: String) -> String:
+	var definition := SHOP_ITEM_DATABASE.get_weapon(weapon_id)
+	if definition.is_empty():
+		return ""
+	var item_name := String(definition["name"])
+	var source_key := "loot_id" if SHOP_ITEM_DATABASE.LOOT_ITEMS.has(weapon_id) else "shop_id"
+	if String(inventory.get(item_name, {}).get(source_key, "")) != weapon_id:
+		inventory[item_name] = {
+			"name": item_name,
+			"kind": LOOT_TABLE.ItemKind.EQUIPMENT,
+			"attack": int(definition["attack"]),
+			"heal": int(definition.get("heal", 0)),
+			"attack_motion": int(definition.get("attack_motion", LOOT_TABLE.AttackMotion.SLASH)),
+			"sprite_angle": float(definition.get("sprite_angle", -52.0)),
+			"rarity": String(definition["rarity"]),
+			"icon": load(String(definition["icon"])),
+			source_key: weapon_id
+		}
+	return item_name
+
+func _on_loadout_changed() -> void:
+	var save_manager := get_node("/root/SaveManager")
+	var previous_weapon := equipped_weapon
+	equipped_weapon = _add_saved_weapon(String(save_manager.equipped_shop_weapon_id))
+	saved_equipped_weapon = equipped_weapon
+	saved_inventory = inventory.duplicate(true)
+	var appearance_changed: bool = active_playable_hero_id != save_manager.selected_playable_hero_id or active_skin_id != save_manager.equipped_shop_skin_id
+	if attack_animation and (appearance_changed or (active_playable_hero_id.is_empty() and previous_weapon != equipped_weapon)):
+		attack_animation.kill()
+		_finish_attack()
+	if appearance_changed:
+		_apply_saved_appearance(save_manager)
+		current_hp = mini(current_hp, max_hp)
+		saved_hp = current_hp
+		saved_hp_hero_id = active_playable_hero_id
+	emit_stats()
+
+func _apply_saved_appearance(save_manager: Node) -> void:
+	active_playable_hero_id = String(save_manager.selected_playable_hero_id)
+	var hero_definition := PLAYABLE_HERO_DATABASE.get_hero(active_playable_hero_id)
+	if hero_definition.is_empty():
+		active_playable_hero_id = ""
+	max_hp = int(hero_definition.get("max_hp", DEFAULT_MAX_HP))
+	base_attack_damage = int(hero_definition.get("attack_damage", BASE_ATTACK_DAMAGE))
+	active_hero_animations = PLAYABLE_HERO_DATABASE.get_hero_animation_frames(active_playable_hero_id)
 	var skin_definition: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(save_manager.equipped_shop_skin_id, {})
 	active_skin_id = String(save_manager.equipped_shop_skin_id)
 	active_skin_texture = load(String(skin_definition["icon"])) as Texture2D if not skin_definition.is_empty() else null
@@ -441,6 +453,8 @@ func _apply_saved_shop_items(save_manager_override: Node = null) -> void:
 	skin_flight_faces_left = facing_direction == Vector2.LEFT
 	skin_attack_pose = &""
 	skin_attack_combo_index = -1
+	angel_attack_combo_index = 0
+	_reset_dragon_walk_bout()
 	_update_sprite()
 
 func _canonical_potion_name(item_name: String, heal: int) -> String:
@@ -780,9 +794,10 @@ func perform_attack() -> void:
 		attack_animation.finished.connect(_finish_attack)
 	attack_sfx.play()
 
+	var damage := attack_damage
 	for body in attack_zone.get_overlapping_bodies():
 		if body.has_method("take_damage"):
-			body.take_damage(attack_damage)
+			body.take_damage(damage)
 
 func _play_skin_attack(pose: StringName) -> void:
 	skin_attack_pose = pose
@@ -842,7 +857,7 @@ func _show_hero_attack_effect(animation_name: StringName) -> void:
 		hero_effect_sprite.visible = false
 
 func _use_angel_skill(skill_id: String) -> void:
-	if not controls_enabled or is_knocked_out or is_attacking:
+	if not _is_angel_hero() or not controls_enabled or is_knocked_out or is_attacking:
 		return
 	var skill: Dictionary = ANGEL_SKILLS.get(skill_id, {})
 	if skill.is_empty():
@@ -989,9 +1004,10 @@ func collect_loot(items: Array[Dictionary]) -> void:
 			inventory[item_name] = entry
 			if kind == LOOT_TABLE.ItemKind.EQUIPMENT:
 				if equipped_weapon.is_empty():
-					equipped_weapon = item_name
 					if save_manager and not loot_id.is_empty():
 						save_manager.equip_shop_weapon(loot_id)
+					else:
+						equipped_weapon = item_name
 				current_hp = mini(max_hp, current_hp + int(entry["heal"]))
 		collected.append(item_name)
 
@@ -1010,12 +1026,17 @@ func toggle_weapon(item_name: String) -> bool:
 	if inventory[item_name]["kind"] != LOOT_TABLE.ItemKind.EQUIPMENT:
 		return false
 
-	equipped_weapon = "" if equipped_weapon == item_name else item_name
-	saved_equipped_weapon = equipped_weapon
+	var new_weapon := "" if equipped_weapon == item_name else item_name
 	var save_manager := get_node_or_null("/root/SaveManager")
 	if save_manager:
-		var equipped_item: Dictionary = inventory.get(equipped_weapon, {})
-		save_manager.equip_shop_weapon(String(equipped_item.get("shop_id", equipped_item.get("loot_id", ""))))
+		var item: Dictionary = inventory.get(new_weapon, {})
+		var weapon_id := String(item.get("shop_id", item.get("loot_id", "")))
+		if not save_manager.equip_shop_weapon(weapon_id):
+			return false
+		if equipped_weapon == new_weapon:
+			return true
+	equipped_weapon = new_weapon
+	saved_equipped_weapon = equipped_weapon
 	emit_stats()
 	return true
 

@@ -67,6 +67,8 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("9_golem_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="SwitchB" parent="." unique_id=605604554 instance=ExtResource("3_63ivf")]
 position = Vector2(490, 180)
@@ -75,6 +77,8 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("9_golem_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="LogicBoss" parent="." unique_id=1219752683 node_paths=PackedStringArray("switch_a", "switch_b") instance=ExtResource("4_golem")]
 z_index = 1
@@ -94,17 +98,8 @@ script = ExtResource("7_t3dyu")
 [node name="TimerHUD" parent="HUD/HUDControls" index="0"]
 layout_mode = 3
 
-[node name="ElapsedTime" parent="HUD/HUDControls/TimerHUD" index="1"]
-offset_top = 8.0
-offset_bottom = 29.0
-
 [node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
 anchors_preset = -1
-
-[node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
-anchors_preset = 1
-offset_top = 41.0
-offset_bottom = 75.0
 
 [node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
 anchors_preset = -1
@@ -156,12 +151,6 @@ text = "[BOSS BATTLE]: Aktifkan kedua kristal (Input A DAN Input B) untuk mengha
 autowrap_mode = 2
 
 [node name="PauseMenu" parent="." unique_id=795377779 instance=ExtResource("8_376kj")]
-
-[node name="PauseButton" parent="PauseMenu" index="0"]
-offset_left = -42.0
-offset_top = 5.0
-offset_right = -8.0
-offset_bottom = 40.0
 
 [editable path="HUD/HUDControls"]
 [editable path="HUD/HUDControls/CoinHUD"]

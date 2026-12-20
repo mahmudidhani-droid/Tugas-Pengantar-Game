@@ -42,7 +42,7 @@ size = Vector2(85.25, 22)
 size = Vector2(57.6875, 57.1875)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_guard_trigger"]
-size = Vector2(590, 185)
+size = Vector2(590, 216.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_guard_melee_chase"]
 size = Vector2(260, 50)
@@ -321,6 +321,8 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("19_dark_wolf_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="EnemySwitch1" parent="." unique_id=2006758851 instance=ExtResource("10_es8is")]
 position = Vector2(118, 108)
@@ -330,6 +332,8 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("19_dark_wolf_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="EnemySwitch2" parent="." unique_id=1264615182 instance=ExtResource("10_es8is")]
 position = Vector2(522, 108)
@@ -338,6 +342,8 @@ show_switch_visual = false
 use_quiz_mode = true
 quiz_enemy_max_hp = 50
 enemy_scene = ExtResource("19_dark_wolf_quiz")
+show_state_label = false
+dim_crystal_when_inactive = true
 
 [node name="LevelPortal" parent="." unique_id=877081842 instance=ExtResource("12_cmg78")]
 position = Vector2(320, 52)
@@ -350,6 +356,7 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GatekeeperRangedArea" unique_id=682003599]
+position = Vector2(0, 15.75)
 shape = SubResource("RectangleShape2D_guard_trigger")
 
 [node name="GatekeeperMeleeArea" type="Area2D" parent="." unique_id=1734540446]
@@ -383,13 +390,6 @@ layout_mode = 3
 
 [node name="CoinBalance" parent="HUD/HUDControls/CoinHUD" index="0"]
 anchors_preset = -1
-
-[node name="OpenButton" parent="HUD/HUDControls/InventoryUI" index="0"]
-anchors_preset = 1
-offset_left = -43.0
-offset_top = 41.0
-offset_right = -9.0
-offset_bottom = 75.0
 
 [node name="Title" parent="HUD/HUDControls/InventoryUI/Modal/Overlay/Panel/Content" index="0"]
 anchors_preset = -1
@@ -442,12 +442,6 @@ text = "[MISI]: Buka gerbang AND -> kalahkan penjaga XOR & ambil loot -> nyalaka
 autowrap_mode = 2
 
 [node name="PauseMenu" parent="." unique_id=1778167823 instance=ExtResource("16_okw7j")]
-
-[node name="PauseButton" parent="PauseMenu" index="0"]
-offset_left = -43.0
-offset_top = 5.0
-offset_right = -9.0
-offset_bottom = 40.0
 
 [editable path="HUD/HUDControls"]
 [editable path="HUD/HUDControls/CoinHUD"]

@@ -5,7 +5,15 @@ const LEVEL_PORTAL := preload("res://scripts/level_portal.gd")
 
 @export var item_style: StyleBox
 
-var player: Player
+var player: Player:
+	set(value):
+		if player == value:
+			return
+		if is_instance_valid(player):
+			player.stats_changed.disconnect(_on_player_stats_changed)
+		player = value
+		if is_instance_valid(player):
+			player.stats_changed.connect(_on_player_stats_changed)
 
 @onready var open_button: Button = $OpenButton
 @onready var overlay: ColorRect = $Modal/Overlay
@@ -62,6 +70,8 @@ func _refresh_items(focus_item: String = "") -> void:
 			var item := player.inventory[item_name]
 			if item["kind"] == kind:
 				var use_button := _add_item_row(item_name, item)
+				if use_button:
+					use_button.set_meta("inventory_item", item_name)
 				if item_name == focus_item:
 					focused_button = use_button
 
@@ -112,7 +122,7 @@ func _add_item_row(item_name: String, item: Dictionary) -> Button:
 			var weapon_equipped := player.equipped_weapon == item_name
 			effects.text = "ATK %+d" % item["attack"]
 			if weapon_equipped:
-				effects.text += "  ·  Terpasang"
+				effects.text += "  ·  Terpasang" if player.active_playable_hero_id.is_empty() else "  ·  Terpasang untuk ksatria"
 			if int(item["heal"]) > 0:
 				effects.text += "  ·  Pulihkan hingga %d HP saat diambil" % item["heal"]
 			return _add_action_button(row, "Lepas" if weapon_equipped else "Pasang", _toggle_weapon.bind(item_name))
@@ -142,9 +152,7 @@ func _add_action_button(row: HBoxContainer, action_text: String, action: Callabl
 	return button
 
 func _toggle_weapon(item_name: String) -> void:
-	if player.toggle_weapon(item_name):
-		_update_stats_label()
-		_refresh_items(item_name)
+	player.toggle_weapon(item_name)
 
 func _use_boss_chip() -> void:
 	for area in player.interaction_zone.get_overlapping_areas():
@@ -158,7 +166,14 @@ func _use_consumable(item_name: String) -> void:
 	var healed := player.use_consumable(item_name)
 	if healed > 0:
 		_update_stats_label("Pulih %d HP" % healed)
-		_refresh_items(item_name)
+
+func _on_player_stats_changed(_hp: int, _max_hp: int, _atk: int, _defense: int) -> void:
+	if not is_node_ready() or not overlay.visible:
+		return
+	var focused_control := get_viewport().gui_get_focus_owner()
+	var focus_item := String(focused_control.get_meta("inventory_item", "")) if focused_control else ""
+	_update_stats_label()
+	_refresh_items(focus_item)
 
 func _update_stats_label(feedback: String = "") -> void:
 	stats_label.text = "HP %d/%d  ·  ATK %d  ·  DEF %d" % [player.current_hp, player.max_hp, player.attack_damage, player.defense_bonus]

@@ -23,6 +23,7 @@ func _ready() -> void:
 	$Slots/WeaponSlot.pressed.connect(_select_slot.bind("weapon"))
 	apply_button.pressed.connect(_apply_selected_candidate)
 	$Footer/BackButton.pressed.connect(_return_to_menu)
+	SaveManager.loadout_changed.connect(_refresh)
 	_refresh()
 	$Slots/SkinSlot.grab_focus()
 
@@ -53,27 +54,22 @@ func _refresh_slots(save_manager: Node) -> void:
 	_set_preview_for_skin(skin_id)
 
 	var weapon_id := String(save_manager.equipped_shop_weapon_id)
-	var weapon := _get_item_definition(weapon_id, "weapon")
+	var weapon := SHOP_ITEM_DATABASE.get_weapon(weapon_id)
 	var saved_weapon_name := String(weapon.get("name", "Kosong"))
 	current_weapon_label.text = saved_weapon_name
 	if not hero.is_empty():
-		current_weapon_label.text = "%s (Ksatria)" % saved_weapon_name if selected_slot == "weapon" else "Holy Sword"
+		current_weapon_label.text = String(hero["weapon_name"])
+		if selected_slot == "weapon":
+			current_weapon_label.text += "  ·  Ksatria: " + saved_weapon_name
 
 func _refresh_stats(save_manager: Node) -> void:
-	var hero_id := String(save_manager.selected_playable_hero_id)
-	if PLAYABLE_HERO_DATABASE.has_hero(hero_id):
-		var hero: Dictionary = PLAYABLE_HERO_DATABASE.get_hero(hero_id)
-		$Stats/TotalStats.text = "HP %d   ·   ATK %d   ·   DEF %d" % [
-			int(hero["max_hp"]),
-			int(hero["attack_damage"]),
-			int(hero["defense"])
-		]
-		return
-	var weapon := _get_item_definition(String(save_manager.equipped_shop_weapon_id), "weapon")
-	var skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(String(save_manager.equipped_shop_skin_id), {})
-	var attack := Player.calculate_attack_damage(Player.BASE_ATTACK_DAMAGE, int(weapon.get("attack", 0)))
+	var skin_id: String = save_manager.get_active_skin_id()
+	var hero := PLAYABLE_HERO_DATABASE.get_hero(skin_id)
+	var skin: Dictionary = SHOP_ITEM_DATABASE.CHARACTER_ITEMS.get(skin_id, {}) if hero.is_empty() else hero
+	var weapon := SHOP_ITEM_DATABASE.get_weapon(save_manager.get_active_weapon_id())
+	var attack := Player.calculate_attack_damage(int(hero.get("attack_damage", Player.BASE_ATTACK_DAMAGE)), int(weapon.get("attack", 0)))
 	var defense := Player.calculate_defense_bonus(int(skin.get("defense", 0)))
-	$Stats/TotalStats.text = "HP %d   ·   ATK %d   ·   DEF %d" % [Player.DEFAULT_MAX_HP, attack, defense]
+	$Stats/TotalStats.text = "HP %d   ·   ATK %d   ·   DEF %d" % [int(hero.get("max_hp", Player.DEFAULT_MAX_HP)), attack, defense]
 
 func _refresh_candidates(save_manager: Node) -> void:
 	for child in candidate_list.get_children():
@@ -139,7 +135,7 @@ func _set_preview_for_skin(skin_id: String) -> void:
 	if PLAYABLE_HERO_DATABASE.has_hero(skin_id):
 		preview.texture = load(PLAYABLE_HERO_DATABASE.get_portrait_path(skin_id)) as Texture2D
 		return
-	if skin_id.is_empty():
+	if skin_id.is_empty() or skin_id == Player.DEFAULT_SKIN_ID:
 		preview.texture = DEFAULT_HERO_PREVIEW
 		return
 	if skin_id == PLAYABLE_HERO_DATABASE.DARK_KNIGHT_SKIN_ID:
@@ -176,18 +172,6 @@ func _update_choice_details(save_manager: Node) -> void:
 	else:
 		apply_button.text = "Lepas" if item_id == _equipped_id(save_manager) else "Pasang"
 
-func _get_item_definition(item_id: String, kind: String) -> Dictionary:
-	if item_id.is_empty():
-		return {}
-	if kind == "weapon":
-		var shop_weapon: Dictionary = SHOP_ITEM_DATABASE.WEAPON_ITEMS.get(item_id, {})
-		if not shop_weapon.is_empty():
-			return shop_weapon
-		var loot_weapon: Dictionary = SHOP_ITEM_DATABASE.LOOT_ITEMS.get(item_id, {})
-		if String(loot_weapon.get("type", "")) == "weapon":
-			return loot_weapon
-	return {}
-
 func _apply_selected_candidate() -> void:
 	if selected_candidate.is_empty():
 		return
@@ -198,19 +182,13 @@ func _apply_selected_candidate() -> void:
 	match selected_slot:
 		"skin":
 			if bool(selected_candidate.get("free", false)):
-				success = save_manager.select_playable_hero("" if should_unequip else item_id)
+				success = save_manager.select_playable_hero(item_id)
 			else:
-				if not should_unequip:
-					success = save_manager.select_playable_hero("")
-				if success or should_unequip:
-					success = save_manager.equip_shop_skin("" if should_unequip else item_id)
+				success = save_manager.equip_shop_skin("" if should_unequip else item_id)
 		"weapon":
 			success = save_manager.equip_shop_weapon("" if should_unequip else item_id)
 	if not success:
 		push_error("Tidak dapat mengubah perlengkapan: " + item_id)
-		return
-	selected_candidate.clear()
-	_refresh()
 
 func _return_to_menu() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

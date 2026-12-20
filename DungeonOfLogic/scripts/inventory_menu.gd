@@ -1,7 +1,6 @@
 extends Control
 
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
-const PLAYABLE_HERO_DATABASE := preload("res://scripts/playable_hero_database.gd")
 
 @export var item_card_style: StyleBox
 @export var selected_item_card_style: StyleBox
@@ -24,6 +23,7 @@ func _ready() -> void:
 	$Content/Categories/Weapon.pressed.connect(_select_category.bind("Weapon"))
 	$Content/Categories/Skin.pressed.connect(_select_category.bind("Skin"))
 	$Footer/BackButton.pressed.connect(_return_to_menu)
+	SaveManager.loadout_changed.connect(_refresh)
 	_refresh()
 	$Content/Categories/Potion.grab_focus()
 
@@ -216,7 +216,7 @@ func _update_details(save_manager: Node) -> void:
 func _equipment_status(item: Dictionary, save_manager: Node) -> String:
 	if not _is_equipped(item, save_manager):
 		return "Belum terpasang"
-	if item["type"] == "weapon" and PLAYABLE_HERO_DATABASE.has_hero(String(save_manager.selected_playable_hero_id)):
+	if item["type"] == "weapon" and save_manager.get_active_weapon_id() != item["id"]:
 		return "Terpasang untuk ksatria"
 	return "Terpasang"
 

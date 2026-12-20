@@ -35,6 +35,7 @@ func _ready() -> void:
 	for category in CATEGORIES:
 		items_by_category[category] = SHOP_ITEM_DATABASE.get_category_items(category)
 	_connect_interface()
+	SaveManager.loadout_changed.connect(_refresh_items)
 	_refresh_items()
 	_refresh_coin_balance()
 
@@ -184,10 +185,10 @@ func _get_card_state(item: Dictionary) -> String:
 			return "Dimiliki x%d" % count if count > 0 else "%d Koin" % int(item["price"])
 		"weapon":
 			if save_manager.equipped_shop_weapon_id == item["id"]:
-				return "Digunakan"
+				return "Digunakan" if save_manager.get_active_weapon_id() == item["id"] else "Untuk Ksatria"
 			return "Dimiliki" if _is_owned(item) else "%d Koin" % int(item["price"])
 		"skin":
-			if save_manager.equipped_shop_skin_id == item["id"]:
+			if save_manager.get_active_skin_id() == item["id"]:
 				return "Digunakan"
 			return "Dimiliki" if _is_owned(item) else "Terkunci"
 	return ""
@@ -198,12 +199,7 @@ func _get_detail_state(item: Dictionary) -> String:
 		return "Harga: %d Koin  ·  Dimiliki: %d" % [int(item["price"]), save_manager.get_shop_potion_count(String(item["id"]))]
 	var status := "TERKUNCI"
 	if _is_owned(item):
-		if String(item["kind"]) == "weapon" and save_manager.equipped_shop_weapon_id == item["id"]:
-			status = "DIGUNAKAN"
-		elif String(item["kind"]) == "skin" and save_manager.equipped_shop_skin_id == item["id"]:
-			status = "DIGUNAKAN"
-		else:
-			status = "DIMILIKI"
+		status = _get_card_state(item).to_upper()
 	return "%s · Harga: %d Koin" % [status, int(item["price"])]
 
 func _get_action_text(item: Dictionary) -> String:
@@ -214,11 +210,13 @@ func _get_action_text(item: Dictionary) -> String:
 		"weapon":
 			if not _is_owned(item):
 				return BUY_ACTION
-			return "Dipakai" if save_manager.equipped_shop_weapon_id == item["id"] else "Pakai"
+			if save_manager.equipped_shop_weapon_id == item["id"]:
+				return "Dipakai" if save_manager.get_active_weapon_id() == item["id"] else "Untuk Ksatria"
+			return "Pakai"
 		"skin":
 			if not _is_owned(item):
 				return BUY_ACTION
-			return "Digunakan" if save_manager.equipped_shop_skin_id == item["id"] else "Gunakan"
+			return "Digunakan" if save_manager.get_active_skin_id() == item["id"] else "Gunakan"
 	return BUY_ACTION
 
 func _perform_item_action(item_id: String) -> void:
@@ -234,7 +232,12 @@ func _perform_item_action(item_id: String) -> void:
 		"weapon":
 			if _is_owned(item):
 				success = save_manager.equip_shop_weapon(item_id)
-				message_label.text = "%s siap digunakan." % item["name"] if success else "Senjata belum dimiliki."
+				if not success:
+					message_label.text = "Senjata belum dimiliki."
+				elif save_manager.get_active_weapon_id() == item_id:
+					message_label.text = "%s siap digunakan." % item["name"]
+				else:
+					message_label.text = "%s dipasang untuk ksatria." % item["name"]
 			else:
 				success = save_manager.buy_shop_weapon(item_id, int(item["price"]))
 				message_label.text = "Senjata berhasil dibeli. Pilih Pakai untuk melengkapi." if success else "Koin tidak mencukupi!"
