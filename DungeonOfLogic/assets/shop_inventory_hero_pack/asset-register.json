@@ -68,5 +68,55 @@
     "attribution": null,
     "derivatives": "Original frame and coin icon with a live balance in scenes/coin_hud.tscn",
     "verified": true
+  },
+  {
+    "asset_id": "weapon-iron-slash",
+    "file_path": "assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/02_Weapons/weapon_efek/iron_sword_efek.png",
+    "source_type": "original-procedural",
+    "source": "Original raster artwork inspired by the shop pack's energy arcs and the Iron Sword icon",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Godot attack effect for weapon_iron",
+    "verified": true
+  },
+  {
+    "asset_id": "loot-algorithm-slash",
+    "file_path": "assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/02_Weapons/weapon_efek/algorithm_sword_efek.png",
+    "source_type": "original-procedural",
+    "source": "Original raster artwork inspired by the shop pack's energy arcs and the Pedang Algoritma icon",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Godot attack effect for loot_algorithm_sword",
+    "verified": true
+  },
+  {
+    "asset_id": "loot-xor-cast",
+    "file_path": "assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/02_Weapons/weapon_efek/xor_staff_efek.png",
+    "source_type": "original-procedural",
+    "source": "Original raster artwork inspired by the shop pack's energy trails and the Tongkat XOR icon",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Godot attack effect for loot_xor_staff",
+    "verified": true
+  },
+  {
+    "asset_id": "loot-and-thrust",
+    "file_path": "assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/02_Weapons/weapon_efek/and_spear_efek.png",
+    "source_type": "original-procedural",
+    "source": "Original raster artwork inspired by the shop pack's energy trails and the Tombak AND icon",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Godot attack effect for loot_and_spear",
+    "verified": true
+  },
+  {
+    "asset_id": "loot-nor-slash",
+    "file_path": "assets/shop_inventory_hero_pack/DungeonOfLogic_Shop_Assets/02_Weapons/weapon_efek/nor_sword_efek.png",
+    "source_type": "original-procedural",
+    "source": "Original raster artwork inspired by the shop pack's energy arcs and the Pedang NOR icon",
+    "license": null,
+    "attribution": null,
+    "derivatives": "Godot attack effect for loot_nor_sword",
+    "verified": true
   }
 ]

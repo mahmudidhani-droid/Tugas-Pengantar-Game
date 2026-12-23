@@ -14,6 +14,7 @@ const HEROES := {
 		"defense": 50,
 		"weapon_name": "Holy Sword",
 		"portrait": ANGEL_FRAME_DIRECTORY + "/angel_of_hanhan_portrait.png",
+		"required_completed_level": "level_5",
 		"free": true
 	}
 }

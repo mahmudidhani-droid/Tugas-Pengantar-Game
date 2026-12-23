@@ -1,0 +1,13 @@
+{
+  "source": "Original player sprites supplied with Dungeon of Logic",
+  "license": "Same as the original project assets",
+  "changes": "The built-in blades are removed and the covered armor and fabric retouched. Every atlas cell preserves the source frame dimensions and origin.",
+  "atlases": {
+    "knight.png": "../knight/",
+    "paladin.png": "../paladin/",
+    "mage_knight.png": "../mage_knight/",
+    "angel_knight.png": "../angel_knight/",
+    "dark_knight.png": "../dark_knight/",
+    "angel_of_hanhan.png": "../angel of hanhan/processed/"
+  }
+}

@@ -122,7 +122,7 @@ func _add_item_row(item_name: String, item: Dictionary) -> Button:
 			var weapon_equipped := player.equipped_weapon == item_name
 			effects.text = "ATK %+d" % item["attack"]
 			if weapon_equipped:
-				effects.text += "  ·  Terpasang" if player.active_playable_hero_id.is_empty() else "  ·  Terpasang untuk ksatria"
+				effects.text += "  ·  Terpasang"
 			if int(item["heal"]) > 0:
 				effects.text += "  ·  Pulihkan hingga %d HP saat diambil" % item["heal"]
 			return _add_action_button(row, "Lepas" if weapon_equipped else "Pasang", _toggle_weapon.bind(item_name))

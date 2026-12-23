@@ -97,6 +97,7 @@ func _run() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE_PATH))
 	save_manager.save_path_override = TEST_SAVE_PATH
 	save_manager.load_progress()
+	save_manager.complete_level_for_scene("res://scenes/level_boss_05.tscn")
 	Player.reset_progress()
 	save_manager.equipped_shop_skin_id = "skin_dark_knight"
 

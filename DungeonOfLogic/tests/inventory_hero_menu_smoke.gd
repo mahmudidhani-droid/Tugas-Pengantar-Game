@@ -43,6 +43,7 @@ func _run() -> void:
 	if not save_manager.loot_item_counts.is_empty() or save_manager.total_coins != 120:
 		_fail("Legacy save without loot_item_counts did not load compatibly")
 		return
+	save_manager.complete_level_for_scene("res://scenes/level_boss_05.tscn")
 
 	if not save_manager.buy_shop_potion("small", 30) or not save_manager.buy_shop_weapon("weapon_iron", 30):
 		_fail("Could not buy test Shop items")
@@ -443,12 +444,12 @@ func _verify_live_loadout(save_manager: Node) -> bool:
 	save_manager.select_playable_hero("angel_of_hanhan")
 	save_manager.equip_shop_weapon("loot_algorithm_sword")
 	var shop_status := shop.get_node("ItemDetails/DetailStatus") as Label
-	if player.is_attacking or hud.attack_label.text != "ATK: 60" or not shop_status.text.begins_with("DIMILIKI"):
-		_fail("Angel should replace the active skin, end the old attack, and use its own ATK")
+	if player.is_attacking or hud.attack_label.text != "ATK: 85" or not shop_status.text.begins_with("DIMILIKI"):
+		_fail("Angel should end the old attack and combine base ATK with the equipped loot weapon")
 		return false
 	player.perform_attack()
-	if target.damage_received != 105:
-		_fail("Angel's hit changed with the knight's saved weapon")
+	if target.damage_received != 130:
+		_fail("Angel's first hit did not deal the displayed 85 damage")
 		return false
 
 	shop._perform_item_action("skin_paladin")
@@ -456,7 +457,7 @@ func _verify_live_loadout(save_manager: Node) -> bool:
 		_fail("Equipping an owned skin in Shop did not activate the knight and restore its loot weapon")
 		return false
 	player.perform_attack()
-	if target.damage_received != 155:
+	if target.damage_received != 180:
 		_fail("The knight's first hit after returning from Angel did not deal the displayed 50 damage")
 		return false
 

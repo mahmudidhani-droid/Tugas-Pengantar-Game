@@ -5,8 +5,12 @@ const SWORD_ART: Texture2D = preload("res://assets/pixel_art_ui_pause_menu_pack/
 const HERO_DATABASE := preload("res://scripts/playable_hero_database.gd")
 
 const MARGIN := 14.0
-const ARROW_SIZE := 44.0
+const D_PAD_CELL_SIZE := 42.0
+const ARROW_ART_SIZE := 39.0
 const SWORD_SIZE := 62.0
+const INTERACT_SIZE := 42.0
+const ACTION_GAP := 8.0
+const INTERACT_LABEL := "E"
 const SOURCE_IMAGE_SIZE := 1254.0
 const NORMAL_COLOR := Color(1.0, 1.0, 1.0, 0.92)
 const PRESSED_COLOR := Color(0.68, 0.86, 1.0)
@@ -32,9 +36,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	for action in ARROW_REGIONS:
-		_add_art_button(action, ARROW_ATLAS, ARROW_REGIONS[action], ARROW_SIZE, true)
-	_add_art_button("attack", SWORD_ART, Rect2(19, 19, 1216, 1216), SWORD_SIZE)
-	_add_text_button("interact", "Interaksi", Vector2(66, 38))
+		var arrow := _add_art_button(action, ARROW_ATLAS, ARROW_REGIONS[action], D_PAD_CELL_SIZE, ARROW_ART_SIZE)
+		arrow.passby_press = true
+	_add_art_button("attack", SWORD_ART, Rect2(19, 19, 1216, 1216), SWORD_SIZE, SWORD_SIZE)
+	_add_text_button("interact", INTERACT_LABEL, Vector2.ONE * INTERACT_SIZE, 18)
 	if player.active_playable_hero_id == HERO_DATABASE.ANGEL_OF_HANHAN_ID:
 		_add_text_button("angel_sprint", "Lari", Vector2(66, 38))
 		for action in SKILL_LABELS:
@@ -74,16 +79,17 @@ func _layout_buttons() -> void:
 		if safe_viewport.has_area():
 			area = safe_viewport
 
-	var pad := Vector2(area.position.x + MARGIN + ARROW_SIZE * 1.5,
-		area.end.y - MARGIN - ARROW_SIZE * 1.5)
-	_buttons["move_up"].position = pad + Vector2.UP * ARROW_SIZE
-	_buttons["move_down"].position = pad + Vector2.DOWN * ARROW_SIZE
-	_buttons["move_left"].position = pad + Vector2.LEFT * ARROW_SIZE
-	_buttons["move_right"].position = pad + Vector2.RIGHT * ARROW_SIZE
+	var pad := Vector2(area.position.x + MARGIN + D_PAD_CELL_SIZE * 1.5,
+		area.end.y - MARGIN - D_PAD_CELL_SIZE * 0.5)
+	_buttons["move_up"].position = pad + Vector2.UP * D_PAD_CELL_SIZE
+	_buttons["move_down"].position = pad
+	_buttons["move_left"].position = pad + Vector2.LEFT * D_PAD_CELL_SIZE
+	_buttons["move_right"].position = pad + Vector2.RIGHT * D_PAD_CELL_SIZE
 
 	var corner := area.end - Vector2(MARGIN, MARGIN)
 	_buttons["attack"].position = corner - Vector2.ONE * SWORD_SIZE * 0.5
-	_buttons["interact"].position = corner - Vector2(101, 25)
+	var interact_radius := INTERACT_SIZE * 0.5
+	_buttons["interact"].position = corner - Vector2(SWORD_SIZE + ACTION_GAP + interact_radius, interact_radius)
 	if _buttons.has("angel_sprint"):
 		_buttons["angel_sprint"].position = corner - Vector2(101, 69)
 		var skill_position := corner - Vector2(138, 114)
@@ -108,22 +114,22 @@ func _make_button(action: String, size: Vector2) -> TouchScreenButton:
 	return button
 
 
-func _add_art_button(action: String, sheet: Texture2D, region: Rect2, size: float, allow_slide := false) -> void:
+func _add_art_button(action: String, sheet: Texture2D, region: Rect2, touch_size: float, art_size: float) -> TouchScreenButton:
 	# Regions follow the supplied artwork and scale with the imported texture.
 	var import_scale := sheet.get_size() / SOURCE_IMAGE_SIZE
 	var texture := AtlasTexture.new()
 	texture.atlas = sheet
 	texture.region = Rect2((region.position * import_scale).round(), (region.size * import_scale).round())
 	texture.filter_clip = true
-	var button := _make_button(action, Vector2.ONE * size)
-	button.passby_press = allow_slide
+	var button := _make_button(action, Vector2.ONE * touch_size)
 	var art := Sprite2D.new()
 	art.texture = texture
-	art.scale = Vector2.ONE * size / texture.get_size()
+	art.scale = Vector2.ONE * art_size / texture.get_size()
 	button.add_child(art)
+	return button
 
 
-func _add_text_button(action: String, title: String, size: Vector2) -> void:
+func _add_text_button(action: String, title: String, size: Vector2, font_size := 10) -> void:
 	var button := _make_button(action, size)
 	var panel := Panel.new()
 	panel.position = -size * 0.5
@@ -142,6 +148,6 @@ func _add_text_button(action: String, title: String, size: Vector2) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_color_override("font_color", Color(0.88, 0.97, 1.0))
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", font_size)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.add_child(label)

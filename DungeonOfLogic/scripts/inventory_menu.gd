@@ -214,17 +214,13 @@ func _update_details(save_manager: Node) -> void:
 			detail_status.text = _equipment_status(selected_item, save_manager)
 
 func _equipment_status(item: Dictionary, save_manager: Node) -> String:
-	if not _is_equipped(item, save_manager):
-		return "Belum terpasang"
-	if item["type"] == "weapon" and save_manager.get_active_weapon_id() != item["id"]:
-		return "Terpasang untuk ksatria"
-	return "Terpasang"
+	return "Terpasang" if _is_equipped(item, save_manager) else "Belum terpasang"
 
 func _is_equipped(item: Dictionary, save_manager: Node) -> bool:
 	var item_id := String(item["id"])
 	match String(item.get("type", "")):
 		"weapon":
-			return save_manager.equipped_shop_weapon_id == item_id
+			return save_manager.get_active_weapon_id() == item_id
 		"skin":
 			return save_manager.get_active_skin_id() == item_id
 	return false

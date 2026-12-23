@@ -53,14 +53,8 @@ func _refresh_slots(save_manager: Node) -> void:
 	current_skin_label.text = "Default" if skin_id.is_empty() else String(skin.get("name", "Skin tidak dikenal"))
 	_set_preview_for_skin(skin_id)
 
-	var weapon_id := String(save_manager.equipped_shop_weapon_id)
-	var weapon := SHOP_ITEM_DATABASE.get_weapon(weapon_id)
-	var saved_weapon_name := String(weapon.get("name", "Kosong"))
-	current_weapon_label.text = saved_weapon_name
-	if not hero.is_empty():
-		current_weapon_label.text = String(hero["weapon_name"])
-		if selected_slot == "weapon":
-			current_weapon_label.text += "  ·  Ksatria: " + saved_weapon_name
+	var weapon := SHOP_ITEM_DATABASE.get_weapon(save_manager.get_active_weapon_id())
+	current_weapon_label.text = String(weapon.get("name", hero.get("weapon_name", "Kosong")))
 
 func _refresh_stats(save_manager: Node) -> void:
 	var skin_id: String = save_manager.get_active_skin_id()
@@ -117,7 +111,7 @@ func _equipped_id(save_manager: Node) -> String:
 		"skin":
 			return save_manager.get_active_skin_id()
 		"weapon":
-			return String(save_manager.equipped_shop_weapon_id)
+			return save_manager.get_active_weapon_id()
 	return ""
 
 func _select_candidate(candidate: Dictionary) -> void:

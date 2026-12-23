@@ -1,10 +1,12 @@
 extends Node
 
 const HERO_MENU_SCENE: PackedScene = preload("res://scenes/hero_menu.tscn")
+const INVENTORY_MENU_SCENE: PackedScene = preload("res://scenes/inventory_menu.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 const HERO_DATABASE := preload("res://scripts/playable_hero_database.gd")
 const SHOP_ITEM_DATABASE := preload("res://scripts/shop_item_database.gd")
 const TEST_SAVE_PATH := "user://angel_of_hanhan_smoke_save.json"
+const LEVEL_5_BOSS_PATH := "res://scenes/level_boss_05.tscn"
 const ANGEL_DISPLAY_PORTRAIT := "res://assets/Player/angel of hanhan/processed/tampilan_hero.png"
 const ANGEL_ATTACK_3_PROCESSED := "res://assets/Player/angel of hanhan/processed/attack_03.png"
 const ANGEL_ATTACK_3_SHA256 := "db995fd21e2543e25335a65cd6c775fb87087ed6abc5c257cfcdc57d1b6e34de"
@@ -33,6 +35,9 @@ func _run() -> void:
 		_fail("Angel of Hanhan was added to the Shop skin catalog")
 		return
 
+	if not await _verify_level_5_reward(save_manager):
+		return
+
 	var hero_menu: Control = HERO_MENU_SCENE.instantiate()
 	get_tree().root.add_child(hero_menu)
 	await get_tree().process_frame
@@ -43,7 +48,7 @@ func _run() -> void:
 			angel_candidate = candidate
 			break
 	if angel_candidate.is_empty():
-		_fail("The free Angel of Hanhan is missing from the Hero selection list")
+		_fail("The Level 5 reward is missing from the Hero selection list")
 		return
 	hero_menu._select_candidate(angel_candidate)
 	var hero_preview := hero_menu.get_node("HeroPanel/HeroPreview") as TextureRect
@@ -63,11 +68,12 @@ func _run() -> void:
 		_fail("The free Angel hero does not have a usable selection action")
 		return
 
+	var coins_before_selection: int = save_manager.total_coins
 	hero_menu._apply_selected_candidate()
 	if String(save_manager.selected_playable_hero_id) != HERO_DATABASE.ANGEL_OF_HANHAN_ID:
 		_fail("Selecting Angel did not persist the playable hero ID")
 		return
-	if save_manager.total_coins != 0:
+	if save_manager.total_coins != coins_before_selection:
 		_fail("Selecting Angel unexpectedly charged the player")
 		return
 
@@ -242,6 +248,10 @@ func _run() -> void:
 	if Array(saved_data.get("owned_shop_skin_ids", [])).has(HERO_DATABASE.ANGEL_OF_HANHAN_ID):
 		_fail("Angel was incorrectly recorded as a purchased Shop skin")
 		return
+	save_manager.load_progress()
+	if save_manager.get_active_skin_id() != HERO_DATABASE.ANGEL_OF_HANHAN_ID:
+		_fail("The earned Angel selection was lost when loading the save")
+		return
 
 	player.attack_sfx.stop()
 	player.attack_sfx.stream = null
@@ -255,6 +265,81 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE_PATH))
 	print("ANGEL_OF_HANHAN_SMOKE_OK")
 	get_tree().quit(0)
+
+func _verify_level_5_reward(save_manager: Node) -> bool:
+	var angel_id := HERO_DATABASE.ANGEL_OF_HANHAN_ID
+	var hero_menu := HERO_MENU_SCENE.instantiate()
+	var inventory := INVENTORY_MENU_SCENE.instantiate()
+	get_tree().root.add_child(hero_menu)
+	get_tree().root.add_child(inventory)
+	inventory._select_category("Skin")
+	if _count_angel_entries(hero_menu.get_node("Choices/Scroll/CandidateList"), "candidate_id") != 0 or _count_angel_entries(inventory.get_node("Content/ItemPanel/Scroll/ItemList"), "item_id") != 0:
+		_fail("A fresh save shows Angel before completing Level 5")
+		return false
+	if save_manager.select_playable_hero(angel_id):
+		_fail("A fresh save can directly equip the locked Angel")
+		return false
+	hero_menu.queue_free()
+	inventory.queue_free()
+
+	var legacy_file := FileAccess.open(TEST_SAVE_PATH, FileAccess.WRITE)
+	if legacy_file == null:
+		_fail("Could not create the pre-update APK save fixture")
+		return false
+	legacy_file.store_string(JSON.stringify({
+		"version": 3,
+		"highest_unlocked_index": 4,
+		"completed_level_ids": ["level_1", "level_2", "level_3", "level_4"],
+		"total_coins": 18,
+		"owned_shop_skin_ids": ["skin_paladin"],
+		"equipped_shop_skin_id": "skin_paladin",
+		"owned_shop_weapon_ids": ["weapon_iron"],
+		"equipped_shop_weapon_id": "weapon_iron",
+		"selected_playable_hero_id": angel_id
+	}))
+	legacy_file.close()
+	save_manager.load_progress()
+	if not save_manager.is_level_unlocked("level_5") or save_manager.is_level_completed("level_5") or save_manager.get_completed_count() != 4 or save_manager.get_active_skin_id() != "skin_paladin" or save_manager.get_active_weapon_id() != "weapon_iron" or save_manager.total_coins != 18:
+		_fail("An APK save with Level 5 available should remove only the unearned Angel selection")
+		return false
+	if save_manager.select_playable_hero(angel_id):
+		_fail("Reaching Level 5 unlocked Angel before its boss was defeated")
+		return false
+
+	var arena := (load(LEVEL_5_BOSS_PATH) as PackedScene).instantiate()
+	get_tree().root.add_child(arena)
+	get_tree().current_scene = arena
+	GameTimer.restart_for_scene(LEVEL_5_BOSS_PATH)
+	var boss := arena.get_node("LogicBoss") as AngelBossLevel5
+	boss.shield_active = false
+	boss.take_damage(boss.current_hp)
+	await get_tree().create_timer(1.2).timeout
+	if not save_manager.is_level_completed("level_5") or not get_tree().current_scene is GameOverUI or not GameOverUI.is_victory:
+		_fail("Defeating the Level 5 boss did not record the victory")
+		return false
+	get_tree().current_scene.queue_free()
+	get_tree().current_scene = self
+	save_manager.load_progress()
+	if not save_manager.equip_shop_weapon("") or not save_manager.equip_shop_skin(""):
+		_fail("Could not prepare the unlocked Angel combat fixture")
+		return false
+	var unlocked_inventory := INVENTORY_MENU_SCENE.instantiate()
+	get_tree().root.add_child(unlocked_inventory)
+	unlocked_inventory._select_category("Skin")
+	var unlocked_count := _count_angel_entries(unlocked_inventory.get_node("Content/ItemPanel/Scroll/ItemList"), "item_id")
+	unlocked_inventory.queue_free()
+	if unlocked_count != 1:
+		_fail("The Level 5 victory must persist exactly one Angel inventory entry")
+		return false
+	print("ANGEL_LEVEL_5_REWARD_OK")
+	return true
+
+func _count_angel_entries(list: Node, metadata: String) -> int:
+	var count := 0
+	for entry in list.get_children():
+		if entry.get_meta(metadata, "") == HERO_DATABASE.ANGEL_OF_HANHAN_ID:
+			count += 1
+	return count
 
 func _create_dummy(position: Vector2) -> TrainingDummy:
 	var dummy := TrainingDummy.new()

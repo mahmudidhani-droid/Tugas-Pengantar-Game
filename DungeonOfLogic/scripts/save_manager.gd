@@ -149,9 +149,6 @@ func load_progress() -> void:
 	equipped_shop_skin_id = _migrate_shop_id(String(data.get("equipped_shop_skin_id", "")), SHOP_SKIN_ID_MIGRATIONS)
 	if not owned_shop_skin_ids.has(equipped_shop_skin_id):
 		equipped_shop_skin_id = ""
-	selected_playable_hero_id = String(data.get("selected_playable_hero_id", ""))
-	if not PLAYABLE_HERO_DATABASE.has_hero(selected_playable_hero_id):
-		selected_playable_hero_id = ""
 	_migrate_legacy_armor(data)
 	var completed: Variant = data.get("completed_level_ids", [])
 	if completed is Array:
@@ -162,6 +159,9 @@ func load_progress() -> void:
 		for index in range(LEVELS.size()):
 			if completed_level_ids.has(LEVELS[index]["id"]):
 				highest_unlocked_index = maxi(highest_unlocked_index, mini(index + 1, LEVELS.size() - 1))
+	var saved_hero_id := String(data.get("selected_playable_hero_id", ""))
+	if is_playable_hero_unlocked(saved_hero_id):
+		selected_playable_hero_id = saved_hero_id
 
 func get_levels() -> Array[Dictionary]:
 	return LEVELS.duplicate(true)
@@ -281,6 +281,8 @@ func get_owned_equipment(kind: String) -> Array[Dictionary]:
 				if SHOP_ITEM_DATABASE.CHARACTER_ITEMS.has(item_id):
 					items.append(_equipment_entry(item_id, SHOP_ITEM_DATABASE.CHARACTER_ITEMS[item_id]))
 			for hero in PLAYABLE_HERO_DATABASE.get_playable_heroes():
+				if not is_playable_hero_unlocked(String(hero["id"])):
+					continue
 				hero["type"] = "skin"
 				hero["icon"] = hero["portrait"]
 				items.append(hero)
@@ -291,11 +293,18 @@ func _equipment_entry(item_id: String, definition: Dictionary) -> Dictionary:
 	item["id"] = item_id
 	return item
 
+func is_playable_hero_unlocked(hero_id: String) -> bool:
+	var hero := PLAYABLE_HERO_DATABASE.get_hero(hero_id)
+	if hero.is_empty():
+		return false
+	var required_level := String(hero.get("required_completed_level", ""))
+	return required_level.is_empty() or is_level_completed(required_level)
+
 func get_active_skin_id() -> String:
-	return selected_playable_hero_id if PLAYABLE_HERO_DATABASE.has_hero(selected_playable_hero_id) else equipped_shop_skin_id
+	return selected_playable_hero_id if is_playable_hero_unlocked(selected_playable_hero_id) else equipped_shop_skin_id
 
 func get_active_weapon_id() -> String:
-	return "" if PLAYABLE_HERO_DATABASE.has_hero(selected_playable_hero_id) else equipped_shop_weapon_id
+	return equipped_shop_weapon_id
 
 func equip_shop_weapon(weapon_id: String) -> bool:
 	if not _is_owned_weapon_id(weapon_id):
@@ -319,7 +328,7 @@ func equip_shop_skin(skin_id: String) -> bool:
 	return true
 
 func select_playable_hero(hero_id: String) -> bool:
-	if not hero_id.is_empty() and not PLAYABLE_HERO_DATABASE.has_hero(hero_id):
+	if not hero_id.is_empty() and not is_playable_hero_unlocked(hero_id):
 		return false
 	if selected_playable_hero_id == hero_id:
 		return true
